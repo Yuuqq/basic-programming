@@ -60,14 +60,14 @@
   <nav class="navbar" id="navbar" role="navigation" aria-label="主导航">
     <div class="nav-inner">
       <div class="nav-brand"><a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px"><div class="nav-logo" aria-hidden="true">🐍</div><span>基础编程</span></a></div>
-      <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
+      <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links" type="button">
         <span></span><span></span><span></span>
       </button>
       <div class="nav-links" id="nav-links">
         <a href="index.html">← 返回主页</a>
         <a href="knowledge-graph.html">知识图谱</a>
         <a href="multilayer-graph.html" class="active">多元图谱</a>
-        <button class="theme-toggle" id="themeToggle" aria-label="切换主题"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
       </div>
     </div>
   </nav>
@@ -83,9 +83,9 @@
 
   <main class="ml-shell">
     <div class="ml-tabs">
-      <button class="ml-tab active" data-graph="ability">能力图谱</button>
-      <button class="ml-tab" data-graph="problem">问题图谱</button>
-      <button class="ml-tab" data-graph="ideology">思政图谱</button>
+      <button class="ml-tab active" data-graph="ability" type="button">能力图谱</button>
+      <button class="ml-tab" data-graph="problem" type="button">问题图谱</button>
+      <button class="ml-tab" data-graph="ideology" type="button">思政图谱</button>
     </div>
     <p class="ml-legend" id="graphLegend"></p>
     <div class="ml-layout">

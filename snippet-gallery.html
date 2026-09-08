@@ -37,7 +37,7 @@
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
     <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">🐍</div><span>基础编程</span></a></div>
-    <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
+    <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links" type="button">
       <span></span><span></span><span></span>
     </button>
     <div class="nav-links" id="nav-links">
@@ -46,7 +46,7 @@
       <a href="snippet-gallery.html" class="active">代码片段</a>
       <a href="prompt-engineering.html">AI防伪指南</a>
       <a href="python-cheatsheet.html">Python速查</a>
-      <button class="theme-toggle" id="themeToggle"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+      <button class="theme-toggle" id="themeToggle" type="button"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
     </div>
   </div>
 </nav>
@@ -119,7 +119,7 @@
       <article class="snippet-card">
         <h3>🎯 变量与数据类型速查 <span class="badge badge-beginner">入门必备</span><span class="badge badge-week">W2-3</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">Python 中最基础的概念：变量赋值、数据类型判断、类型转换。每次写新代码时都能用到的基本功。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB1')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB1')" type="button">复制代码</button>
         <pre><code id="codeB1" class="language-python"># ===== 变量赋值 =====
 name = "张三"         # 字符串（str）
 age = 20              # 整数（int）
@@ -147,7 +147,7 @@ print(f"圆周率：{3.14159:.2f}")   # 保留2位小数 → 3.14</code></pre>
       <article class="snippet-card">
         <h3>✂️ 字符串切片与常用方法 <span class="badge badge-beginner">字符串基础</span><span class="badge badge-week">W3</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">新闻标题处理必备。掌握切片、查找、替换、分割，能处理90%的文本操作需求。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB2')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB2')" type="button">复制代码</button>
         <pre><code id="codeB2" class="language-python">title = " 【重磅】中国经济2024年增长5.2%！ "
 
 # ===== 清洗 =====
@@ -176,7 +176,7 @@ result = " | ".join(tag_list)  # 列表→字符串 "经济 | 科技 | ..."</cod
       <article class="snippet-card">
         <h3>📋 列表常用操作模板 <span class="badge badge-beginner">数据结构</span><span class="badge badge-week">W4</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">列表是 Python 中最常用的数据容器。增删改查排序一网打尽。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB3')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB3')" type="button">复制代码</button>
         <pre><code id="codeB3" class="language-python">news = ["新闻A", "新闻B", "新闻C"]
 
 # ===== 增 =====
@@ -207,7 +207,7 @@ titles_len = [len(t) for t in news]     # 批量处理</code></pre>
       <article class="snippet-card">
         <h3>📖 字典 CRUD 速查模板 <span class="badge badge-beginner">数据结构</span><span class="badge badge-week">W5</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">字典用于存储结构化数据（新闻信息卡片、用户资料等），键值对是你的好朋友。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB4')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB4')" type="button">复制代码</button>
         <pre><code id="codeB4" class="language-python"># ===== 创建 =====
 news = {
     "title": "AI技术新突破",
@@ -240,7 +240,7 @@ print(count)  # {'人民日报': 2, '新华社': 2, '央视': 1}</code></pre>
       <article class="snippet-card">
         <h3>🔄 for 循环常见模式 <span class="badge badge-beginner">循环入门</span><span class="badge badge-week">W6</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">批量处理数据的核心武器。遍历列表、带序号遍历、并行遍历三大模式。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB5')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB5')" type="button">复制代码</button>
         <pre><code id="codeB5" class="language-python">titles = ["经济向好", "科技突破", "体育赛事"]
 
 # 模式1：直接遍历
@@ -274,7 +274,7 @@ for name, fan in zip(names, fans):
       <article class="snippet-card">
         <h3>🔀 条件判断决策模板 <span class="badge badge-beginner">流程控制</span><span class="badge badge-week">W7</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">让程序学会做决策：新闻分级、数据分类、推荐判断。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB6')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB6')" type="button">复制代码</button>
         <pre><code id="codeB6" class="language-python"># ===== 多分支判断 =====
 def classify_heat(views):
     """新闻热度分级"""
@@ -306,7 +306,7 @@ def categorize(title):
       <article class="snippet-card">
         <h3>🧩 函数定义与调用模板 <span class="badge badge-beginner">函数入门</span><span class="badge badge-week">W8</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">写过 2 次以上的代码就该封装成函数。带默认参数和多返回值。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB7')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB7')" type="button">复制代码</button>
         <pre><code id="codeB7" class="language-python"># ===== 基本函数 =====
 def calc_avg_views(news_list):
     """计算新闻列表的平均阅读量"""
@@ -333,7 +333,7 @@ print(f"最低:{lo:,} 最高:{hi:,} 平均:{avg:,.0f}")</code></pre>
       <article class="snippet-card">
         <h3>💾 文件读写一键模板 <span class="badge badge-beginner">文件操作</span><span class="badge badge-week">W9</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">把数据保存到文件 / 从文件读取数据。CSV 和 JSON 是最常用的两种格式。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB8')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB8')" type="button">复制代码</button>
         <pre><code id="codeB8" class="language-python">import json, csv
 
 data = [
@@ -366,7 +366,7 @@ with open("news.csv", "r", encoding="utf-8-sig") as f:
       <article class="snippet-card">
         <h3>📊 pandas 数据分析速查 <span class="badge badge-beginner">数据分析入门</span><span class="badge badge-week">W10</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">用 pandas 做数据分析的最常用操作：筛选、统计、分组、排序。<code>pip install pandas</code></p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeB9')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeB9')" type="button">复制代码</button>
         <pre><code id="codeB9" class="language-python">import pandas as pd
 
 # 创建 DataFrame
@@ -407,7 +407,7 @@ df_sorted = df.sort_values("views", ascending=False)
       <article class="snippet-card">
         <h3>🛡️ ETL 网络请求与伪装 <span class="badge badge-intermediate">数据采集中级</span><span class="badge badge-week">W11</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">在抓取新闻网站或社交平台时，经常会遇到 403 Forbidden 错误。你需要使用 <code>headers</code> 来伪装成真实的浏览器。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeA1')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeA1')" type="button">复制代码</button>
         <pre><code id="codeA1" class="language-python">import requests
 import time
 import random
@@ -435,7 +435,7 @@ def fetch_url(url):
       <article class="snippet-card">
         <h3>🧹 正则表达式文本清洗 <span class="badge badge-intermediate">文本预处理</span><span class="badge badge-week">W14</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">无论抓取的是微博还是新闻标题，往往掺杂了大量表情符号、HTML标签或无用标点。使用一键函数将其净化为纯净中文序列。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeA2')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeA2')" type="button">复制代码</button>
         <pre><code id="codeA2" class="language-python">import re
 
 def clean_text(text):
@@ -456,7 +456,7 @@ def clean_text(text):
       <article class="snippet-card">
         <h3>☁️ Jieba分词与极简词云 <span class="badge badge-intermediate">内容可视化</span><span class="badge badge-week">W14</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">快速查看某一事件新闻标题或评论的核心议题分布。需提前安装 <code>jieba</code> 和 <code>wordcloud</code>。</p>
-        <button class="copy-btn" onclick="copyCode(this, 'codeA3')">复制代码</button>
+        <button class="copy-btn" onclick="copyCode(this, 'codeA3')" type="button">复制代码</button>
         <pre><code id="codeA3" class="language-python">import jieba
 from wordcloud import WordCloud
 import matplotlib.pyplot as plt
