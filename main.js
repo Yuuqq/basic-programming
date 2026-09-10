@@ -356,17 +356,4 @@
     init();
   }
 
-  // Expose toggleWeek for backward compatibility (deprecated)
-  window.toggleWeek = function(card) {
-    console.warn('toggleWeek() is deprecated. Use keyboard/click interaction instead.');
-    const body = card.querySelector('.week-body');
-    if (body) {
-      const wasOpen = body.classList.contains('open');
-      document.querySelectorAll('.week-body').forEach(function(b) {
-        b.classList.remove('open');
-      });
-      if (!wasOpen) body.classList.add('open');
-    }
-  };
-
 })();

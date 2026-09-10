@@ -354,8 +354,8 @@
 <script>
   const themeToggle=document.getElementById("themeToggle"),themeIcon=document.getElementById("themeIcon");
   function applyTheme(t){document.documentElement.setAttribute("data-theme",t?"light":"dark");themeIcon.textContent=t?"☀️":"🌙"}
-  const savedTheme=localStorage.getItem("theme");let isLightMode=savedTheme==="light";applyTheme(isLightMode);
-  themeToggle.addEventListener("click",()=>{isLightMode=!isLightMode;applyTheme(isLightMode);localStorage.setItem("theme",isLightMode?"light":"dark")});
+  const savedTheme=localStorage.getItem("bp-theme");let isLightMode=savedTheme==="light";applyTheme(isLightMode);
+  themeToggle.addEventListener("click",()=>{isLightMode=!isLightMode;applyTheme(isLightMode);localStorage.setItem("bp-theme",isLightMode?"light":"dark")});
   const navbar=document.getElementById("navbar");
   window.addEventListener("scroll",()=>{navbar.classList.toggle("scrolled",window.scrollY>20)});
   document.getElementById("scrollTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));

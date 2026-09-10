@@ -501,13 +501,13 @@ plt.show()</code></pre>
     document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
     themeIcon.textContent = isLight ? '☀️' : '🌙';
   }
-  const savedTheme = localStorage.getItem('theme');
+  const savedTheme = localStorage.getItem('bp-theme');
   let isLightMode = savedTheme === 'light';
   applyTheme(isLightMode);
   themeToggle.addEventListener('click', () => {
     isLightMode = !isLightMode;
     applyTheme(isLightMode);
-    localStorage.setItem('theme', isLightMode ? 'light' : 'dark');
+    localStorage.setItem('bp-theme', isLightMode ? 'light' : 'dark');
   });
 
   // Copy code logic
