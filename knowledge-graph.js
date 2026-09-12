@@ -1199,7 +1199,7 @@
           }
           const orig = nodeMap.get(params.data.id);
           const cat = orig ? categoryMap.get(orig.category) : null;
-          const catLabel = cat ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:${rgba(cat.color, 0.15)};color:${cat.color};margin-bottom:6px">${cat.icon} ${cat.name}</span><br>` : '';
+          const catLabel = cat ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:${rgba(cat.color, 0.15)};color:${escapeHtml(cat.color)};margin-bottom:6px">${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</span><br>` : '';
           return `${catLabel}<strong style="font-size:14px">${escapeHtml(params.data.name)}</strong><br><span style="opacity:0.72;line-height:1.5">${escapeHtml(params.data.summary || '')}</span>`;
         }
       },
@@ -1322,7 +1322,7 @@
       <div class="panel-section">
         <h3>建议先点这些节点</h3>
         <div class="panel-actions">
-          ${seeds.map(node => `<button class="relation-btn" data-node-target="${node.id}" type="button"><strong>${escapeHtml(node.name)} · ${escapeHtml(node.weeks || '')}</strong><span>${escapeHtml(node.summary)}</span></button>`).join('')}
+          ${seeds.map(node => `<button class="relation-btn" data-node-target="${escapeHtml(node.id)}" type="button"><strong>${escapeHtml(node.name)} · ${escapeHtml(node.weeks || '')}</strong><span>${escapeHtml(node.summary)}</span></button>`).join('')}
         </div>
       </div>
     `;
@@ -1340,7 +1340,7 @@
       <div class="panel-section">
         <h3>模块入口</h3>
         <div class="panel-actions">
-          ${MODULES.map(module => `<button class="relation-btn" data-node-target="${module.entry}" type="button"><strong>${escapeHtml(module.title)} · ${escapeHtml(module.weeks)}</strong><span>${escapeHtml(module.summary)}</span></button>`).join('')}
+          ${MODULES.map(module => `<button class="relation-btn" data-node-target="${escapeHtml(module.entry)}" type="button"><strong>${escapeHtml(module.title)} · ${escapeHtml(module.weeks)}</strong><span>${escapeHtml(module.summary)}</span></button>`).join('')}
         </div>
       </div>
       <div class="panel-section">
@@ -1377,7 +1377,7 @@
         <div class="panel-actions">
           ${hits.map(node => {
             const module = moduleMap.get(node.module);
-            return `<button class="relation-btn" data-node-target="${node.id}" type="button"><strong>${escapeHtml(node.name)} · ${escapeHtml(node.weeks || '')}</strong><span>${escapeHtml(module ? module.title : '')}｜${escapeHtml(node.summary)}</span></button>`;
+            return `<button class="relation-btn" data-node-target="${escapeHtml(node.id)}" type="button"><strong>${escapeHtml(node.name)} · ${escapeHtml(node.weeks || '')}</strong><span>${escapeHtml(module ? module.title : '')}｜${escapeHtml(node.summary)}</span></button>`;
           }).join('')}
         </div>
       </div>
@@ -1444,7 +1444,7 @@
       <div class="panel-section">
         <h3>直接连接</h3>
         <div class="panel-actions">
-          ${links.map(item => `<button class="relation-btn" data-node-target="${item.node.id}" type="button"><strong>${escapeHtml(item.node.name)}</strong><span>${escapeHtml(item.link.relation)}</span></button>`).join('')}
+          ${links.map(item => `<button class="relation-btn" data-node-target="${escapeHtml(item.node.id)}" type="button"><strong>${escapeHtml(item.node.name)}</strong><span>${escapeHtml(item.link.relation)}</span></button>`).join('')}
         </div>
       </div>
     `;
@@ -1473,8 +1473,8 @@
       <div class="panel-section">
         <h3>继续查看端点</h3>
         <div class="panel-actions">
-          <button class="relation-btn" data-node-target="${source.id}" type="button"><strong>${escapeHtml(source.name)}</strong><span>查看这个概念的完整解释。</span></button>
-          <button class="relation-btn" data-node-target="${target.id}" type="button"><strong>${escapeHtml(target.name)}</strong><span>查看它在新闻传播业务中的落点。</span></button>
+          <button class="relation-btn" data-node-target="${escapeHtml(source.id)}" type="button"><strong>${escapeHtml(source.name)}</strong><span>查看这个概念的完整解释。</span></button>
+          <button class="relation-btn" data-node-target="${escapeHtml(target.id)}" type="button"><strong>${escapeHtml(target.name)}</strong><span>查看它在新闻传播业务中的落点。</span></button>
         </div>
       </div>
     `;
