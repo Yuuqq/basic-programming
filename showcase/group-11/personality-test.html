@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨超准！你的灵魂动物人格测试🐾</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .cute-font {
+            font-family: 'ZCOOL KuaiLe', cursive;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .option-btn {
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: #ff9a9e;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: linear-gradient(90deg, #ff9a9e 0%, #fad0c4 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .result-card {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .emoji-bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: confetti-fall 3s linear forwards;
+        }
+        
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 南瓜币显示 */
+        .coins-display {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: coinGlow 2s infinite ease-in-out;
+        }
+        
+        @keyframes coinGlow {
+            0%, 100% { box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5); }
+            50% { box-shadow: 0 6px 25px rgba(255, 165, 0, 0.8); }
+        }
+        
+        .coin-icon {
+            font-size: 22px;
+            animation: coinSpin 2s infinite ease-in-out;
+        }
+        
+        @keyframes coinSpin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+        
+        /* 返回按钮 */
+        .home-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #FF6B6B, #FF5252);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .home-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.7);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- 南瓜币显示 -->
+    <div class="coins-display">
+        <span class="coin-icon">🎃</span>
+        <span>南瓜币：<span id="pumpkinCoins">0</span></span>
+    </div>
+    
+    <!-- 返回按钮 -->
+    <button class="home-btn" onclick="goToHome()">返回上一页</button>
+
+    <div class="max-w-3xl mx-auto">
+        <!-- 标题区 -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-pink-600 cute-font mb-2">
+                🌈 灵魂动物人格测试 🦄
+            </h1>
+            <p class="text-gray-600 text-lg">测测你的隐藏人格是什么可爱动物！(专业又搞笑版)</p>
+        </header>
+
+        <!-- 开始界面 -->
+        <div id="startScreen" class="glass-card p-8 text-center">
+            <div class="text-6xl mb-4 emoji-bounce">🐱🐶🦊🐼</div>
+            <h2 class="text-2xl font-bold text-purple-600 mb-4 cute-font">准备好了吗？</h2>
+            <p class="text-gray-700 mb-6 leading-relaxed">
+                这是一个<strong>超级专业</strong>（其实很搞笑）的心理测试！<br>
+                通过10个精心设计的场景问题，揭示你内心深处的灵魂动物人格。<br>
+                <span class="text-sm text-gray-500">*本测试结果仅供娱乐，如有雷同，纯属巧合*</span>
+            </p>
+            <button onclick="startQuiz()" class="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-bold hover:shadow-lg transform hover:scale-105 transition-all">
+                开始测试 ✨
+            </button>
+        </div>
+
+        <!-- 测试界面 -->
+        <div id="quizScreen" class="hidden">
+            <!-- 进度条 -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                    <span>进度</span>
+                    <span id="progressText">1/10</span>
+                </div>
+                <div class="w-full bg-white rounded-full h-3">
+                    <div id="progressBar" class="progress-bar" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- 问题卡片 -->
+            <div class="glass-card p-6 md:p-8">
+                <h3 id="questionText" class="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed"></h3>
+                <div id="optionsContainer" class="space-y-3">
+                    <!-- 选项将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果界面 -->
+        <div id="resultScreen" class="hidden result-card">
+            <div class="glass-card p-8 text-center">
+                <div id="resultEmoji" class="text-7xl mb-4 emoji-bounce"></div>
+                <h2 class="text-3xl font-bold text-purple-600 mb-2 cute-font">你的灵魂动物是：</h2>
+                <h3 id="resultType" class="text-4xl font-bold text-pink-600 mb-4 cute-font"></h3>
+                
+                <div class="bg-white bg-opacity-60 rounded-xl p-6 mb-6 text-left">
+                    <h4 class="font-bold text-lg text-purple-700 mb-3">🎯 性格解读：</h4>
+                    <p id="resultDescription" class="text-gray-700 leading-relaxed mb-4"></p>
+                    
+                    <h4 class="font-bold text-lg text-purple-700 mb-3">💪 优势特质：</h4>
+                    <ul id="resultStrengths" class="text-gray-700 space-y-2 mb-4"></ul>
+                    
+                    <h4 class="font-bold text-lg text-purple-700 mb-3">😅 需要注意：</h4>
+                    <p id="resultWeakness" class="text-gray-700"></p>
+                </div>
+
+                <div class="bg-gradient-to-r from-yellow-100 to-orange-100 rounded-xl p-4 mb-6">
+                    <h4 class="font-bold text-orange-700 mb-2">🎭 专业心理学解读（假装很专业）：</h4>
+                    <p id="psychAnalysis" class="text-gray-700 text-sm"></p>
+                </div>
+
+                <button onclick="restartQuiz()" class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-bold hover:shadow-lg transform hover:scale-105 transition-all">
+                    再测一次 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 存储隔离模块 ==========
+        const Storage = {
+            _prefix: '',
+            init() {
+                const isGuest = localStorage.getItem('is_guest');
+                const userInfo = localStorage.getItem('user_info');
+                if (isGuest === 'true') { this._prefix = 'guest_'; }
+                else if (userInfo) {
+                    try { const u = JSON.parse(userInfo); this._prefix = 'user_' + u.id + '_'; }
+                    catch(e) { this._prefix = 'guest_'; }
+                } else { this._prefix = 'guest_'; }
+                this._migrate();
+            },
+            _k(key) { return this._prefix + key; },
+            get(key) { return localStorage.getItem(this._k(key)); },
+            set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+            remove(key) { localStorage.removeItem(this._k(key)); },
+            getInt(key, def) { const v = this.get(key); return v ? parseInt(v, 10) : (def || 0); },
+            getJSON(key) { const v = this.get(key); if (!v) return null; try { return JSON.parse(v); } catch(e) { return null; } },
+            setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+            _migrate() {
+                const keys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 'psychology_test_data', 'last_checkin_date', 'has_checked_in_before', 'sanrio_attachment_test_result', 'chiikawa_couple_test_result', 'couple_test_result', 'personality_test_result'];
+                keys.forEach(key => {
+                    const old = localStorage.getItem(key);
+                    if (old !== null && localStorage.getItem(this._k(key)) === null) {
+                        localStorage.setItem(this._k(key), old);
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+        };
+
+        // 南瓜币系统
+        function loadPumpkinCoins() {
+            const coins = Storage.getInt('pumpkin_coins', 0);
+            document.getElementById('pumpkinCoins').textContent = coins;
+        }
+
+        function addPumpkinCoins(amount) {
+            if (amount > 0) {
+                let coins = Storage.getInt('pumpkin_coins', 0);
+                coins += amount;
+                Storage.set('pumpkin_coins', coins);
+                document.getElementById('pumpkinCoins').textContent = coins;
+            }
+        }
+
+        function goToHome() {
+            history.back();
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #FFD700, #FFA500);
+                color: white;
+                padding: 15px 30px;
+                border-radius: 25px;
+                font-size: 18px;
+                font-weight: bold;
+                box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5);
+                z-index: 10000;
+                animation: slideDown 0.5s ease-out;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.5s ease-in';
+                setTimeout(() => toast.remove(), 500);
+            }, 2500);
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            Storage.init();
+            loadPumpkinCoins();
+        });
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === Storage._k('pumpkin_coins')) {
+                loadPumpkinCoins();
+            }
+        });
+
+        // 测试题目数据
+        const questions = [
+            {
+                question: "周末早晨醒来，你的第一反应是？",
+                options: [
+                    { text: "继续睡！谁也别想把我从床上拽起来！", scores: { cat: 3, sloth: 2 } },
+                    { text: "立刻起床，今天有好多事要做！", scores: { dog: 3, dolphin: 2 } },
+                    { text: "躺在床上刷手机，不知不觉两小时过去了", scores: { panda: 3, cat: 1 } },
+                    { text: "思考人生意义，然后继续发呆", scores: { owl: 3, fox: 1 } }
+                ]
+            },
+            {
+                question: "朋友约你出去玩，但你只想宅在家，你会？",
+                options: [
+                    { text: "直接说'不想去'，然后继续躺平", scores: { cat: 3, owl: 1 } },
+                    { text: "编个理由说不舒服，其实只是想宅", scores: { fox: 3, panda: 1 } },
+                    { text: "硬着头皮去，但全程心不在焉", scores: { dog: 2, sloth: 2 } },
+                    { text: "开心地答应！出门玩多好啊！", scores: { dolphin: 3, dog: 2 } }
+                ]
+            },
+            {
+                question: "工作中遇到难题，你的处理方式是？",
+                options: [
+                    { text: "先放着，说不定明天就自动解决了", scores: { sloth: 3, panda: 2 } },
+                    { text: "立刻查资料、问同事，必须马上解决！", scores: { dog: 3, dolphin: 1 } },
+                    { text: "冷静分析，制定详细的解决方案", scores: { owl: 3, fox: 2 } },
+                    { text: "找捷径，看看有没有更聪明的办法", scores: { fox: 3, cat: 1 } }
+                ]
+            },
+            {
+                question: "聚餐时你通常是？",
+                options: [
+                    { text: "安静地吃，偶尔插几句话", scores: { cat: 2, owl: 2 } },
+                    { text: "活跃气氛的那个，讲笑话逗大家开心", scores: { dolphin: 3, dog: 2 } },
+                    { text: "观察每个人，默默记住有趣的事", scores: { fox: 3, owl: 1 } },
+                    { text: "专注于美食，其他都不重要", scores: { panda: 3, sloth: 1 } }
+                ]
+            },
+            {
+                question: "看到一只可爱的流浪猫，你会？",
+                options: [
+                    { text: "远远看着，不敢靠近怕被抓", scores: { owl: 2, sloth: 2 } },
+                    { text: "立刻冲过去撸猫！管它抓不抓！", scores: { dog: 3, dolphin: 1 } },
+                    { text: "小心翼翼地接近，试图建立信任", scores: { cat: 3, fox: 1 } },
+                    { text: "拍照发朋友圈：'偶遇小可爱'", scores: { panda: 2, fox: 2 } }
+                ]
+            },
+            {
+                question: "面对deadline（截止日期），你是？",
+                options: [
+                    { text: "提前一周就开始准备，从容不迫", scores: { owl: 3, dog: 1 } },
+                    { text: "最后一晚熬夜赶工，刺激！", scores: { fox: 2, cat: 2 } },
+                    { text: " deadline是什么？可以吃吗？", scores: { sloth: 3, panda: 2 } },
+                    { text: "边做边玩，时间管理大师（自封的）", scores: { dolphin: 3, fox: 1 } }
+                ]
+            },
+            {
+                question: "别人夸你聪明，你心里想的是？",
+                options: [
+                    { text: "那是当然，也不看看我是谁", scores: { fox: 3, dolphin: 1 } },
+                    { text: "害羞脸红：'没有啦，运气好而已'", scores: { cat: 2, panda: 2 } },
+                    { text: "开心得尾巴都要摇起来了！", scores: { dog: 3, dolphin: 2 } },
+                    { text: "哦。（内心毫无波澜）", scores: { owl: 3, sloth: 1 } }
+                ]
+            },
+            {
+                question: "选择度假方式，你会选？",
+                options: [
+                    { text: "海岛躺平，晒太阳发呆一整天", scores: { sloth: 3, panda: 2 } },
+                    { text: "探险旅行，爬山徒步看风景", scores: { dog: 3, dolphin: 1 } },
+                    { text: "文化之旅，参观博物馆和历史遗迹", scores: { owl: 3, fox: 1 } },
+                    { text: "城市购物，买买买吃到爽", scores: { dolphin: 2, panda: 2 } }
+                ]
+            },
+            {
+                question: "朋友向你倾诉烦恼，你会？",
+                options: [
+                    { text: "认真倾听，给出理性的建议", scores: { owl: 3, fox: 1 } },
+                    { text: "陪着一起吐槽，同仇敌忾！", scores: { dog: 3, dolphin: 2 } },
+                    { text: "安静陪伴，递上纸巾和零食", scores: { cat: 2, panda: 2 } },
+                    { text: "转移话题，带ta去吃好吃的", scores: { dolphin: 3, sloth: 1 } }
+                ]
+            },
+            {
+                question: "如果变成动物，你最希望拥有哪种能力？",
+                options: [
+                    { text: "猫的独立和优雅，想干嘛就干嘛", scores: { cat: 3 } },
+                    { text: "狗的忠诚和快乐，永远充满活力", scores: { dog: 3 } },
+                    { text: "狐狸的聪明和机智，轻松应对一切", scores: { fox: 3 } },
+                    { text: "熊猫的悠闲和被宠爱，躺赢人生", scores: { panda: 3 } },
+                    { text: "海豚的友善和智慧，人见人爱", scores: { dolphin: 3 } },
+                    { text: "猫头鹰的睿智和神秘，看透一切", scores: { owl: 3 } },
+                    { text: "树懒的慢生活，急什么急", scores: { sloth: 3 } }
+                ]
+            }
+        ];
+
+        // 人格类型定义
+        const personalityTypes = {
+            cat: {
+                emoji: "🐱",
+                name: "傲娇猫咪型",
+                description: "你就像一只高冷的猫咪，独立自主，有自己的节奏。表面上可能有点冷淡，但其实内心柔软，只是不太善于表达。你喜欢独处，享受安静的时光，对亲近的人才会展现温柔的一面。",
+                strengths: ["独立思考能力强", "有独特的审美和品味", "边界感清晰，不随波逐流", "观察力敏锐，洞察力强"],
+                weakness: "有时候过于独立，可能会让人觉得难以接近。学会适当表达自己的情感，会让关系更融洽哦～",
+                psychAnalysis: "从依恋理论来看，你偏向于'安全型-回避型'混合依恋风格。你具备独立性（autonomy），但在亲密关系中可能需要更多安全感。建议练习'脆弱性表达'（vulnerability expression），这会增强人际连接质量。"
+            },
+            dog: {
+                emoji: "🐶",
+                name: "阳光狗狗型",
+                description: "你就是那个永远充满活力的小太阳！忠诚、热情、乐观，朋友们都喜欢和你在一起。你对生活充满热爱，总是能看到事物积极的一面。虽然有时候可能有点傻乎乎，但这份真诚最打动人心。",
+                strengths: ["极强的社交能力和亲和力", "乐观积极，抗压能力强", "忠诚可靠，值得信赖", "行动力强，执行力满分"],
+                weakness: "有时候太过热情可能会让人喘不过气，也要注意别太在意别人的看法。记住：你不需要取悦所有人！",
+                psychAnalysis: "你的外向性（Extraversion）得分很高，符合大五人格理论中的'外向型'特征。你的积极情绪基调（positive affectivity）较强，这使你在压力情境下表现出更好的心理弹性（resilience）。"
+            },
+            fox: {
+                emoji: "🦊",
+                name: "机智狐狸型",
+                description: "聪明伶俐是你的代名词！你思维敏捷，善于观察，总能找到问题的最优解。你有点小狡猾（褒义），懂得用智慧而非蛮力解决问题。在人群中你可能不是最活跃的，但绝对是最有想法的那个。",
+                strengths: ["逻辑思维和问题解决能力强", "适应性强，随机应变", "战略思维，善于规划", "学习能力强，好奇心旺盛"],
+                weakness: "有时候想得太多反而错失良机，而且可能让人觉得有点'城府深'。记得真诚也是一种力量，不必事事都算计～",
+                psychAnalysis: "你的认知复杂度（cognitive complexity）较高，表明你能够多角度思考问题。根据加德纳多元智能理论，你在逻辑-数学智能和人际智能方面表现突出。注意避免'分析瘫痪'（analysis paralysis）。"
+            },
+            panda: {
+                emoji: "🐼",
+                name: "佛系熊猫型",
+                description: "人生苦短，何必太累？你就是那个懂得享受生活的智者。你不争不抢，随缘自在，但这种'佛系'背后其实是一种通透的人生智慧。大家都觉得和你相处很舒服，因为你从不给人压力。",
+                strengths: ["情绪稳定，心态平和", "包容性强，善解人意", "懂得享受生活的美好", "不急不躁，有耐心"],
+                weakness: "有时候过于'佛系'可能会错失一些机会。适度的进取心也是必要的，毕竟熊猫也要努力卖萌才能成为国宝嘛～",
+                psychAnalysis: "你的神经质（Neuroticism）维度得分较低，情绪稳定性高。正念（mindfulness）水平较高，这有助于降低焦虑和提升主观幸福感（subjective well-being）。建议设定一些小目标，平衡'接纳'与'改变'。"
+            },
+            dolphin: {
+                emoji: "🐬",
+                name: "活泼海豚型",
+                description: "你就是派对上的明星！聪明、友善、充满活力，走到哪里都能带来欢乐。你善于沟通，情商超高，总能让周围的人感到开心。你的生活态度是：人生就是要玩得开心！",
+                strengths: ["极高的情商和社交技巧", "创造力丰富，点子多", "乐观开朗，感染力强", "团队协作能力出色"],
+                weakness: "有时候可能过于追求快乐而逃避困难，或者注意力太分散。学会专注和坚持，你会更强大！",
+                psychAnalysis: "你的开放性（Openness to Experience）和外向性都很高。根据积极心理学理论，你擅长体验'心流'（flow）状态。建议培养延迟满足能力（delayed gratification），这将帮助你实现长期目标。"
+            },
+            owl: {
+                emoji: "🦉",
+                name: "睿智猫头鹰型",
+                description: "你就是那个深夜还在思考人生的哲学家！理性、深邃、喜欢探究事物的本质。你可能话不多，但每句话都很有分量。朋友们遇到问题都喜欢找你，因为你知道如何一针见血。",
+                strengths: ["深度思考和分析能力", "知识渊博，学习能力强", "冷静理智，不易冲动", "独立判断，有主见"],
+                weakness: "有时候过于理性可能显得不够有人情味，而且容易陷入'过度思考'。偶尔放下大脑，用心感受生活吧～",
+                psychAnalysis: "你的尽责性（Conscientiousness）和开放性得分高，符合'学者型'人格特征。你的元认知能力（metacognition）强，善于反思。注意避免'反刍思维'（rumination），平衡理性与感性。"
+            },
+            sloth: {
+                emoji: "🦥",
+                name: "悠闲树懒型",
+                description: "急什么？慢慢来嘛！你是真正的'慢生活'代言人。你不喜欢被催促，按照自己的节奏生活。虽然看起来懒洋洋，但其实你很清楚自己想要什么。在这个快节奏的世界里，你的从容是一种难得的智慧。",
+                strengths: ["心态平和，不易焦虑", "有耐心，能坚持长期主义", "不被外界节奏影响", "懂得休息和恢复能量"],
+                weakness: "有时候确实有点太慢了...适当的紧迫感可以提高效率。记住：慢可以，但不能停呀！",
+                psychAnalysis: "你的压力应对方式偏向于'问题导向'而非'情绪导向'。根据资源保存理论（COR），你擅长保护个人能量资源。建议在关键任务上设置外部问责机制（accountability），以提升执行力。"
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = {
+            cat: 0,
+            dog: 0,
+            fox: 0,
+            panda: 0,
+            dolphin: 0,
+            owl: 0,
+            sloth: 0
+        };
+
+        function startQuiz() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionText').textContent = `${currentQuestion + 1}. ${question.question}`;
+            document.getElementById('progressText').textContent = `${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('progressBar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full text-left p-4 rounded-xl bg-white bg-opacity-70 hover:bg-opacity-100 text-gray-700 font-medium';
+                button.textContent = option.text;
+                button.onclick = () => selectOption(option.scores);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(optionScores) {
+            // 累加分数
+            for (let type in optionScores) {
+                scores[type] += optionScores[type];
+            }
+
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            // 找出得分最高的类型
+            let maxScore = 0;
+            let resultType = 'cat';
+            
+            for (let type in scores) {
+                if (scores[type] > maxScore) {
+                    maxScore = scores[type];
+                    resultType = type;
+                }
+            }
+
+            const result = personalityTypes[resultType];
+            
+            document.getElementById('resultEmoji').textContent = result.emoji;
+            document.getElementById('resultType').textContent = result.name;
+            document.getElementById('resultDescription').textContent = result.description;
+            
+            // 填充优势列表
+            const strengthsList = document.getElementById('resultStrengths');
+            strengthsList.innerHTML = '';
+            result.strengths.forEach(strength => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `<span class="mr-2">✓</span><span>${strength}</span>`;
+                strengthsList.appendChild(li);
+            });
+            
+            document.getElementById('resultWeakness').textContent = result.weakness;
+            document.getElementById('psychAnalysis').textContent = result.psychAnalysis;
+
+            // 创建彩纸效果
+            createConfetti();
+
+            // 完成测试获得南瓜币奖励
+            addPumpkinCoins(15);
+            setTimeout(() => showToast('🎉 测试完成！获得 15 南瓜币！'), 800);
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 4000);
+                }, i * 50);
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            scores = {
+                cat: 0,
+                dog: 0,
+                fox: 0,
+                panda: 0,
+                dolphin: 0,
+                owl: 0,
+                sloth: 0
+            };
+            
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+    </script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

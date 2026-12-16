@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轻量级数学函数图像生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-size: 16px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 1600px;
+            width: 100%;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            flex: 1;
+        }
+
+        .settings-btn {
+            width: 45px;
+            height: 45px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .settings-btn:hover {
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .settings-panel {
+            display: none;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .settings-panel.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        .settings-panel h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .setting-item {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .setting-item label {
+            min-width: 100px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .setting-item select,
+        .setting-item input[type="range"] {
+            flex: 1;
+        }
+
+        .setting-item input[type="color"] {
+            width: 60px;
+            height: 35px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .setting-item span {
+            min-width: 60px;
+            text-align: right;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .settings-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .settings-column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .setting-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+
+        .setting-section h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .drop-zone {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .drop-zone:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #764ba2;
+        }
+
+        .drop-zone.dragover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        /* 开关样式 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 80px;
+            height: 22px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 22px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(78px);
+        }
+
+        /* 坐标浮窗 */
+        .coordinate-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 1000;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .parameter-control input[type="range"] {
+            height: 4px;
+        }
+
+        .parameter-control input[type="range"]::-webkit-slider-thumb {
+            width: 14px;
+            height: 14px;
+        }
+
+        .parameter-control input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+        }
+
+        .parameters {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .parameter-control {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+
+        .parameter-control label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .param-name {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .param-value {
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .param-value-editable {
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            display: inline-block;
+        }
+
+        .param-value-editable:hover {
+            background-color: #e9ecef;
+            color: #667eea;
+        }
+
+        .param-value-input {
+            width: 80px;
+            padding: 4px 8px;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #764ba2;
+            text-align: center;
+            outline: none;
+        }
+
+        .param-value-input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 5px rgba(118, 75, 162, 0.3);
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+        }
+
+        .play-button {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .play-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .play-button.playing {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .play-button:active {
+            transform: scale(0.95);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #764ba2;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #764ba2;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .left-panel {
+            flex: 0 0 30%;
+            max-width: 30%;
+            overflow-y: auto;
+            max-height: 80vh;
+            padding-right: 10px;
+        }
+
+        .left-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .left-panel::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .right-panel {
+            flex: 0 0 70%;
+            max-width: 70%;
+            position: sticky;
+            top: 20px;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 75vh;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .info li {
+            margin-bottom: 5px;
+        }
+
+        .examples {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .examples h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .example-item {
+            cursor: pointer;
+            color: #667eea;
+            text-decoration: underline;
+            margin: 5px 0;
+            display: block;
+        }
+
+        .example-item:hover {
+            color: #764ba2;
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .coordinate-switch {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .coordinate-switch label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        .coordinate-switch select {
+            transition: all 0.3s;
+        }
+
+        .coordinate-switch select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .coordinate-switch select:hover {
+            border-color: #667eea;
+        }
+
+
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .speed-control label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #555;
+            white-space: nowrap;
+            margin: 0;
+        }
+
+        .speed-control input[type="range"] {
+            flex: 1;
+            height: 4px;
+        }
+
+        .speed-control span {
+            font-size: 12px;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 30px;
+            text-align: right;
+        }
+
+        .speed-value-editable {
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .speed-value-editable:hover {
+            background-color: #e9ecef;
+            color: #764ba2;
+        }
+
+        .speed-value-input {
+            width: 70px;
+            padding: 4px 6px;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #764ba2;
+            text-align: center;
+            outline: none;
+        }
+
+        .speed-value-input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 5px rgba(118, 75, 162, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 6px 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            min-width: 0;
+            text-align: center;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .zoom-controls {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .zoom-controls label {
+            font-weight: bold;
+            color: #555;
+            white-space: nowrap;
+        }
+
+        .zoom-btn {
+            padding: 8px 15px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            background: white;
+            color: #667eea;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .zoom-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .zoom-controls span {
+            min-width: 60px;
+            text-align: center;
+            font-weight: bold;
+            color: #764ba2;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 data-i18n="title">📊 轻量级数学函数图像生成器</h1>
+            <button class="settings-btn" onclick="toggleSettings()" title="设置">⚙️</button>
+        </div>
+        
+        <div class="settings-panel" id="settingsPanel">
+            <h3 data-i18n="settings_title">⚙️ 设置</h3>
+            
+            <div class="settings-columns">
+                <!-- 左列：原有设置 -->
+                <div class="settings-column">
+                    <div class="setting-item">
+                        <label data-i18n="language">语言:</label>
+                        <select id="languageSelect" onchange="changeLanguage(this.value)">
+                            <option value="zh">中文</option>
+                            <option value="en">English</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="ru">Русский</option>
+                            <option value="ja">日本語</option>
+                            <option value="ko">한국어</option>
+                            <option value="es">Español</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label data-i18n="font_size">字体大小:</label>
+                        <input type="range" id="fontSizeSlider" min="12" max="24" step="2" value="16" oninput="changeFontSize(this.value)">
+                        <span id="fontSizeValue">16px</span>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label data-i18n="bg_color">背景颜色:</label>
+                        <input type="color" id="bgColorPicker" value="#667eea" onchange="changeBgColor(this.value)">
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label data-i18n="curve_color">曲线颜色:</label>
+                        <input type="color" id="curveColorPicker" value="#667eea" onchange="changeCurveColor(this.value)">
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label data-i18n="button_color">按钮颜色:</label>
+                        <input type="color" id="buttonColorPicker" value="#667eea" onchange="changeButtonColor(this.value)">
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label data-i18n="show_axis_labels">显示坐标轴数字:</label>
+                        <label class="switch">
+                            <input type="checkbox" id="axisLabelsToggle" checked onchange="toggleAxisLabels(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                        <span></span>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label data-i18n="decimal_precision">小数精度:</label>
+                        <input type="range" id="precisionSlider" min="1" max="5" step="1" value="2" oninput="changePrecision(this.value)">
+                        <span id="precisionValue">2位</span>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <button class="btn-secondary" onclick="resetSettings()" data-i18n="reset_settings">重置设置</button>
+                    </div>
+                </div>
+                
+                <!-- 右列：保存/读取功能 -->
+                <div class="settings-column">
+                    <div class="setting-section">
+                        <h4 data-i18n="save_load_title">💾 保存与读取</h4>
+                        
+                        <div class="setting-item">
+                            <button class="btn-primary" onclick="saveToFile()" data-i18n="save_to_file">💾 保存到文件</button>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <button class="btn-primary" onclick="document.getElementById('fileInput').click()" data-i18n="load_from_file">📂 从文件读取</button>
+                            <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="loadFromFile(event)">
+                        </div>
+                        
+                        <div class="drop-zone" id="dropZone" data-i18n="drop_zone">
+                            📥 拖拽JSON文件到此处
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-layout">
+        <div class="left-panel">
+        <div class="controls">
+            <div class="input-group">
+                <label for="functionInput" data-i18n="function_label">输入数学表达式 (使用 x 作为变量):</label>
+                <input type="text" id="functionInput" placeholder="例如: a*x^2 + b*x + c" value="a*sin(b*x) + c">
+            </div>
+            
+            <div class="coordinate-switch">
+                <label data-i18n="coordinate_label">坐标系:</label>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <select id="coordinateSelect" onchange="setCoordinateSystem(this.value)" style="flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                        <option value="cartesian" data-i18n="cartesian">📊 直角坐标系</option>
+                        <option value="polar" data-i18n="polar">🌀 极坐标系</option>
+                        <option value="bipolar" data-i18n="bipolar">🌐 双极坐标系</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="speed-control">
+                <label data-i18n="speed_label">速度:</label>
+                <input type="range" id="speedSlider" min="0.01" max="5" step="0.01" value="0.05">
+                <span id="speedValue" class="speed-value-editable" onclick="editSpeedValue()">0.05</span>
+            </div>
+            <div class="button-group">
+                <button onclick="updateGraph()" data-i18n="update_graph">更新图像</button>
+                <button class="btn-secondary" onclick="resetParameters()" data-i18n="reset_params">重置参数</button>
+                <button class="btn-secondary" onclick="clearCanvas()" data-i18n="clear_canvas">清空画布</button>
+                <button class="btn-primary" id="playAllBtn" onclick="togglePlayAll()" data-i18n="play_all">▶ 播放全部</button>
+            </div>
+            
+            <div class="zoom-controls">
+                <label data-i18n="zoom_label">图像缩放:</label>
+                <button class="zoom-btn" onmousedown="startZoomOut()" onmouseup="stopZoom()" onmouseleave="stopZoom()" ontouchstart="startZoomOut()" ontouchend="stopZoom()">🔍-</button>
+                <span id="zoomValue">100%</span>
+                <button class="zoom-btn" onmousedown="startZoomIn()" onmouseup="stopZoom()" onmouseleave="stopZoom()" ontouchstart="startZoomIn()" ontouchend="stopZoom()">🔍+</button>
+                <button class="zoom-btn" onclick="resetZoom()" data-i18n="reset_zoom">重置</button>
+            </div>
+
+            <div class="parameters" id="parameters">
+                <!-- 参数控制将动态生成 -->
+            </div>
+            <div class="error" id="errorMessage"></div>
+        </div>
+        
+        </div>
+        <div class="right-panel">
+        <div class="canvas-container">
+            <canvas id="graphCanvas"></canvas>
+        </div>
+        </div>
+        </div>
+        
+        <div class="info">
+            <h3 data-i18n="usage_title">使用说明:</h3>
+            <ul>
+                <li data-i18n="usage_basic">支持基本运算: +, -, *, /, ^ (幂)</li>
+                <li data-i18n="usage_functions">支持数学函数: sin, cos, tan, sqrt, log, exp, abs</li>
+                <li><strong data-i18n="cartesian">直角坐标系</strong>: <span data-i18n="usage_cartesian">使用 x 作为变量，例如 a*x^2 + b*x + c</span></li>
+                <li><strong data-i18n="polar">极坐标系</strong>: <span data-i18n="usage_polar">使用 theta 或 θ 作为变量，例如 a*sin(b*theta)</span></li>
+                <li><strong data-i18n="bipolar">双极坐标系</strong>: <span data-i18n="usage_bipolar">使用 v 作为变量，例如 a*cos(b*v)，u = f(v) 映射到 (x,y)</span></li>
+                <li data-i18n="usage_params">使用字母作为参数 (如 a, b, c)，系统会自动识别并创建滑块</li>
+                <li data-i18n="usage_edit_html" data-i18n-html="true"><strong>点击参数数值可手动输入修改</strong>，滑块范围会自动调整为 [-输入值, +输入值]</li>
+                <li data-i18n="usage_slider">拖动滑块可实时调整参数值，观察函数图像变化</li>
+                <li data-i18n="usage_play_html" data-i18n-html="true"><strong>点击播放按钮 ▶</strong> 可自动播放参数变化，函数图像会实时更新</li>
+                <li data-i18n="usage_multi_play_html" data-i18n-html="true"><strong>支持多个参数同时播放</strong>，创造复杂的动态效果</li>
+                <li data-i18n="usage_play_all">▶ 播放全部按钮 - 一键启动/暂停所有参数的动画</li>
+                <li data-i18n="usage_zoom">🔍+ / 🔍- 按钮 - 放大/缩小函数图像（20% - 500%）</li>
+            </ul>
+            
+            <div style="margin-top: 15px; padding: 10px; background: #d1ecf1; border-left: 4px solid #0c5460; border-radius: 4px;">
+                <h4 style="color: #0c5460; margin-bottom: 8px;" data-i18n="tip_title">💡 提示:</h4>
+                <p style="color: #0c5460; margin: 0;" data-i18n="tip_content">
+                    关闭浏览器页面不会自动停止服务器。<br>
+                    请在命令行窗口按 <strong>Ctrl+C</strong> 或关闭窗口来停止服务器。
+                </p>
+            </div>
+            
+            <div class="examples">
+                <h4 data-i18n="examples_title">快速示例 (点击加载):</h4>
+                <span class="example-item" data-i18n="example_quadratic" onclick="loadExample('a*x^2 + b*x + c')">二次函数: a*x^2 + b*x + c</span>
+                <span class="example-item" data-i18n="example_sine" onclick="loadExample('a*sin(b*x) + c')">正弦函数: a*sin(b*x) + c</span>
+                <span class="example-item" data-i18n="example_gaussian" onclick="loadExample('a*exp(-b*x^2)')">高斯函数: a*exp(-b*x^2)</span>
+                <span class="example-item" data-i18n="example_logarithmic" onclick="loadExample('a*log(b*x) + c')">对数函数: a*log(b*x) + c</span>
+                <span class="example-item" data-i18n="example_composite" onclick="loadExample('sin(a*x)*cos(b*x)')">复合函数: sin(a*x)*cos(b*x)</span>
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #ffc107;">
+                    <strong style="color: #856404;" data-i18n="polar_examples">极坐标系示例 (切换到极坐标后使用):</strong>
+                    <span class="example-item" data-i18n="example_archimedes" onclick="loadExample('a*theta')">阿基米德螺线: a*theta</span>
+                    <span class="example-item" data-i18n="example_rose" onclick="loadExample('a*sin(b*theta)')">玫瑰曲线: a*sin(b*theta)</span>
+                    <span class="example-item" data-i18n="example_cardioid" onclick="loadExample('a*(1 + b*cos(theta))')">心形线: a*(1 + b*cos(theta))</span>
+                    <span class="example-item" data-i18n="example_log_spiral" onclick="loadExample('a*exp(b*theta)')">对数螺线: a*exp(b*theta)</span>
+                </div>
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #ffc107;">
+                    <strong style="color: #856404;" data-i18n="bipolar_examples">双极坐标系示例 (切换到双极坐标后使用):</strong>
+                    <span class="example-item" data-i18n="example_harmonic" onclick="loadExample('a*cos(b*v)')">调和曲线: a*cos(b*v)</span>
+                    <span class="example-item" data-i18n="example_sine_mod" onclick="loadExample('a*sin(b*v)')">正弦调制: a*sin(b*v)</span>
+                    <span class="example-item" data-i18n="example_cosh" onclick="loadExample('a*cosh(v)')">双曲余弦: a*cosh(v)</span>
+                    <span class="example-item" data-i18n="example_linear" onclick="loadExample('a*v')">线性增长: a*v</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=3.0"></script>
+
+<script src="../back-bar.js" data-group="第 19 组" defer></script>
+</body>
+</html>

@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎃 南瓜贝贝的时光翻牌记 🎃</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Comic Sans MS', cursive;
+            background: linear-gradient(135deg, #FFE5B4, #FFDAB9, #FFCBA4, #FFB84C, #FFA07A);
+            background-size: 600% 600%;
+            animation: gradientShift 20s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 100%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 0%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 背景浮动粒子 */
+        .bg-particle {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.3;
+            animation: floatParticle 15s infinite ease-in-out;
+            z-index: 0;
+        }
+
+        @keyframes floatParticle {
+            0%, 100% { 
+                transform: translateY(0) translateX(0) rotate(0deg); 
+                opacity: 0.2;
+            }
+            25% {
+                transform: translateY(-100px) translateX(50px) rotate(90deg);
+                opacity: 0.4;
+            }
+            50% {
+                transform: translateY(-50px) translateX(-30px) rotate(180deg);
+                opacity: 0.3;
+            }
+            75% {
+                transform: translateY(-150px) translateX(80px) rotate(270deg);
+                opacity: 0.5;
+            }
+        }
+
+        .game-container {
+            background: linear-gradient(135deg, #FFF8DC, #FFEFD5, #FFE4B5);
+            border-radius: 40px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 
+                0 15px 50px rgba(255, 154, 86, 0.3),
+                0 0 0 4px #FFB84C,
+                0 0 0 8px #FFDAB9;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title {
+            text-align: center;
+            background: linear-gradient(135deg, #FF9A56, #FF7F50, #FF6347);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #FF7F50;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 顶部信息栏 */
+        .info-bar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 245, 230, 0.9));
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 3px dashed #FFB84C;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 南瓜币显示 */
+        .coins-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 3px 10px rgba(255, 165, 0, 0.4);
+            margin-bottom: 15px;
+            animation: coinGlow 2s infinite ease-in-out;
+        }
+
+        @keyframes coinGlow {
+            0%, 100% { box-shadow: 0 3px 10px rgba(255, 165, 0, 0.4); }
+            50% { box-shadow: 0 5px 20px rgba(255, 165, 0, 0.7); }
+        }
+
+        .coin-icon {
+            font-size: 22px;
+            animation: coinSpin 2s infinite ease-in-out;
+        }
+
+        @keyframes coinSpin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+
+        .info-item {
+            text-align: center;
+            color: #FF7F50;
+            font-weight: bold;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.3em;
+        }
+
+        #timer.warning {
+            color: #FF4500;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* 模式选择 */
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mode-btn {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FFB84C, #FF9A56);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 154, 86, 0.3);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 154, 86, 0.5);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #FF7F50, #FF6347);
+            transform: scale(1.05);
+        }
+
+        /* 关卡选择 */
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .level-btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            border: 2px solid #FFB84C;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: white;
+            color: #FF7F50;
+        }
+
+        .level-btn:hover {
+            background: #FFB84C;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .level-btn.active {
+            background: linear-gradient(135deg, #FF9A56, #FF7F50);
+            color: white;
+            border-color: #FF7F50;
+        }
+
+        /* 双人对战指示器 */
+        .player-indicator {
+            text-align: center;
+            font-size: 1.3em;
+            color: #FF7F50;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .player-indicator.active {
+            display: block;
+        }
+
+        .player-1 {
+            color: #FF6347;
+        }
+
+        .player-2 {
+            color: #FF9A56;
+        }
+
+        /* 卡牌网格 */
+        .card-grid {
+            display: grid;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            width: 80px;
+            height: 110px;
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .card:hover:not(.flipped):not(.matched) {
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .card:active:not(.flipped):not(.matched) {
+            transform: scale(0.95);
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched {
+            animation: matchSuccess 0.8s ease;
+            pointer-events: none;
+        }
+
+        @keyframes matchSuccess {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.2) rotate(5deg); }
+            60% { transform: scale(1.15) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #FFB84C, #FF9A56);
+            border: 3px solid #FF7F50;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #FFF8DC, #FFEFD5);
+            border: 3px solid #FFB84C;
+            transform: rotateY(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-back::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 184, 76, 0.2) 0%, transparent 70%);
+            animation: cardGlow 3s infinite;
+        }
+
+        @keyframes cardGlow {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .card-back svg {
+            width: 70%;
+            height: 70%;
+        }
+
+        /* 控制按钮 */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #FFB84C, #FF9A56);
+            color: white;
+        }
+
+        .btn-shuffle {
+            background: linear-gradient(135deg, #FFA07A, #FF8C69);
+            color: white;
+        }
+
+        .btn-album {
+            background: linear-gradient(135deg, #FFDAB9, #FFCBA4);
+            color: #FF7F50;
+        }
+
+        .btn-home {
+            background: linear-gradient(135deg, #FF6B6B, #FF5252);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-home:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #FFF8DC, #FFEFD5);
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 4px solid #FFB84C;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-title {
+            text-align: center;
+            color: #FF7F50;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .test-question {
+            font-size: 1.2em;
+            color: #FF6347;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .test-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .test-option {
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #FFB84C;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            color: #FF7F50;
+        }
+
+        .test-option:hover {
+            background: #FFB84C;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* 图鉴网格 */
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .album-item {
+            aspect-ratio: 1;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border: 2px solid #FFB84C;
+            transition: all 0.3s;
+        }
+
+        .album-item.unlocked {
+            background: linear-gradient(135deg, #FFF8DC, #FFEFD5);
+        }
+
+        .album-item.locked {
+            background: #f0f0f0;
+            opacity: 0.5;
+        }
+
+        .album-item svg {
+            width: 60%;
+            height: 60%;
+        }
+
+        .album-item p {
+            font-size: 0.8em;
+            color: #FF7F50;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .lock-icon {
+            font-size: 2em;
+        }
+
+        /* 提示消息 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #FF9A56, #FF7F50);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.3;
+            animation: float 6s infinite ease-in-out;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .decoration:nth-child(1) { top: 10px; left: 10px; animation-delay: 0s; }
+        .decoration:nth-child(2) { top: 10px; right: 10px; animation-delay: 1.5s; }
+        .decoration:nth-child(3) { bottom: 10px; left: 10px; animation-delay: 3s; }
+        .decoration:nth-child(4) { bottom: 10px; right: 10px; animation-delay: 4.5s; }
+        .decoration:nth-child(5) { top: 50%; left: 5px; animation-delay: 2s; }
+        .decoration:nth-child(6) { top: 50%; right: 5px; animation-delay: 3.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            33% { transform: translateY(-20px) rotate(10deg) scale(1.1); }
+            66% { transform: translateY(-10px) rotate(-10deg) scale(0.95); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+                border-radius: 25px;
+            }
+
+            .title {
+                font-size: 2em;
+            }
+
+            .card {
+                width: 60px;
+                height: 80px;
+            }
+
+            .info-bar {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .info-item {
+                flex: 1;
+                min-width: 80px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .card {
+                width: 70px;
+                height: 95px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 开始游戏界面 */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFE5B4, #FFDAB9, #FFCBA4, #FFB84C, #FFA07A);
+            background-size: 600% 600%;
+            animation: gradientShift 20s ease infinite;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .start-screen.hidden {
+            display: none;
+        }
+
+        .start-content {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .start-title {
+            font-size: 3em;
+            color: #FF7F50;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .start-subtitle {
+            font-size: 1.3em;
+            color: #FF9A56;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-features {
+            text-align: left;
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #FFF8DC, #FFEFD5);
+            border-radius: 20px;
+        }
+
+        .start-features p {
+            margin: 10px 0;
+            color: #FF7F50;
+            font-size: 1.1em;
+        }
+
+        .start-btn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            background: linear-gradient(135deg, #FF9A56, #FF7F50);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(255, 127, 80, 0.4);
+            margin-top: 20px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 127, 80, 0.6);
+        }
+
+        .start-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 音乐控制按钮 */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #FFB84C;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+
+        .music-control.playing {
+            animation: musicPulse 1s infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 开始游戏界面 -->
+    <div class="start-screen" id="startScreen">
+        <!-- 返回上一页按钮 -->
+        <button class="btn-home-start" onclick="goToHome()" style="position: fixed; top: 20px; left: 20px; background: linear-gradient(135deg, #FF6B6B, #FF5252); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 1000; box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5); transition: all 0.3s ease;">返回上一页</button>
+        
+        <div class="start-content">
+            <h1 class="start-title">🎃 南瓜贝贝<br>时光翻牌记 🎃</h1>
+            <p class="start-subtitle">
+                翻开卡牌，发现温暖瞬间<br>
+                寻找幸运卡牌，赢取额外加分！
+            </p>
+            <div class="start-features">
+                <p>✨ 20种可爱卡牌图案</p>
+                <p>🍀 幸运卡牌答题加分</p>
+                <p>📖 收集治愈图鉴</p>
+                <p>🎵 丰富背景音乐</p>
+                <p>👥 支持双人对战</p>
+                <p>🌟 新增超简单模式（6张牌）</p>
+            </div>
+            <button class="start-btn" onclick="startGame()">🎮 开始游戏</button>
+        </div>
+    </div>
+
+    <!-- 音乐控制按钮 -->
+    <div class="music-control" id="musicControl" onclick="toggleMusic()" title="切换音乐">
+        🎵
+    </div>
+
+    <div class="game-container">
+        <!-- 返回上一页按钮（固定在左上角） -->
+        <button onclick="goToHome()" style="position: fixed; top: 20px; left: 20px; background: linear-gradient(135deg, #FF6B6B, #FF5252); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 1000; box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5); transition: all 0.3s ease;">返回上一页</button>
+        
+        <!-- 装饰元素 -->
+        <div class="decoration">🎃</div>
+        <div class="decoration">✨</div>
+        <div class="decoration">💖</div>
+        <div class="decoration">🌟</div>
+        <div class="decoration">🎀</div>
+        <div class="decoration">🌸</div>
+
+        <!-- 标题 -->
+        <h1 class="title">🎃 南瓜贝贝的时光翻牌记 🎃</h1>
+        <p class="subtitle">翻开卡牌，发现温暖瞬间与心灵测试</p>
+
+        <!-- 信息栏 -->
+        <div class="coins-display">
+            <span class="coin-icon">🎃</span>
+            <span>南瓜币：<span id="pumpkinCoins">0</span></span>
+        </div>
+
+        <div class="info-bar">
+            <div class="info-item">
+                <div class="info-label">关卡</div>
+                <div class="info-value" id="levelName">初级·温暖启程</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">时间</div>
+                <div class="info-value" id="timer">01:00</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">已匹配</div>
+                <div class="info-value"><span id="matchedPairs">0</span>/<span id="totalPairs">6</span></div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">图鉴</div>
+                <div class="info-value" id="albumCount">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">加分</div>
+                <div class="info-value" id="bonusScore" style="color: #FF6347;">0</div>
+            </div>
+        </div>
+
+        <!-- 模式选择 -->
+        <div class="mode-selector">
+            <button class="mode-btn active" id="singleBtn" onclick="switchGameMode('single')">单人闯关</button>
+            <button class="mode-btn" id="vsBtn" onclick="switchGameMode('vs')">双人对战</button>
+        </div>
+
+        <!-- 【问题3新增】计时选项（仅双人对战显示） -->
+        <div class="timer-option" id="timerOption" style="display: none; text-align: center; margin: 10px 0;">
+            <label style="margin-right: 20px; cursor: pointer;">
+                <input type="radio" name="timerMode" value="timed" checked onchange="setTimerMode('timed')" style="margin-right: 5px;">
+                ⏱️ 计时模式
+            </label>
+            <label style="cursor: pointer;">
+                <input type="radio" name="timerMode" value="untimed" onchange="setTimerMode('untimed')" style="margin-right: 5px;">
+                ♾️ 不限时
+            </label>
+        </div>
+
+        <!-- 玩家指示器 -->
+        <div class="player-indicator" id="playerIndicator">
+            当前玩家: <span id="currentPlayer">🎃 玩家1</span> | 
+            得分: <span id="score1">0</span> : <span id="score2">0</span>
+        </div>
+
+        <!-- 关卡选择 -->
+        <div class="level-selector">
+            <button class="level-btn" onclick="selectLevel(0)">超简单 (6张)</button>
+            <button class="level-btn active" onclick="selectLevel(1)">初级 (12张)</button>
+            <button class="level-btn" onclick="selectLevel(2)">中级 (20张)</button>
+            <button class="level-btn" onclick="selectLevel(3)">高级 (30张)</button>
+        </div>
+
+        <!-- 卡牌网格 -->
+        <div class="card-grid" id="cardGrid"></div>
+
+        <!-- 控制按钮 -->
+        <div class="controls">
+            <button class="btn" onclick="clearGameData()" style="background: linear-gradient(135deg, #FF9A76, #FF6B6B); margin-right: 10px;">🗑️ 清空记录</button>
+            <button class="btn btn-shuffle" onclick="useShuffleItem()">🔄 洗牌 (<span id="shuffleCount">3</span>)</button>
+            <button class="btn btn-album" onclick="showAlbum()">📖 图鉴</button>
+            <button class="btn btn-restart" onclick="restartGame()">重新开始</button>
+        </div>
+    </div>
+
+    <!-- 心理测试弹窗 -->
+    <div class="modal" id="testModal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="testTitle">🎃 心理小测试</h2>
+            <p class="test-question" id="testQuestion"></p>
+            <div class="test-options" id="testOptions"></div>
+        </div>
+    </div>
+
+    <!-- 图鉴弹窗 -->
+    <div class="modal" id="albumModal">
+        <div class="modal-content">
+            <h2 class="modal-title">📖 南瓜贝贝治愈图鉴</h2>
+            <p style="text-align: center; color: #FF7F50; margin-bottom: 15px;">
+                已收集: <span id="albumProgress">0/0</span>
+            </p>
+            <div class="album-grid" id="albumGrid"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-restart" onclick="closeAlbum()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结算弹窗 -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="resultTitle">🎉 恭喜完成！</h2>
+            <div id="resultContent"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-restart" onclick="closeResult()">继续游戏</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关注引导弹窗 -->
+    <div class="modal" id="followModal">
+        <div class="modal-content">
+            <h2 class="modal-title">🎃 感谢游玩！</h2>
+            <div id="followContent"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-restart" onclick="closeFollowModal()">我知道了 💖</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==================== 数据结构定义 ====================
+        
+        // SVG图案库 - 增加更多可爱图案
+        const SVG_PATTERNS = {
+            pumpkin: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="35" fill="#FF9A56"/><ellipse cx="50" cy="25" rx="8" ry="12" fill="#4CAF50"/><circle cx="40" cy="50" r="4" fill="#333"/><circle cx="60" cy="50" r="4" fill="#333"/><path d="M 42 62 Q 50 68 58 62" stroke="#333" stroke-width="2" fill="none"/></svg>`,
+            heart: `<svg viewBox="0 0 100 100"><path d="M50 85 L20 55 Q5 40 20 25 Q35 10 50 30 Q65 10 80 25 Q95 40 80 55 Z" fill="#FF6B9D"/></svg>`,
+            star: `<svg viewBox="0 0 100 100"><polygon points="50,10 61,35 88,35 66,55 75,80 50,65 25,80 34,55 12,35 39,35" fill="#FFD700"/></svg>`,
+            flower: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="15" fill="#FFD700"/><circle cx="50" cy="30" r="12" fill="#FF69B4"/><circle cx="70" cy="50" r="12" fill="#FF69B4"/><circle cx="50" cy="70" r="12" fill="#FF69B4"/><circle cx="30" cy="50" r="12" fill="#FF69B4"/></svg>`,
+            sun: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="#FFD700"/><line x1="50" y1="10" x2="50" y2="25" stroke="#FFD700" stroke-width="4"/><line x1="50" y1="75" x2="50" y2="90" stroke="#FFD700" stroke-width="4"/><line x1="10" y1="50" x2="25" y2="50" stroke="#FFD700" stroke-width="4"/><line x1="75" y1="50" x2="90" y2="50" stroke="#FFD700" stroke-width="4"/><line x1="22" y1="22" x2="32" y2="32" stroke="#FFD700" stroke-width="4"/><line x1="78" y1="22" x2="68" y2="32" stroke="#FFD700" stroke-width="4"/><line x1="22" y1="78" x2="32" y2="68" stroke="#FFD700" stroke-width="4"/><line x1="78" y1="78" x2="68" y2="68" stroke="#FFD700" stroke-width="4"/></svg>`,
+            moon: `<svg viewBox="0 0 100 100"><path d="M50 15 A35 35 0 1 1 50 85 A25 25 0 1 0 50 15" fill="#FFD700"/><circle cx="65" cy="35" r="3" fill="#FFF" opacity="0.8"/><circle cx="70" cy="50" r="2" fill="#FFF" opacity="0.6"/></svg>`,
+            cloud: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="30" ry="15" fill="#E0E0E0"/><circle cx="35" cy="50" r="15" fill="#E0E0E0"/><circle cx="55" cy="45" r="18" fill="#E0E0E0"/><circle cx="70" cy="55" r="12" fill="#E0E0E0"/></svg>`,
+            rainbow: `<svg viewBox="0 0 100 100"><path d="M20 70 A30 30 0 0 1 80 70" stroke="#FF0000" stroke-width="4" fill="none"/><path d="M25 70 A25 25 0 0 1 75 70" stroke="#FF7F00" stroke-width="4" fill="none"/><path d="M30 70 A20 20 0 0 1 70 70" stroke="#FFFF00" stroke-width="4" fill="none"/><path d="M35 70 A15 15 0 0 1 65 70" stroke="#00FF00" stroke-width="4" fill="none"/><path d="M40 70 A10 10 0 0 1 60 70" stroke="#0000FF" stroke-width="4" fill="none"/></svg>`,
+            butterfly: `<svg viewBox="0 0 100 100"><ellipse cx="35" cy="45" rx="15" ry="20" fill="#FF69B4" transform="rotate(-20 35 45)"/><ellipse cx="65" cy="45" rx="15" ry="20" fill="#FF69B4" transform="rotate(20 65 45)"/><ellipse cx="35" cy="65" rx="12" ry="15" fill="#FF1493" transform="rotate(-20 35 65)"/><ellipse cx="65" cy="65" rx="12" ry="15" fill="#FF1493" transform="rotate(20 65 65)"/><ellipse cx="50" cy="55" rx="4" ry="20" fill="#8B4513"/></svg>`,
+            music: `<svg viewBox="0 0 100 100"><circle cx="35" cy="70" r="8" fill="#FF6347"/><rect x="35" y="30" width="4" height="40" fill="#FF6347"/><path d="M39 30 L65 20 L65 60" stroke="#FF6347" stroke-width="4" fill="none"/><circle cx="65" cy="60" r="8" fill="#FF6347"/></svg>`,
+            gift: `<svg viewBox="0 0 100 100"><rect x="20" y="40" width="60" height="45" rx="5" fill="#FF69B4"/><rect x="45" y="40" width="10" height="45" fill="#FFD700"/><rect x="20" y="55" width="60" height="10" fill="#FFD700"/><path d="M50 40 Q35 25 35 35 Q35 45 50 40" fill="#FF1493"/><path d="M50 40 Q65 25 65 35 Q65 45 50 40" fill="#FF1493"/></svg>`,
+            candy: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="25" fill="#FF69B4"/><path d="M25 50 L10 35" stroke="#FF69B4" stroke-width="8" stroke-linecap="round"/><path d="M75 50 L90 35" stroke="#FF69B4" stroke-width="8" stroke-linecap="round"/><circle cx="42" cy="45" r="4" fill="#FFF" opacity="0.6"/></svg>`,
+            balloon: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="40" rx="25" ry="30" fill="#FF6347"/><polygon points="50,70 45,75 55,75" fill="#FF6347"/><line x1="50" y1="75" x2="50" y2="95" stroke="#FF6347" stroke-width="2"/></svg>`,
+            cake: `<svg viewBox="0 0 100 100"><rect x="25" y="50" width="50" height="30" rx="5" fill="#FFB6C1"/><rect x="25" y="50" width="50" height="8" fill="#FF69B4"/><rect x="47" y="35" width="6" height="15" fill="#FFD700"/><circle cx="50" cy="32" r="4" fill="#FF4500"/></svg>`,
+            teddy: `<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="20" fill="#D2691E"/><circle cx="35" cy="30" r="8" fill="#D2691E"/><circle cx="65" cy="30" r="8" fill="#D2691E"/><circle cx="43" cy="38" r="3" fill="#000"/><circle cx="57" cy="38" r="3" fill="#000"/><ellipse cx="50" cy="45" rx="5" ry="4" fill="#000"/><circle cx="50" cy="65" r="18" fill="#D2691E"/><ellipse cx="35" cy="60" rx="6" ry="12" fill="#D2691E"/><ellipse cx="65" cy="60" rx="6" ry="12" fill="#D2691E"/></svg>`,
+            umbrella: `<svg viewBox="0 0 100 100"><path d="M20 50 Q50 10 80 50" stroke="#FF6347" stroke-width="4" fill="#FF6347"/><line x1="50" y1="50" x2="50" y2="85" stroke="#8B4513" stroke-width="4"/><path d="M50 85 Q45 90 40 85" stroke="#8B4513" stroke-width="3" fill="none"/></svg>`,
+            fish: `<svg viewBox="0 0 100 100"><ellipse cx="45" cy="50" rx="30" ry="18" fill="#FFA500"/><polygon points="75,50 90,35 90,65" fill="#FFA500"/><circle cx="35" cy="45" r="4" fill="#000"/><path d="M55 40 Q65 50 55 60" stroke="#FFF" stroke-width="2" fill="none"/></svg>`,
+            tree: `<svg viewBox="0 0 100 100"><rect x="45" y="60" width="10" height="30" fill="#8B4513"/><polygon points="50,10 25,50 75,50" fill="#228B22"/><polygon points="50,25 20,65 80,65" fill="#32CD32"/></svg>`,
+            key: `<svg viewBox="0 0 100 100"><circle cx="35" cy="50" r="15" fill="#FFD700" stroke="#FFA500" stroke-width="3"/><rect x="50" y="45" width="35" height="10" fill="#FFD700"/><rect x="70" y="55" width="8" height="15" fill="#FFD700"/><rect x="80" y="55" width="8" height="15" fill="#FFD700"/></svg>`,
+            rocket: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="45" rx="15" ry="35" fill="#FF6347"/><polygon points="35,70 50,85 65,70" fill="#FF4500"/><circle cx="50" cy="35" r="8" fill="#87CEEB"/><polygon points="35,55 25,70 35,65" fill="#FF6347"/><polygon points="65,55 75,70 65,65" fill="#FF6347"/></svg>`
+        };
+
+        // 卡牌数据 - 增加到20种不同的卡牌，添加背面内容
+        const ALL_CARDS = [
+            { id: 1, type: 'COMPANION', svg: SVG_PATTERNS.pumpkin, text: '有人陪伴的温暖', story: '即使孤单，也有人默默关心着你', backText: '🎃 南瓜说：我不是一个人在战斗！' },
+            { id: 2, type: 'GROWTH', svg: SVG_PATTERNS.star, text: '成长的喜悦', story: '每一次进步都值得庆祝', backText: '⭐ 星星说：闪耀吧，少年！' },
+            { id: 3, type: 'HEALING', svg: SVG_PATTERNS.heart, text: '被理解的感动', story: '有人懂你的感受，真好', backText: '💖 爱心说：你值得被爱！' },
+            { id: 4, type: 'NORMAL', svg: SVG_PATTERNS.flower, text: '小小的幸福', story: '生活中的美好瞬间', backText: '🌸 花朵说：绽放就是最美的样子~' },
+            { id: 5, type: 'NORMAL', svg: SVG_PATTERNS.sun, text: '温暖的阳光', story: '每一天都是新的开始', backText: '☀️ 太阳说：今天也要元气满满哦！' },
+            { id: 6, type: 'NORMAL', svg: SVG_PATTERNS.moon, text: '安静的夜晚', story: '给自己一个休息的空间', backText: '🌙 月亮说：晚安，做个好梦~' },
+            { id: 7, type: 'COMPANION', svg: SVG_PATTERNS.cloud, text: '温柔的陪伴', story: '无声的陪伴最暖心', backText: '☁️ 云朵说：我会一直陪在你身边~' },
+            { id: 8, type: 'GROWTH', svg: SVG_PATTERNS.rainbow, text: '风雨后的彩虹', story: '坚持过后必有收获', backText: '🌈 彩虹说：风雨过后就是我啦！' },
+            { id: 9, type: 'HEALING', svg: SVG_PATTERNS.butterfly, text: '破茧成蝶', story: '蜕变带来新生', backText: '🦋 蝴蝶说：美丽需要时间沉淀~' },
+            { id: 10, type: 'NORMAL', svg: SVG_PATTERNS.music, text: '音乐的力量', story: '旋律治愈心灵', backText: '🎵 音符说：来跳支舞吧！' },
+            { id: 11, type: 'NORMAL', svg: SVG_PATTERNS.gift, text: '惊喜礼物', story: '生活中处处有惊喜', backText: '🎁 礼物说：猜猜我是什么？' },
+            { id: 12, type: 'NORMAL', svg: SVG_PATTERNS.candy, text: '甜蜜时光', story: '甜在嘴里，暖在心里', backText: '🍬 糖果说：生活需要一点甜~' },
+            { id: 13, type: 'COMPANION', svg: SVG_PATTERNS.balloon, text: '放飞的梦想', story: '让梦想自由飞翔', backText: '🎈 气球说：飞得更高更远！' },
+            { id: 14, type: 'GROWTH', svg: SVG_PATTERNS.cake, text: '庆祝成长', story: '每个生日都是新起点', backText: '🎂 蛋糕说：生日快乐，天天快乐！' },
+            { id: 15, type: 'HEALING', svg: SVG_PATTERNS.teddy, text: '温暖拥抱', story: '抱抱自己，你很棒的', backText: '🧸 小熊说：给你一个大大的拥抱~' },
+            { id: 16, type: 'NORMAL', svg: SVG_PATTERNS.umbrella, text: '雨中守护', story: '有人为你撑伞的温暖', backText: '☂️ 雨伞说：风雨我来挡！' },
+            { id: 17, type: 'NORMAL', svg: SVG_PATTERNS.fish, text: '自由畅游', story: '像鱼儿一样自在', backText: '🐟 小鱼说：游向更广阔的世界~' },
+            { id: 18, type: 'COMPANION', svg: SVG_PATTERNS.tree, text: '茁壮成长', story: '扎根大地，向上生长', backText: '🌳 大树说：我会一直在这里~' },
+            { id: 19, type: 'GROWTH', svg: SVG_PATTERNS.key, text: '开启未来', story: '每把钥匙都能打开一扇门', backText: '🔑 钥匙说：找到属于你的那扇门！' },
+            { id: 20, type: 'HEALING', svg: SVG_PATTERNS.rocket, text: '勇敢追梦', story: '向着星辰大海出发', backText: '🚀 火箭说：梦想无限远！' }
+        ];
+
+        // 心理测试题库 - 无厘头趣味题目
+        const PSYCHOLOGY_TESTS = [
+            {
+                triggerCard: 'COMPANION',
+                question: '🤔 如果你的手机会说话，它第一句会吐槽什么？',
+                options: [
+                    '“你一天看我不下100次了吧！”',
+                    '“能不能别再摔我了！”',
+                    '“你的密码太简单了，我都替你担心”',
+                    '“我快没电了，你居然还在玩游戏！”'
+                ],
+                luckyAnswer: null,
+                results: { A: '重度用户', B: '手滑星人', C: '安全白痴', D: '游戏狂魔' },
+                messages: {
+                    '重度用户': '你是手机的真爱粉，离开它活不下去~',
+                    '手滑星人': '你的手机一定是防摔的，因为你总是让它做自由落体运动！',
+                    '安全白痴': '123456？你的手机在哭泣，真的！',
+                    '游戏狂魔': '王者荣耀？原神？你的手机：我太难了！'
+                },
+                luckyExplanations: {
+                    A: '📱 手机：“100次？你太保守了！我统计了一下，你平均每小时看我23次，上厕所看、吃饭看、连做梦都在看！我是手机还是你的器官啊喵？”',
+                    B: '📱 手机：“摔我？你知不知道每次自由落体我的心都在滴血！我已经换了3次屏幕了，你居然还让我裸奔！连个壳都不给买，太过分了喵！”',
+                    C: '📱 手机：“123456？生日？你家宠物名字？你的密码简单到我隔壁的WiFi都想嘲笑你！我每天都在担心被黑客入侵喵！”',
+                    D: '📱 手机：“又玩游戏！从早上睁眼玩到晚上闭眼，我的CPU都快烧了！你倒是休息会儿啊，我快累瘫了喵！”'
+                },
+                normalExplanations: {
+                    A: '📱 手机：“虽然你看我很多次，但是你摔我的次数更让我心碎啊喵！”',
+                    B: '📱 手机：“摔我虽然疼，但是你的密码简单到让我更担心喵！”',
+                    C: '📱 手机：“密码简单是问题，但是你玩游戏玩到我不眠不休才是大灾难喵！”',
+                    D: '📱 手机：“玩游戏虽然累，但是你一天看我100次更让我怀疑人生喵！”'
+                }
+            },
+            {
+                triggerCard: 'GROWTH',
+                question: '🐱 如果你变成一只猫，你的铲屎官会怎么评价你？',
+                options: [
+                    '“这猫一天睡20小时，猪都没你能睡！”',
+                    '“拆家小能手，沙发已阵亡”',
+                    '“卖萌骗吃骗喝，心机猫实锤”',
+                    '“半夜蹦迪选手，邻居要报警了”'
+                ],
+                luckyAnswer: null,
+                results: { A: '睡神转世', B: '破坏之王', C: '心机BOSS', D: '夜店DJ' },
+                messages: {
+                    '睡神转世': '你是猫界的睡神，睡出了新境界！',
+                    '破坏之王': '沙发：我做错了什么？窗帘：我也是！',
+                    '心机BOSS': '你眨眨眼，小鱼干就到手，简直是猫界影帝！',
+                    '夜店DJ': '你的猫生就是一场永不落幕的派对！'
+                },
+                luckyExplanations: {
+                    A: '🐱 猫咪：“睡20小时怎么了？这是科学睡眠法！剩下4小时用来吃饭、上厕所、和鄙视你，时间管理大师就是我喵~”',
+                    B: '🐱 猫咪：“拆家？我是在做空间改造！沙发太占地方了，我帮你们扔了，窗帘挡光，我也解决了，我是室内设计师喵！”',
+                    C: '🐱 猫咪：“心机？这叫智慧！你看我小爪子一伸，大眼睛一眨，罐头就到手了，这是天赋技能，学不来的喵~”',
+                    D: '🐱 猫咪：“半夜蹦迪？那是我在进行夜间巡逻！保护你们这些两脚兽的安全，我可是很辛苦的喵！”'
+                },
+                normalExplanations: {
+                    A: '🐱 猫咪：“睡觉虽然爽，但是拆家的快感你体验不到喵！”',
+                    B: '🐱 猫咪：“拆家虽然好玩，但是卖萌就能得到一切不是更聪明吗喵？”',
+                    C: '🐱 猫咪：“卖萌虽然有用，但是半夜蹦迪的刺激感你想象不到喵！”',
+                    D: '🐱 猫咪：“蹦迪虽然嗨，但是睡觉的幸福感才是猫生真谛喵！”'
+                }
+            },
+            {
+                triggerCard: 'HEALING',
+                question: '如果给你一个超能力，你选哪个？',
+                options: ['隐身术', '读心术', '瞬间移动', '让食物永远吃不完'],
+                luckyAnswer: null,
+                results: { A: '社恐型', B: '八卦型', C: '旅行型', D: '实用型' },
+                messages: {
+                    '社恐型': '你需要个人空间，这很正常~',
+                    '八卦型': '你对人性充满好奇，善于观察！',
+                    '旅行型': '你热爱自由，世界是你的游乐场！',
+                    '实用型': '你最懂生活的真谛，吃饱最重要！'
+                },
+                luckyExplanations: {
+                    A: ' 超能力：“隐身术太棒了！可以偷偷观察别人，可以去任何想去的地方，最重要的是——不用社交了！社恐人士的福音喵~”',
+                    B: '🦸 超能力：“读心术简直是八卦神器！想知道老板在想什么？想知道暗恋对象的心意？全都能知道，你就是人形测谎仪喵！”',
+                    C: '🦸 超能力：“瞬间移动才是终极旅行技能！早上在巴黎吃早餐，中午在东京吃寿司，晚上在纽约看夜景，世界任你穿梭喵！”',
+                    D: '🦸 超能力：“让食物永远吃不完？这才是真正的超能力！火锅自由、奶茶自由、零食自由，人生三大自由全部实现喵！”'
+                },
+                normalExplanations: {
+                    A: '🦸 超能力：“隐身虽然好用，但是读心术不是更能满足好奇心吗喵？”',
+                    B: '🦸 超能力：“读心虽然有趣，但是瞬间移动不是更刺激吗喵？”',
+                    C: '🦸 超能力：“旅行虽然棒，但是食物自由不是更实在吗喵？”',
+                    D: '🦸 超能力：“食物虽然重要，但是隐身术的便利性你不想体验吗喵？”'
+                }
+            },
+            {
+                triggerCard: 'NORMAL',
+                question: '如果你的影子突然有了自己的想法，它会？',
+                options: ['去环游世界', '偷偷吃零食', '追剧熬夜', '帮你写作业'],
+                luckyAnswer: null,
+                results: { A: '冒险型', B: '偷吃型', C: '夜猫型', D: '学霸型' },
+                messages: {
+                    '冒险型': '你向往自由，渴望探索未知！',
+                    '偷吃型': '你和影子一样，都抵挡不住美食诱惑~',
+                    '夜猫型': '夜晚是你的主场，越晚越精神！',
+                    '学霸型': '你勤奋好学，知识就是力量！'
+                },
+                luckyExplanations: {
+                    A: ' 影子：“我要去环游世界！跟着你太无聊了，我要去看看埃及金字塔、巴黎铁塔、长城，我要成为最有见识的影子喵！”',
+                    B: '🌑 影子：“偷偷吃零食才是正事！你吃薯片我吃薯片，你喝奶茶我喝奶茶，虽然我没有嘴，但是我可以意念吃喵！”',
+                    C: '🌑 影子：“追剧熬夜多爽啊！你睡了我不睡，我要把你想看的剧全看完，然后第二天剧透给你喵！”',
+                    D: '🌑 影子：“帮你写作业？我是影子又不是学霸！不过...如果你非要我帮忙，我可以帮你打草稿喵...”'
+                },
+                normalExplanations: {
+                    A: '🌑 影子：“环游世界虽然酷，但是偷偷吃零食不是更快乐吗喵？”',
+                    B: '🌑 影子：“吃零食虽然爽，但是追剧熬夜不是更刺激吗喵？”',
+                    C: '🌑 影子：“追剧虽然好玩，但是帮你写作业不是更有意义吗喵？”',
+                    D: '🌑 影子：“写作业虽然有用，但是环游世界的梦想你不想实现吗喵？”'
+                }
+            },
+            {
+                triggerCard: 'COMPANION',
+                question: '👽 如果外星人邀请你去火星，你的第一反应是？',
+                options: ['打包行李', '问有WiFi吗', '带上我的宠物', '先问问包吃住吗'],
+                luckyAnswer: null,
+                results: { A: '行动派', B: '网瘾型', C: '铲屎官', D: '现实型' },
+                messages: {
+                    '行动派': '你说走就走，勇气可嘉！',
+                    '网瘾型': '没有网络你会窒息，懂的懂的~',
+                    '铲屎官': '你对宠物的爱超越一切，真暖心！',
+                    '现实型': '你考虑周全，不会吃亏上当！'
+                },
+                luckyExplanations: {
+                    A: '👽 外星人：“打包行李？你太棒了！我见过很多人犹豫不决，你这种说走就走的魄力，我们火星就缺你这样的人才喵！”',
+                    B: '👽 外星人：“WiFi？火星确实有WiFi，但是速度只有地球的1/10...你确定能忍受吗？不过看在你这么诚实地份上，我给你开个VIP喵！”',
+                    C: '👽 外星人：“带宠物？火星重力只有地球的38%，你的猫可以跳3米高！不过它可能会飘走...你准备好猫绳了吗喵？”',
+                    D: '👽 外星人：“包吃住？太现实了！我喜欢！火星包吃包住，但是只有压缩饼干和循环水...你确定要签合同吗喵？”'
+                },
+                normalExplanations: {
+                    A: '👽 外星人：“打包行李虽然干脆，但是你不好奇火星有没有WiFi吗喵？”',
+                    B: '👽 外星人：“WiFi很重要，但是你的宠物不想跟你一起去火星吗喵？”',
+                    C: '👽 外星人：“带宠物很暖心，但是你不先问问包吃住吗喵？”',
+                    D: '👽 外星人：“包吃住虽然实在，但是说走就走的勇气你不想体验吗喵？”'
+                }
+            },
+            {
+                triggerCard: 'GROWTH',
+                question: '🛏️ 如果你的床会说话，它会抱怨什么？',
+                options: ['你太重了', '你赖床太久', '你在上面蹦迪', '你把零食渣掉我身上了'],
+                luckyAnswer: null,
+                results: { A: '重量级', B: '赖床王', C: '活力型', D: '吃货型' },
+                messages: {
+                    '重量级': '你是有分量的人，稳重可靠！',
+                    '赖床王': '床是你最好的朋友，难舍难分~',
+                    '活力型': '你精力充沛，每天都像打了鸡血！',
+                    '吃货型': '边吃边躺是人生最高境界，没毛病！'
+                },
+                luckyExplanations: {
+                    A: '🛏️ 床：“你太重了！我已经换了3根床腿了，每次你躺上来我都感觉要散架了！能不能减减肥啊喵？”',
+                    B: '🛏️ 床：“赖床太久！你知不知道你一周有5天在我身上待超过12小时？我快被你睡出感情了喵！”',
+                    C: '🛏️ 床：“在上面蹦迪？你以为你是跳跳虎吗？我的弹簧都快被你蹦断了！邻居都来投诉了喵！”',
+                    D: '🛏️ 床：“零食渣！薯片渣、饼干屑、巧克力碎...我已经变成零食收集器了！你知不知道清理你有多难喵？”'
+                },
+                normalExplanations: {
+                    A: '🛏️ 床：“重虽然是个问题，但是你赖床的时间更让我绝望喵！”',
+                    B: '🛏️ 床：“赖床虽然久，但是你在上面蹦迪更让我心碎喵！”',
+                    C: '🛏️ 床：“蹦迪虽然累，但是零食渣才是我的噩梦喵！”',
+                    D: '🛏️ 床：“零食渣虽然烦，但是你太重了才是根本问题喵！”'
+                }
+            },
+            {
+                triggerCard: 'HEALING',
+                question: '🐾 如果你能听懂动物语言，你最想听谁说话？',
+                options: ['家里的猫/狗', '路边的麻雀', '海里的鲸鱼', '动物园的熊猫'],
+                luckyAnswer: null,
+                results: { A: '铲屎官', B: '观察者', C: '探险家', D: '国宝控' },
+                messages: {
+                    '铲屎官': '你对宠物深深着迷，真爱无疑！',
+                    '观察者': '你善于发现生活中的小美好~',
+                    '探险家': '你向往远方，渴望探索未知！',
+                    '国宝控': '萌萌哒是你的最爱，无法抗拒！'
+                },
+                luckyExplanations: {
+                    A: '🐾 宠物：“你终于能听懂我说话了！我每天‘喵喵’‘汪汪’你都不懂，现在我要告诉你：罐头太少了！猫砂太臭了！还有，隔壁的狗好帅喵！”',
+                    B: '🐾 麻雀：“叽叽喳喳！你在看我？对对对，就是在说你！你每天在窗台发呆的样子好傻哦！不过...你撒的面包屑挺好吃的喵！”',
+                    C: '🐾 鲸鱼：“嗡——嗡——（低频震动）你听得到吗？我在深海唱歌呢！我的歌声能传1000公里！要不要来听听海洋的秘密喵？”',
+                    D: '🐾 熊猫：“吧唧吧唧...（啃竹子声）你在看我？对，我就是那个吃竹子拉竹子的国宝。你想问我秘诀？简单，多吃多睡少运动喵！”'
+                },
+                normalExplanations: {
+                    A: '🐾 宠物：“虽然你想听我说话，但是鲸鱼的歌声不是更神秘吗喵？”',
+                    B: '🐾 麻雀：“虽然我能说话，但是你家宠物的真心话你不想听吗喵？”',
+                    C: '🐾 鲸鱼：“虽然我的歌声动听，但是熊猫的日常生活不是更有趣吗喵？”',
+                    D: '🐾 熊猫：“虽然我很可爱，但是路边麻雀的八卦你不想听吗喵？”'
+                }
+            },
+            {
+                triggerCard: 'COMPANION',
+                question: '⏰ 如果时间可以暂停，你会用来做什么？',
+                options: ['多睡一会儿', '吃完所有零食', '看完所有剧', '思考人生'],
+                luckyAnswer: null,
+                results: { A: '睡眠师', B: '美食家', C: '追剧党', D: '哲学家' },
+                messages: {
+                    '睡眠师': '睡眠是最好的充电方式，你懂的！',
+                    '美食家': '吃货的世界没有尽头，继续加油~',
+                    '追剧党': '剧情才是人生的真谛，我理解！',
+                    '哲学家': '你善于思考，内心世界很丰富！'
+                },
+                luckyExplanations: {
+                    A: '⏰ 时间：“多睡一会儿？太实用了！暂停时间睡觉，醒来还是早上8点，永远不会有起床气！你是时间管理大师喵！”',
+                    B: '⏰ 时间：“吃完所有零食？时间暂停后零食不会变质，你可以慢慢吃！但是...你确定不会吃成球吗喵？”',
+                    C: '⏰ 时间：“看完所有剧？暂停时间追剧，再也不用等更新！但是剧透警告：结局可能让你哭喵！”',
+                    D: '⏰ 时间：“思考人生？在静止的世界里思考，没有打扰，没有噪音...但是想太多会掉头发的喵！”'
+                },
+                normalExplanations: {
+                    A: '⏰ 时间：“睡觉虽然舒服，但是吃完所有零食不是更爽吗喵？”',
+                    B: '⏰ 时间：“吃零食虽然快乐，但是看完所有剧不是更满足吗喵？”',
+                    C: '⏰ 时间：“追剧虽然爽，但是思考人生不是更有意义吗喵？”',
+                    D: '⏰ 时间：“思考虽然深刻，但是多睡一会儿不是更实在吗喵？”'
+                }
+            }
+        ];
+
+        // 关卡配置
+        const LEVEL_CONFIG = {
+            0: { cards: 6, time: 30, name: '超简单·萌新体验', cols: 3 },  // 【新增】超简单模式
+            1: { cards: 12, time: 60, name: '初级·温暖启程', cols: 4 },
+            2: { cards: 20, time: 90, name: '中级·成长之旅', cols: 5 },
+            3: { cards: 30, time: 120, name: '高级·心灵探索', cols: 6 }
+        };
+
+        // ==================== 游戏状态变量 ====================
+        
+        let gameState = {
+            mode: 'single',          // single 或 vs
+            level: 1,                // 1, 2, 3
+            cards: [],               // 当前游戏卡牌数组
+            flippedCards: [],        // 已翻开的卡牌
+            matchedPairs: 0,         // 已匹配的对数
+            totalPairs: 0,           // 总对数
+            isProcessing: false,     // 是否正在处理中
+            timeLeft: 0,             // 剩余时间
+            timerInterval: null,     // 计时器ID
+            shuffleItems: 3,         // 洗牌道具数量
+            album: new Set(),        // 已解锁图鉴
+            testResults: [],         // 测试结果
+            currentTest: null,       // 当前测试
+            luckyCardIndex: -1,      // 幸运卡牌索引
+            bonusScore: 0,           // 额外加分
+            waitingForTest: false,   // 【Bug修复1】是否等待答题完成
+            gameEnded: false         // 【Bug修复2】游戏是否结束
+        };
+
+        // ========== 存储隔离模块 ==========
+        const Storage = {
+            _prefix: '',
+            init() {
+                const isGuest = localStorage.getItem('is_guest');
+                const userInfo = localStorage.getItem('user_info');
+                if (isGuest === 'true') { this._prefix = 'guest_'; }
+                else if (userInfo) {
+                    try { const u = JSON.parse(userInfo); this._prefix = 'user_' + u.id + '_'; }
+                    catch(e) { this._prefix = 'guest_'; }
+                } else { this._prefix = 'guest_'; }
+                this._migrate();
+            },
+            _k(key) { return this._prefix + key; },
+            get(key) { return localStorage.getItem(this._k(key)); },
+            set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+            remove(key) { localStorage.removeItem(this._k(key)); },
+            getInt(key, def) { const v = this.get(key); return v ? parseInt(v, 10) : (def || 0); },
+            getJSON(key) { const v = this.get(key); if (!v) return null; try { return JSON.parse(v); } catch(e) { return null; } },
+            setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+            _migrate() {
+                const keys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 'psychology_test_data', 'last_checkin_date', 'has_checked_in_before'];
+                keys.forEach(key => {
+                    const old = localStorage.getItem(key);
+                    if (old !== null && localStorage.getItem(this._k(key)) === null) {
+                        localStorage.setItem(this._k(key), old);
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+        };
+
+        // 南瓜币系统
+        let pumpkinCoins = 0;
+
+        // 从存储加载南瓜币
+        function loadPumpkinCoins() {
+            pumpkinCoins = Storage.getInt('pumpkin_coins', 0);
+            updateCoinDisplay();
+        }
+
+        // 更新南瓜币显示
+        function updateCoinDisplay() {
+            const coinElement = document.getElementById('pumpkinCoins');
+            if (coinElement) {
+                coinElement.textContent = pumpkinCoins;
+            }
+        }
+
+        // 增加南瓜币（每次从localStorage重新读取，确保跨页面叠加正确）
+        function addPumpkinCoins(amount) {
+            if (amount > 0) {
+                // 重新从localStorage读取最新值，避免覆盖其他页面的修改
+                pumpkinCoins = Storage.getInt('pumpkin_coins', 0);
+                pumpkinCoins += amount;
+                Storage.set('pumpkin_coins', pumpkinCoins);
+                updateCoinDisplay();
+                console.log(`🎃 获得 ${amount} 南瓜币，总计: ${pumpkinCoins}`);
+            }
+        }
+
+        // 返回上一页
+        function goToHome() {
+            history.back();
+        }
+
+        // 清空翻牌游戏记录
+        function clearGameData() {
+            if (confirm('⚠️ 警告：此操作将清空翻牌游戏的所有数据！\n\n包括：\n- 图鉴进度\n- 最佳成绩\n- 统计数据\n\n注意：不会清空南瓜币\n\n确定要继续吗？')) {
+                Storage.remove('memory_game_data');
+                
+                // 重置当前游戏状态
+                gameState.album = new Set();
+                gameState.bestScores = {};
+                gameState.totalGames = 0;
+                gameState.totalMatches = 0;
+                updateAlbumDisplay();
+                
+                alert('✅ 翻牌游戏记录已清空！');
+                
+                // 重新开始游戏
+                restartGame();
+            }
+        }
+
+        // 保存游戏数据到存储
+        function saveGameData() {
+            const gameData = {
+                album: Array.from(gameState.album),
+                bestScores: gameState.bestScores || {},
+                totalGames: gameState.totalGames || 0,
+                totalMatches: gameState.totalMatches || 0
+            };
+            Storage.setJSON('memory_game_data', gameData);
+            console.log('💾 游戏数据已保存');
+        }
+
+        // 从存储加载游戏数据
+        function loadGameData() {
+            const gameData = Storage.getJSON('memory_game_data');
+            if (gameData) {
+                try {
+                    // 恢复图鉴
+                    if (gameData.album) {
+                        gameState.album = new Set(gameData.album);
+                        updateAlbumDisplay();
+                    }
+                    // 恢复最佳成绩
+                    if (gameData.bestScores) {
+                        gameState.bestScores = gameData.bestScores;
+                    }
+                    // 恢复统计数据
+                    gameState.totalGames = gameData.totalGames || 0;
+                    gameState.totalMatches = gameData.totalMatches || 0;
+                    console.log('📂 游戏数据已加载');
+                } catch (e) {
+                    console.error('加载游戏数据失败:', e);
+                }
+            }
+        }
+
+        let vsState = {
+            currentPlayer: 1,
+            scores: { player1: 0, player2: 0 },
+            timerMode: 'timed'  // 【问题3新增】计时模式：'timed' 或 'untimed'
+        };
+
+        let audioCtx = null;
+        let musicPlaying = false;
+        let currentMusicIndex = 0;
+        let musicInterval = null;
+
+        // 背景音乐旋律库 - 抖音热门歌曲
+        const BACKGROUNDMUSIC = [
+            {
+                name: '爱情讯息',
+                tempo: 280,
+                notes: [
+                    // 郭静 - 爱情讯息 副歌部分简化旋律
+                    { freq: 659.25, duration: 0.3 }, { freq: 659.25, duration: 0.3 },
+                    { freq: 783.99, duration: 0.4 }, { freq: 659.25, duration: 0.3 },
+                    { freq: 587.33, duration: 0.3 }, { freq: 523.25, duration: 0.4 },
+                    { freq: 0, duration: 0.2 },
+                    { freq: 523.25, duration: 0.3 }, { freq: 587.33, duration: 0.3 },
+                    { freq: 659.25, duration: 0.6 }, { freq: 587.33, duration: 0.3 },
+                    { freq: 523.25, duration: 0.6 }, { freq: 0, duration: 0.4 }
+                ]
+            },
+            {
+                name: '爱你',
+                tempo: 260,
+                notes: [
+                    // 王心凌 - 爱你 经典旋律
+                    { freq: 523.25, duration: 0.2 }, { freq: 523.25, duration: 0.2 },
+                    { freq: 587.33, duration: 0.3 }, { freq: 659.25, duration: 0.3 },
+                    { freq: 587.33, duration: 0.2 }, { freq: 523.25, duration: 0.2 },
+                    { freq: 493.88, duration: 0.3 }, { freq: 523.25, duration: 0.3 },
+                    { freq: 0, duration: 0.2 },
+                    { freq: 440.00, duration: 0.3 }, { freq: 493.88, duration: 0.3 },
+                    { freq: 523.25, duration: 0.6 }, { freq: 493.88, duration: 0.3 },
+                    { freq: 440.00, duration: 0.6 }, { freq: 0, duration: 0.4 }
+                ]
+            },
+            {
+                name: '褪黑素',
+                tempo: 300,
+                notes: [
+                    // 褪黑素 舒缓旋律
+                    { freq: 440.00, duration: 0.4 }, { freq: 493.88, duration: 0.4 },
+                    { freq: 523.25, duration: 0.5 }, { freq: 493.88, duration: 0.4 },
+                    { freq: 440.00, duration: 0.5 }, { freq: 392.00, duration: 0.4 },
+                    { freq: 0, duration: 0.3 },
+                    { freq: 392.00, duration: 0.4 }, { freq: 440.00, duration: 0.4 },
+                    { freq: 493.88, duration: 0.6 }, { freq: 440.00, duration: 0.4 },
+                    { freq: 392.00, duration: 0.6 }, { freq: 0, duration: 0.5 }
+                ]
+            },
+            {
+                name: '热爱105°C的你',
+                tempo: 240,
+                notes: [
+                    // 阿肆 - 热爱105°C的你 活泼旋律
+                    { freq: 523.25, duration: 0.25 }, { freq: 587.33, duration: 0.25 },
+                    { freq: 659.25, duration: 0.35 }, { freq: 783.99, duration: 0.35 },
+                    { freq: 659.25, duration: 0.25 }, { freq: 587.33, duration: 0.25 },
+                    { freq: 523.25, duration: 0.35 }, { freq: 0, duration: 0.2 },
+                    { freq: 587.33, duration: 0.25 }, { freq: 659.25, duration: 0.25 },
+                    { freq: 783.99, duration: 0.5 }, { freq: 659.25, duration: 0.25 },
+                    { freq: 587.33, duration: 0.5 }, { freq: 0, duration: 0.4 }
+                ]
+            },
+            {
+                name: '学猫叫',
+                tempo: 270,
+                notes: [
+                    // 小潘潘/小峰峰 - 学猫叫 可爱旋律
+                    { freq: 659.25, duration: 0.2 }, { freq: 659.25, duration: 0.2 },
+                    { freq: 659.25, duration: 0.3 }, { freq: 523.25, duration: 0.3 },
+                    { freq: 659.25, duration: 0.3 }, { freq: 783.99, duration: 0.4 },
+                    { freq: 0, duration: 0.2 },
+                    { freq: 587.33, duration: 0.2 }, { freq: 587.33, duration: 0.2 },
+                    { freq: 587.33, duration: 0.3 }, { freq: 523.25, duration: 0.3 },
+                    { freq: 493.88, duration: 0.3 }, { freq: 523.25, duration: 0.4 },
+                    { freq: 0, duration: 0.4 }
+                ]
+            },
+            {
+                name: '简单爱',
+                tempo: 290,
+                notes: [
+                    // 周杰伦 - 简单爱 轻快旋律
+                    { freq: 523.25, duration: 0.3 }, { freq: 587.33, duration: 0.3 },
+                    { freq: 659.25, duration: 0.4 }, { freq: 659.25, duration: 0.3 },
+                    { freq: 587.33, duration: 0.3 }, { freq: 523.25, duration: 0.4 },
+                    { freq: 0, duration: 0.2 },
+                    { freq: 493.88, duration: 0.3 }, { freq: 523.25, duration: 0.3 },
+                    { freq: 587.33, duration: 0.5 }, { freq: 523.25, duration: 0.3 },
+                    { freq: 493.88, duration: 0.5 }, { freq: 0, duration: 0.4 }
+                ]
+            },
+            {
+                name: '稻香',
+                tempo: 310,
+                notes: [
+                    // 周杰伦 - 稻香 温馨旋律
+                    { freq: 440.00, duration: 0.35 }, { freq: 493.88, duration: 0.35 },
+                    { freq: 523.25, duration: 0.45 }, { freq: 523.25, duration: 0.35 },
+                    { freq: 493.88, duration: 0.35 }, { freq: 440.00, duration: 0.45 },
+                    { freq: 0, duration: 0.25 },
+                    { freq: 392.00, duration: 0.35 }, { freq: 440.00, duration: 0.35 },
+                    { freq: 493.88, duration: 0.55 }, { freq: 440.00, duration: 0.35 },
+                    { freq: 392.00, duration: 0.55 }, { freq: 0, duration: 0.45 }
+                ]
+            },
+            {
+                name: '告白气球',
+                tempo: 275,
+                notes: [
+                    // 周杰伦 - 告白气球 浪漫旋律
+                    { freq: 523.25, duration: 0.3 }, { freq: 523.25, duration: 0.3 },
+                    { freq: 587.33, duration: 0.4 }, { freq: 659.25, duration: 0.4 },
+                    { freq: 587.33, duration: 0.3 }, { freq: 523.25, duration: 0.4 },
+                    { freq: 0, duration: 0.2 },
+                    { freq: 493.88, duration: 0.3 }, { freq: 523.25, duration: 0.3 },
+                    { freq: 587.33, duration: 0.5 }, { freq: 659.25, duration: 0.3 },
+                    { freq: 587.33, duration: 0.5 }, { freq: 0, duration: 0.4 }
+                ]
+            }
+        ];
+
+        // ==================== 音效系统 ====================
+        
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playFlipSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            // 随机音调，增加变化
+            const frequencies = [550, 600, 650, 700];
+            osc.frequency.value = frequencies[Math.floor(Math.random() * frequencies.length)];
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playMatchSound() {
+            initAudio();
+            // 更丰富的和弦音效
+            const frequencies = [523.25, 659.25, 783.99, 1046.50];
+            frequencies.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.frequency.value = freq;
+                    osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.4);
+                }, i * 60);
+            });
+        }
+
+        function playVictorySound() {
+            initAudio();
+            const melody = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            melody.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'triangle';
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.4);
+                }, i * 150);
+            });
+        }
+
+        function playUnlockSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.frequency.value = 800;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+            
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.2);
+        }
+
+        function playShuffleSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.frequency.value = 400;
+            osc.type = 'square';
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+            
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.15);
+        }
+
+        // 答对音效
+        function playCorrectSound() {
+            initAudio();
+            const frequencies = [783.99, 987.77, 1174.66]; // G5, B5, D6
+            frequencies.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.3);
+                }, i * 80);
+            });
+        }
+
+        // 答错音效
+        function playWrongSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.frequency.value = 300;
+            osc.type = 'sawtooth';
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // ==================== 核心游戏逻辑 ====================
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function selectRandomCards(count) {
+            const shuffled = [...ALL_CARDS].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, count);
+        }
+
+        function initCards() {
+            const config = LEVEL_CONFIG[gameState.level];
+            const pairs = config.cards / 2;
+            gameState.totalPairs = pairs;
+            gameState.matchedPairs = 0;
+            gameState.flippedCards = [];
+            gameState.isProcessing = false;
+            gameState.bonusScore = 0;
+
+            // 选择卡牌并复制成对（创建深拷贝避免引用问题）
+            let selectedCards = selectRandomCards(pairs);
+            let gameCards = [];
+            
+            // 为每张卡牌创建两个独立的副本
+            selectedCards.forEach((card, idx) => {
+                // 第一张
+                gameCards.push({
+                    ...card,
+                    uniqueIndex: idx * 2  // 唯一标识
+                });
+                // 第二张（相同ID但不同实例）
+                gameCards.push({
+                    ...card,
+                    uniqueIndex: idx * 2 + 1  // 唯一标识
+                });
+            });
+            
+            shuffleArray(gameCards);
+            gameState.cards = gameCards;
+            
+            console.log('🎴 卡牌初始化完成:', {
+                totalCards: gameCards.length,
+                pairs: pairs,
+                sampleCard: gameCards[0]
+            });
+
+            // 设置幸运卡牌（随机选择一个特殊卡牌）
+            setLuckyCard();
+
+            renderCards();
+        }
+
+        // 设置幸运卡牌
+        function setLuckyCard() {
+            // 从特殊卡牌中随机选择一个作为幸运卡牌
+            const specialIndices = gameState.cards
+                .map((card, index) => ['COMPANION', 'GROWTH', 'HEALING'].includes(card.type) ? index : -1)
+                .filter(index => index !== -1);
+            
+            if (specialIndices.length > 0) {
+                gameState.luckyCardIndex = specialIndices[Math.floor(Math.random() * specialIndices.length)];
+            } else {
+                gameState.luckyCardIndex = Math.floor(Math.random() * gameState.cards.length);
+            }
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cardGrid');
+            const config = LEVEL_CONFIG[gameState.level];
+            
+            grid.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+            grid.innerHTML = '';
+
+            gameState.cards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.index = index;
+                cardElement.onclick = () => flipCard(index);
+
+                cardElement.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-face card-front">
+                            ${SVG_PATTERNS.pumpkin}
+                        </div>
+                        <div class="card-face card-back">
+                            ${card.svg}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(cardElement);
+            });
+
+            updateDisplay();
+        }
+
+        function flipCard(index) {
+            // 【Bug修复2】游戏结束后禁止操作
+            if (gameState.gameEnded) {
+                console.log('🚫 游戏已结束，无法操作卡牌');
+                return;
+            }
+            
+            // 防止在处理中时点击
+            if (gameState.isProcessing) return;
+            
+            const cardElement = document.querySelector(`.card[data-index="${index}"]`);
+            
+            // 安全检查：确保元素存在
+            if (!cardElement) return;
+            
+            // 防止重复点击已翻开或已匹配的卡牌
+            if (cardElement.classList.contains('flipped') || 
+                cardElement.classList.contains('matched')) {
+                return;
+            }
+
+            playFlipSound();
+            cardElement.classList.add('flipped');
+            gameState.flippedCards.push({ element: cardElement, index: index });
+
+            // 确保只有两张卡牌时才进行检测
+            if (gameState.flippedCards.length === 2) {
+                gameState.isProcessing = true;
+                // 缩短延迟时间，加快游戏节奏
+                setTimeout(() => checkMatch(), 400);
+            }
+        }
+
+        function checkMatch() {
+            // 安全检查：确保有两张卡牌
+            if (gameState.flippedCards.length !== 2) {
+                console.warn('❌ 卡牌数量异常:', gameState.flippedCards.length);
+                gameState.flippedCards = [];
+                gameState.isProcessing = false;
+                return;
+            }
+
+            const [card1, card2] = gameState.flippedCards;
+            
+            // 安全检查：确保两张卡牌都存在
+            if (!card1 || !card2 || !card1.element || !card2.element) {
+                console.warn('❌ 卡牌元素不存在');
+                gameState.flippedCards = [];
+                gameState.isProcessing = false;
+                return;
+            }
+            
+            // 防止同一张卡牌被比较（通过索引）
+            if (card1.index === card2.index) {
+                console.warn('⚠️ 检测到相同卡牌索引，翻回其中一张');
+                // 只保留一张，移除另一张
+                if (card2.element) card2.element.classList.remove('flipped');
+                gameState.flippedCards = [card1];
+                gameState.isProcessing = false;
+                return;
+            }
+            
+            // 检查卡牌数据是否存在
+            if (!gameState.cards[card1.index] || !gameState.cards[card2.index]) {
+                console.warn('❌ 卡牌数据不存在');
+                gameState.flippedCards = [];
+                gameState.isProcessing = false;
+                return;
+            }
+            
+            const card1Data = gameState.cards[card1.index];
+            const card2Data = gameState.cards[card2.index];
+            const match = card1Data.id === card2Data.id;
+            
+            console.log('🔍 匹配检测:', {
+                card1Index: card1.index,
+                card1Id: card1Data.id,
+                card1Text: card1Data.text,
+                card2Index: card2.index,
+                card2Id: card2Data.id,
+                card2Text: card2Data.text,
+                isMatch: match,
+                uniqueIndex1: card1Data.uniqueIndex,
+                uniqueIndex2: card2Data.uniqueIndex
+            });
+
+            if (match) {
+                console.log('✅ 匹配成功！');
+                handleMatch(card1, card2);
+            } else {
+                console.log('❌ 匹配失败，1秒后翻回');
+                // 不匹配时翻回去
+                setTimeout(() => {
+                    if (card1.element && !card1.element.classList.contains('matched')) {
+                        card1.element.classList.remove('flipped');
+                    }
+                    if (card2.element && !card2.element.classList.contains('matched')) {
+                        card2.element.classList.remove('flipped');
+                    }
+                    gameState.flippedCards = [];
+                    gameState.isProcessing = false;
+                    console.log('🔄 卡牌已翻回，可以继续游戏');
+
+                    // 双人对战模式下切换玩家
+                    if (gameState.mode === 'vs') {
+                        switchPlayer();
+                    }
+                }, 1000);
+            }
+        }
+
+        function handleMatch(card1, card2) {
+            card1.element.classList.add('matched');
+            card2.element.classList.add('matched');
+            playMatchSound();
+
+            // 创建匹配成功特效
+            createMatchEffect(card1.element);
+            createMatchEffect(card2.element);
+
+            gameState.matchedPairs++;
+            addToAlbum(gameState.cards[card1.index]);
+
+            // 双人对战模式下计分
+            if (gameState.mode === 'vs') {
+                vsState.scores[`player${vsState.currentPlayer}`]++;
+                updateScoreboard();
+                // 配对成功获得南瓜币
+                addPumpkinCoins(5);
+            } else {
+                // 单人模式配对成功也获得南瓜币
+                addPumpkinCoins(5);
+            }
+
+            // 【优化1】检查是否为南瓜卡牌（ID 1），触发治愈语录并额外加0.5分
+            const cardInfo = gameState.cards[card1.index];
+            if (cardInfo.id === 1) {
+                // 南瓜配对的治愈语录
+                const healingQuotes = [
+                    '🎃💖 南瓜的温暖语录：“你不是一个人，我始终在这里陪着你~”',
+                    '🎃✨ 南瓜的鼓励：“每一次翻牌都是新的开始，加油！”',
+                    '🎃🌈 南瓜的微笑：“生活就像翻牌，总有惊喜在等你~”',
+                    '🎃️ 南瓜的祝福：“愿你的每一天都充满阳光和欢笑！”',
+                    '🎃💝 南瓜的陪伴：“无论何时何地，我都是你最忠实的伙伴！”'
+                ];
+                const randomQuote = healingQuotes[Math.floor(Math.random() * healingQuotes.length)];
+                            
+                // 【双人对战修复】额外加0.5分给当前玩家
+                if (gameState.mode === 'vs') {
+                    vsState.scores[`player${vsState.currentPlayer}`] += 0.5;
+                    updateScoreboard();
+                    console.log(`🎃 南瓜配对加分：玩家${vsState.currentPlayer} +0.5分`);
+                    // 南瓜配对额外奖励南瓜币
+                    addPumpkinCoins(3);
+                } else {
+                    gameState.bonusScore += 0.5;
+                    updateDisplay();
+                    // 南瓜配对额外奖励南瓜币
+                    addPumpkinCoins(3);
+                }
+                            
+                // 播放欢快音效
+                playCorrectSound();
+                            
+                // 【优化1】创建超大南瓜治愈弹窗
+                createPumpkinHealingPopup(randomQuote);
+                
+                // 创建南瓜特效
+                createPumpkinHealingEffect(card1.element);
+                createPumpkinHealingEffect(card2.element);
+            }
+
+            // 检查是否为幸运卡牌
+            const isLuckyCard = (card1.index === gameState.luckyCardIndex || card2.index === gameState.luckyCardIndex);
+            
+            // 检查是否为特殊卡牌
+            const isSpecialCard = ['COMPANION', 'GROWTH', 'HEALING'].includes(cardInfo.type);
+            
+            console.log('🔍 幸运卡牌检测:', {
+                card1Index: card1.index,
+                card2Index: card2.index,
+                luckyCardIndex: gameState.luckyCardIndex,
+                isLuckyCard: isLuckyCard,
+                cardType: cardInfo.type,
+                isSpecialCard: isSpecialCard
+            });
+            
+            // 只有在翻出幸运卡牌时才触发题目
+            if (isLuckyCard && isSpecialCard) {
+                console.log('🍀 触发幸运答题！');
+                
+                // 【修复】记录翻出幸运卡牌的玩家
+                const luckyPlayer = vsState.currentPlayer;
+                console.log(`📝 记录幸运卡牌玩家：玩家${luckyPlayer}`);
+                
+                // 播放幸运音效
+                playCorrectSound();
+                // 创建幸运特效
+                createLuckyCardEffect(card1.element);
+                createLuckyCardEffect(card2.element);
+                
+                // 【Bug修复1】先检查是否是最后一对，如果是，延迟显示结果直到答题完成
+                const isLastPair = gameState.matchedPairs === gameState.totalPairs;
+                
+                setTimeout(() => {
+                    triggerPsychologyTest(cardInfo, true, luckyPlayer);  // 传递玩家信息
+                    
+                    // 【问题2修复】双人对战模式下，幸运卡牌配对后也要切换玩家
+                    if (gameState.mode === 'vs' && !isLastPair) {
+                        switchPlayer();
+                        console.log(`🔄 幸运卡牌配对完成，切换到玩家${vsState.currentPlayer}`);
+                    }
+                    
+                    // 如果是最后一对，等待答题完成后再显示结果
+                    if (isLastPair) {
+                        console.log('⏸️ 最后一对是幸运卡牌，等待答题完成...');
+                        gameState.waitingForTest = true;
+                    }
+                }, 800);
+            } else {
+                // 不是幸运卡牌，正常检查是否完成关卡
+                if (gameState.matchedPairs === gameState.totalPairs) {
+                    setTimeout(handleLevelComplete, 1000);
+                } else if (gameState.mode === 'vs') {
+                    // 【问题2修复】双人对战模式下，匹配成功且不是幸运卡牌时切换玩家
+                    switchPlayer();
+                    console.log(`🔄 匹配成功，切换到玩家${vsState.currentPlayer}`);
+                }
+            }
+
+            gameState.flippedCards = [];
+            gameState.isProcessing = false;
+
+            updateDisplay();
+        }
+
+        // 创建匹配成功特效
+        function createMatchEffect(element) {
+            const rect = element.getBoundingClientRect();
+            const emojis = ['✨', '💖', '⭐', '🌟'];
+            
+            for (let i = 0; i < 6; i++) {
+                const effect = document.createElement('div');
+                effect.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                effect.style.position = 'fixed';
+                effect.style.left = (rect.left + rect.width / 2) + 'px';
+                effect.style.top = (rect.top + rect.height / 2) + 'px';
+                effect.style.fontSize = '24px';
+                effect.style.pointerEvents = 'none';
+                effect.style.zIndex = '9999';
+                effect.style.transition = 'all 0.8s ease-out';
+                
+                document.body.appendChild(effect);
+                
+                // 触发动画
+                setTimeout(() => {
+                    const angle = (Math.PI * 2 * i) / 6;
+                    const distance = 80;
+                    effect.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0)`;
+                    effect.style.opacity = '0';
+                }, 10);
+                
+                // 清理
+                setTimeout(() => effect.remove(), 800);
+            }
+        }
+
+        // 【优化1】创建南瓜治愈特效
+        function createPumpkinHealingEffect(element) {
+            const rect = element.getBoundingClientRect();
+            
+            // 创建南瓜emoji爆发效果（更流畅）
+            for (let i = 0; i < 8; i++) {
+                const pumpkin = document.createElement('div');
+                pumpkin.textContent = '🎃';
+                pumpkin.style.position = 'fixed';
+                pumpkin.style.left = (rect.left + rect.width / 2 - 16) + 'px';
+                pumpkin.style.top = (rect.top + rect.height / 2 - 16) + 'px';
+                pumpkin.style.fontSize = '32px';
+                pumpkin.style.pointerEvents = 'none';
+                pumpkin.style.zIndex = '10000';
+                pumpkin.style.opacity = '0';
+                pumpkin.style.transition = 'all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                
+                document.body.appendChild(pumpkin);
+                
+                // 平滑启动动画
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        pumpkin.style.opacity = '1';
+                        const angle = (Math.PI * 2 * i) / 8;
+                        const distance = 120;
+                        pumpkin.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(1.3) rotate(${360 + Math.random() * 180}deg)`;
+                    }, 30 + i * 20); // 错开时间，更有层次感
+                });
+                
+                setTimeout(() => {
+                    pumpkin.style.opacity = '0';
+                    pumpkin.style.transform += ' scale(0.8)';
+                }, 800);
+                
+                setTimeout(() => pumpkin.remove(), 1000);
+            }
+            
+            // 添加柔和的治愈光晕
+            element.style.transition = 'box-shadow 0.8s ease';
+            element.style.boxShadow = '0 0 25px rgba(255, 154, 86, 0.6), 0 0 50px rgba(255, 184, 76, 0.4)';
+            setTimeout(() => {
+                element.style.boxShadow = '';
+            }, 1200);
+        }
+
+        // 【优化1】创建超大南瓜治愈弹窗
+        function createPumpkinHealingPopup(quote) {
+            // 【修复】暂停计时器
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+                console.log('⏸️ 南瓜治愈弹窗出现，暂停计时');
+            }
+            
+            const popup = document.createElement('div');
+            popup.innerHTML = `
+                <div style="text-align: center; padding: 40px 35px;">
+                    <div style="font-size: 90px; margin-bottom: 25px; animation: gentleBounce 2s ease-in-out infinite;">🎃</div>
+                    <div style="font-size: 26px; font-weight: 300; color: #2C1810; line-height: 1.8; margin-bottom: 20px; letter-spacing: 0.5px;">
+                        ${quote}
+                    </div>
+                    <div style="font-size: 30px; font-weight: 300; color: #D4A574; letter-spacing: 1px; animation: gentlePulse 2s ease-in-out infinite;">
+                        ✨ Bonus +0.5分！✨
+                    </div>
+                    <div style="margin-top: 20px; font-size: 14px; color: #999; font-weight: 300;">
+                        （点击任意处关闭）
+                    </div>
+                </div>
+            `;
+            popup.style.position = 'fixed';
+            popup.style.top = '50%';
+            popup.style.left = '50%';
+            popup.style.transform = 'translate(-50%, -50%) scale(0.8)';
+            popup.style.background = 'linear-gradient(145deg, #FFF9F0, #FFF5E6, #FFE8D6)';
+            popup.style.border = '3px solid #D4A574';
+            popup.style.borderRadius = '25px';
+            popup.style.boxShadow = '0 20px 60px rgba(0, 0, 0, 0.15), 0 0 40px rgba(212, 165, 116, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.8)';
+            popup.style.zIndex = '10002';
+            popup.style.pointerEvents = 'auto';  // 【修复】允许点击
+            popup.style.cursor = 'pointer';  // 【修复】显示手型光标
+            popup.style.opacity = '0';
+            popup.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            popup.style.minWidth = '420px';
+            popup.style.maxWidth = '600px';
+            
+            document.body.appendChild(popup);
+            
+            // 平滑入场动画
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    popup.style.opacity = '1';
+                    popup.style.transform = 'translate(-50%, -50%) scale(1)';
+                }, 50);
+            });
+            
+            // 添加平滑CSS动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes gentleBounce {
+                    0%, 100% { transform: translateY(0); }
+                    50% { transform: translateY(-8px); }
+                }
+                @keyframes gentlePulse {
+                    0%, 100% { opacity: 1; transform: scale(1); }
+                    50% { opacity: 0.85; transform: scale(1.05); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 点击关闭功能
+            const closePopup = () => {
+                popup.style.opacity = '0';
+                popup.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                
+                setTimeout(() => {
+                    popup.remove();
+                    style.remove();
+                    
+                    // 【修复】弹窗关闭后恢复计时
+                    resumeTimerAfterTest();
+                    console.log('▶️ 南瓜治愈弹窗关闭，恢复计时');
+                }, 400);
+                
+                popup.removeEventListener('click', closePopup);
+                clearTimeout(autoCloseTimer);
+            };
+            
+            popup.addEventListener('click', closePopup);
+            
+            // 5秒后自动关闭
+            const autoCloseTimer = setTimeout(() => {
+                if (document.body.contains(popup)) {
+                    closePopup();
+                }
+            }, 5000);
+        }
+
+        // 创建幸运卡牌特效
+        function createLuckyCardEffect(element) {
+            const rect = element.getBoundingClientRect();
+            
+            // 添加金色光晕边框
+            element.style.boxShadow = '0 0 30px #FFD700, 0 0 60px #FFA500';
+            
+            // 创建星星爆发效果
+            for (let i = 0; i < 12; i++) {
+                const star = document.createElement('div');
+                star.textContent = '⭐';
+                star.style.position = 'fixed';
+                star.style.left = (rect.left + rect.width / 2) + 'px';
+                star.style.top = (rect.top + rect.height / 2) + 'px';
+                star.style.fontSize = '28px';
+                star.style.pointerEvents = 'none';
+                star.style.zIndex = '10000';
+                star.style.transition = 'all 1s ease-out';
+                
+                document.body.appendChild(star);
+                
+                setTimeout(() => {
+                    const angle = (Math.PI * 2 * i) / 12;
+                    const distance = 120;
+                    star.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0) rotate(360deg)`;
+                    star.style.opacity = '0';
+                }, 10);
+                
+                setTimeout(() => star.remove(), 1000);
+            }
+            
+            // 显示提示
+            setTimeout(() => {
+                showToast('🍀 触发幸运卡牌！答对题目可+10分！');
+            }, 300);
+        }
+
+        function getCurrentPlayer() {
+            return vsState.currentPlayer;
+        }
+
+        function switchPlayer() {
+            vsState.currentPlayer = vsState.currentPlayer === 1 ? 2 : 1;
+            updatePlayerIndicator();
+        }
+
+        function updatePlayerIndicator() {
+            const indicator = document.getElementById('playerIndicator');
+            const playerText = vsState.currentPlayer === 1 ? '🎃 玩家1' : '🌟 玩家2';
+            document.getElementById('currentPlayer').textContent = playerText;
+            indicator.className = `player-indicator active player-${vsState.currentPlayer}`;
+        }
+
+        function updateScoreboard() {
+            document.getElementById('score1').textContent = vsState.scores.player1;
+            document.getElementById('score2').textContent = vsState.scores.player2;
+        }
+
+        // ==================== 关卡系统与计时器 ====================
+        
+        function startTimer(seconds) {
+            // 【问题3修复】双人对战不限时模式不启动计时器
+            if (gameState.mode === 'vs' && vsState.timerMode === 'untimed') {
+                console.log('♾️ 双人对战不限时模式，不启动计时器');
+                document.getElementById('timer').textContent = '∞';
+                document.getElementById('timer').style.color = '#4CAF50';
+                return;
+            }
+            
+            gameState.timeLeft = seconds;
+            updateTimerDisplay();
+
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimerDisplay();
+
+                if (gameState.timeLeft <= 10) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(gameState.timeLeft / 60);
+            const seconds = gameState.timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function handleTimeUp() {
+            // 【Bug修复2】标记游戏已结束
+            gameState.gameEnded = true;
+            console.log('⏰ 时间到，游戏结束，禁止卡牌操作');
+            
+            showToast('时间到！');
+            setTimeout(() => {
+                if (gameState.mode === 'vs') {
+                    showVsResult();
+                } else {
+                    showSinglePlayerResult(false);
+                }
+            }, 1000);
+        }
+
+        function useShuffleItem() {
+            if (gameState.shuffleItems <= 0) {
+                showToast('洗牌道具已用完！');
+                return;
+            }
+
+            gameState.shuffleItems--;
+            document.getElementById('shuffleCount').textContent = gameState.shuffleItems;
+
+            // 将所有未匹配的卡牌翻回背面
+            document.querySelectorAll('.card:not(.matched)').forEach(card => {
+                card.classList.remove('flipped');
+            });
+
+            // 重新打乱未匹配的卡牌
+            reshuffleBoard();
+            playShuffleSound();
+            showToast('洗牌成功！');
+        }
+
+        function reshuffleBoard() {
+            const unmatchedIndices = [];
+            gameState.cards.forEach((card, index) => {
+                const cardElement = document.querySelector(`.card[data-index="${index}"]`);
+                if (!cardElement.classList.contains('matched')) {
+                    unmatchedIndices.push(index);
+                }
+            });
+
+            // 打乱未匹配卡牌的位置
+            const shuffledIndices = [...unmatchedIndices];
+            shuffleArray(shuffledIndices);
+
+            // 交换卡牌内容
+            unmatchedIndices.forEach((oldIndex, i) => {
+                const newIndex = shuffledIndices[i];
+                const temp = gameState.cards[oldIndex];
+                gameState.cards[oldIndex] = gameState.cards[newIndex];
+                gameState.cards[newIndex] = temp;
+            });
+
+            // 重新渲染
+            renderCards();
+        }
+
+        // ==================== 心理测试系统 ====================
+        
+        function triggerPsychologyTest(cardInfo, isLucky = false, luckyPlayer = null) {
+            const test = PSYCHOLOGY_TESTS.find(t => t.triggerCard === cardInfo.type);
+            if (!test) return;
+
+            gameState.currentTest = test;
+            showTestModal(test, cardInfo, isLucky, luckyPlayer);  // 传递玩家信息
+        }
+
+        function showTestModal(test, cardInfo, isLucky = false, luckyPlayer = null) {
+            const modal = document.getElementById('testModal');
+            const title = isLucky ? `🍀 幸运卡牌！${cardInfo.text}` : `🎃 ${cardInfo.text}`;
+            document.getElementById('testTitle').textContent = title;
+            document.getElementById('testQuestion').textContent = test.question;
+
+            // 【修复】保存翻出幸运卡牌的玩家信息
+            if (luckyPlayer) {
+                gameState.luckyCardPlayer = luckyPlayer;
+                console.log(`💾 保存幸运卡牌玩家：玩家${luckyPlayer}`);
+            }
+
+            // 【问题1修复】触发答题时暂停倒计时
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+                console.log('⏸️ 答题时暂停倒计时');
+            }
+
+            // 每次触发时随机设置幸运答案
+            if (isLucky) {
+                const answers = ['A', 'B', 'C', 'D'];
+                test.luckyAnswer = answers[Math.floor(Math.random() * answers.length)];
+                console.log('🎯 随机幸运答案:', test.luckyAnswer);
+                console.log('📝 题目:', test.question);
+            }
+
+            const optionsDiv = document.getElementById('testOptions');
+            optionsDiv.innerHTML = test.options.map((opt, idx) => `
+                <button class="test-option" onclick="answerTest('${String.fromCharCode(65 + idx)}', ${isLucky})">
+                    ${String.fromCharCode(65 + idx)}. ${opt}
+                </button>
+            `).join('');
+
+            if (isLucky) {
+                optionsDiv.innerHTML += '<p style="text-align: center; color: #FF6347; margin-top: 10px; font-size: 0.9em;">✨ 选到幸运答案可+10分！</p>';
+                // ❌ 删除正确答案提示
+                // optionsDiv.innerHTML += `<p style="text-align: center; color: #999; margin-top: 5px; font-size: 0.8em;">（调试：本次幸运答案是 ${test.luckyAnswer}）</p>`;
+            }
+
+            modal.classList.add('active');
+        }
+
+        function answerTest(answer, isLucky = false) {
+            const test = gameState.currentTest;
+            const result = test.results[answer];
+            const isLuckyHit = isLucky && answer === test.luckyAnswer;
+
+            console.log('📝 答题检测:', {
+                selectedAnswer: answer,
+                isLucky: isLucky,
+                luckyAnswer: test.luckyAnswer,
+                isLuckyHit: isLuckyHit,
+                result: result
+            });
+
+            gameState.testResults.push({
+                cardType: test.triggerCard,
+                answer: answer,
+                result: result,
+                isLuckyHit: isLuckyHit,
+                timestamp: Date.now()
+            });
+
+            // 【优化2】获取幽默解释
+            let humorousExplanation = '';
+            if (isLucky) {
+                if (isLuckyHit) {
+                    // 选中了幸运答案
+                    humorousExplanation = test.luckyExplanations[answer] || '';
+                    console.log('🎉 答对了！幽默解释:', humorousExplanation);
+                } else {
+                    // 没选中幸运答案
+                    humorousExplanation = test.normalExplanations[answer] || '';
+                    console.log('💣 答错了！调侃解释:', humorousExplanation);
+                }
+            }
+
+            // 如果是幸运卡牌且选中了幸运答案，额外加分
+            if (isLucky && isLuckyHit) {
+                console.log('✅ 加分：+10分');
+                
+                // 【修复】加10分给翻出幸运卡牌的玩家（不是当前玩家）
+                if (gameState.mode === 'vs') {
+                    const scorePlayer = gameState.luckyCardPlayer || vsState.currentPlayer;
+                    vsState.scores[`player${scorePlayer}`] += 10;
+                    updateScoreboard();
+                    console.log(`🍀 幸运答题加分：玩家${scorePlayer} +10分（翻牌者）`);
+                    // 幸运答题正确获得大量南瓜币
+                    addPumpkinCoins(20);
+                } else {
+                    gameState.bonusScore += 10;
+                    updateDisplay();
+                    // 幸运答题正确获得大量南瓜币
+                    addPumpkinCoins(20);
+                }
+                
+                playCorrectSound();
+                createBonusAnimation();
+                showTestResult(result, test.messages[result], true, humorousExplanation);
+            } else if (isLucky) {
+                console.log('❌ 未加分');
+                playWrongSound();
+                createBombEffect();
+                showTestResult(result, test.messages[result], false, humorousExplanation);
+            } else {
+                console.log('ℹ️ 非幸运答题');
+                showTestResult(result, test.messages[result], null, '');
+            }
+            
+            document.getElementById('testModal').classList.remove('active');
+            
+            // 【Bug修复1】如果之前等待答题完成，现在显示结果
+            if (gameState.waitingForTest) {
+                console.log('✅ 答题完成，现在显示关卡结果');
+                gameState.waitingForTest = false;
+                setTimeout(() => handleLevelComplete(), 500);
+            }
+            // 注意：计时恢复移到小黑板关闭时执行（resumeTimerAfterTest）
+        }
+
+        // 【新增】答题完成后恢复计时（在小黑板关闭时调用）
+        function resumeTimerAfterTest() {
+            if (!gameState.waitingForTest) {
+                // 如果不是最后一对等待答题完成的情况
+                if (gameState.mode === 'single') {
+                    // 单人模式：恢复计时
+                    startTimer(gameState.timeLeft);
+                    console.log('▶️ 小黑板关闭，恢复倒计时');
+                } else if (gameState.mode === 'vs' && vsState.timerMode === 'timed') {
+                    // 双人对战计时模式：恢复计时
+                    startTimer(gameState.timeLeft);
+                    console.log('▶️ 双人对战小黑板关闭，恢复倒计时');
+                }
+                // 双人对战不限时模式：不需要恢复计时
+            }
+        }
+
+        // 创建加分动画
+        function createBonusAnimation() {
+            const bonusElement = document.createElement('div');
+            bonusElement.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 100px; font-weight: 300; color: #FFD700; text-shadow: 0 0 30px #FFA500, 0 0 60px #FF6347, 0 0 90px #FF4500;">+10</div>
+                    <div style="font-size: 40px; margin-top: -20px; animation: celebrateEmoji 1s ease-out;">🎉✨🌟</div>
+                </div>
+            `;
+            bonusElement.style.position = 'fixed';
+            bonusElement.style.top = '50%';
+            bonusElement.style.left = '50%';
+            bonusElement.style.transform = 'translate(-50%, -50%) scale(0.5)';
+            bonusElement.style.zIndex = '10001';
+            bonusElement.style.pointerEvents = 'none';
+            bonusElement.style.opacity = '0';
+            bonusElement.style.transition = 'all 1s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            
+            document.body.appendChild(bonusElement);
+            
+            // 平滑入场
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    bonusElement.style.opacity = '1';
+                    bonusElement.style.transform = 'translate(-50%, -50%) scale(1.2)';
+                }, 50);
+            });
+            
+            // 向上飘动并消失
+            setTimeout(() => {
+                bonusElement.style.transform = 'translate(-50%, -180%) scale(1.5)';
+                bonusElement.style.opacity = '0';
+            }, 800);
+            
+            setTimeout(() => bonusElement.remove(), 1000);
+            
+            // 添加庆祝emoji动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes celebrateEmoji {
+                    0% { transform: scale(0) rotate(0deg); opacity: 0; }
+                    50% { transform: scale(1.3) rotate(10deg); opacity: 1; }
+                    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            setTimeout(() => style.remove(), 1000);
+        }
+
+        // 创建炸弹效果
+        function createBombEffect() {
+            // 创建更大的炸弹
+            const bomb = document.createElement('div');
+            bomb.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 120px; animation: bombShake 0.6s ease-out;">💣</div>
+                    <div style="font-size: 50px; color: #FF0000; font-weight: 300; text-shadow: 0 0 20px #FF0000, 0 0 40px #FF0000;">BOOM!</div>
+                </div>
+            `;
+            bomb.style.position = 'fixed';
+            bomb.style.top = '50%';
+            bomb.style.left = '50%';
+            bomb.style.transform = 'translate(-50%, -50%) scale(0.5)';
+            bomb.style.zIndex = '10001';
+            bomb.style.pointerEvents = 'none';
+            bomb.style.opacity = '0';
+            bomb.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            
+            document.body.appendChild(bomb);
+            
+            // 平滑显示
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    bomb.style.opacity = '1';
+                    bomb.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                }, 50);
+            });
+            
+            // 爆炸并消失
+            setTimeout(() => {
+                bomb.style.transform = 'translate(-50%, -50%) scale(2.2)';
+                bomb.style.opacity = '0';
+            }, 400);
+            
+            setTimeout(() => bomb.remove(), 600);
+            
+            // 添加震动效果（更平滑）
+            document.body.style.animation = 'smoothShake 0.5s ease-out';
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes smoothShake {
+                    0%, 100% { transform: translateX(0); }
+                    15% { transform: translateX(-8px); }
+                    30% { transform: translateX(8px); }
+                    45% { transform: translateX(-6px); }
+                    60% { transform: translateX(6px); }
+                    75% { transform: translateX(-3px); }
+                    90% { transform: translateX(3px); }
+                }
+                @keyframes bombShake {
+                    0% { transform: scale(0.5) rotate(0deg); }
+                    20% { transform: scale(1.6) rotate(-5deg); }
+                    40% { transform: scale(1.5) rotate(5deg); }
+                    60% { transform: scale(1.5) rotate(-3deg); }
+                    80% { transform: scale(1.5) rotate(3deg); }
+                    100% { transform: scale(1.5) rotate(0deg); }
+                }
+            `;
+            document.head.appendChild(style);
+            setTimeout(() => {
+                document.body.style.animation = '';
+                style.remove();
+            }, 500);
+        }
+
+        function showTestResult(result, message, isLuckyHit = null, humorousExplanation = '') {
+            // 创建小黑板样式的不透明弹窗
+            const blackboard = document.createElement('div');
+            
+            let prefix = '🎯';
+            let suffix = '';
+            let titleColor = '#2C1810';
+            
+            if (isLuckyHit === true) {
+                prefix = '🎉';
+                suffix = ' ✨选到幸运答案！(+10分)';
+                titleColor = '#D4A574';
+            } else if (isLuckyHit === false) {
+                prefix = '💣';
+                suffix = ' 没选到幸运答案~ (不扣分哦)';
+                titleColor = '#8B4513';
+            }
+            
+            // 组合消息
+            let fullMessage = `${prefix} 你的性格：${result}\n💝 ${message}${suffix}`;
+            if (humorousExplanation) {
+                fullMessage += `\n\n${humorousExplanation}`;
+            }
+            
+            console.log('💬 显示结果:', fullMessage);
+            
+            // 将换行符转换为HTML
+            const htmlMessage = fullMessage.replace(/\n/g, '<br>');
+            
+            blackboard.innerHTML = `
+                <div style="padding: 35px 40px; max-width: 650px;">
+                    <div style="font-size: 22px; font-weight: 300; color: ${titleColor}; line-height: 1.9; letter-spacing: 0.3px; margin-bottom: 15px;">
+                        ${htmlMessage}
+                    </div>
+                    <div style="text-align: center; margin-top: 20px; font-size: 16px; color: #999; font-weight: 300;">
+                        （点击任意处关闭）
+                    </div>
+                </div>
+            `;
+            
+            blackboard.style.position = 'fixed';
+            blackboard.style.top = '50%';
+            blackboard.style.left = '50%';
+            blackboard.style.transform = 'translate(-50%, -50%) scale(0.85)';
+            blackboard.style.background = 'linear-gradient(145deg, #FFFFFF, #F8F8F8, #F0F0F0)';
+            blackboard.style.border = '2px solid #E0E0E0';
+            blackboard.style.borderRadius = '20px';
+            blackboard.style.boxShadow = '0 25px 80px rgba(0, 0, 0, 0.2), 0 10px 30px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 1)';
+            blackboard.style.zIndex = '10003';
+            blackboard.style.opacity = '0';
+            blackboard.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            blackboard.style.cursor = 'pointer';
+            blackboard.style.maxWidth = '90vw';
+            blackboard.style.maxHeight = '80vh';
+            blackboard.style.overflow = 'auto';
+            
+            document.body.appendChild(blackboard);
+            
+            // 添加半透明遮罩
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.background = 'rgba(0, 0, 0, 0.4)';
+            overlay.style.zIndex = '10002';
+            overlay.style.opacity = '0';
+            overlay.style.transition = 'opacity 0.4s ease';
+            overlay.style.backdropFilter = 'blur(3px)';
+            
+            document.body.appendChild(overlay);
+            
+            // 平滑显示
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    overlay.style.opacity = '1';
+                    blackboard.style.opacity = '1';
+                    blackboard.style.transform = 'translate(-50%, -50%) scale(1)';
+                }, 50);
+            });
+            
+            // 点击关闭
+            const closeHandler = () => {
+                overlay.style.opacity = '0';
+                blackboard.style.opacity = '0';
+                blackboard.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                
+                setTimeout(() => {
+                    overlay.remove();
+                    blackboard.remove();
+                    
+                    // 【修复】小黑板关闭后恢复计时
+                    resumeTimerAfterTest();
+                }, 400);
+                
+                document.removeEventListener('click', closeHandler);
+                clearTimeout(autoCloseTimer);  // 清除自动关闭定时器
+            };
+            
+            setTimeout(() => {
+                document.addEventListener('click', closeHandler);
+            }, 600);
+            
+            // 8秒后自动关闭（给用户足够时间阅读）
+            const autoCloseTimer = setTimeout(() => {
+                if (document.body.contains(blackboard)) {
+                    overlay.style.opacity = '0';
+                    blackboard.style.opacity = '0';
+                    blackboard.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                    
+                    setTimeout(() => {
+                        overlay.remove();
+                        blackboard.remove();
+                        
+                        // 【修复】小黑板关闭后恢复计时
+                        resumeTimerAfterTest();
+                    }, 400);
+                }
+            }, 8000);
+        }
+
+        // ==================== 图鉴系统 ====================
+        
+        function addToAlbum(cardInfo) {
+            if (!gameState.album.has(cardInfo.id)) {
+                gameState.album.add(cardInfo.id);
+                updateAlbumDisplay();
+                playUnlockSound();
+                showToast(`解锁新图鉴：${cardInfo.text}`);
+            }
+        }
+
+        function updateAlbumDisplay() {
+            document.getElementById('albumCount').textContent = gameState.album.size;
+        }
+
+        function showAlbum() {
+            const modal = document.getElementById('albumModal');
+            const grid = document.getElementById('albumGrid');
+            
+            document.getElementById('albumProgress').textContent = 
+                `${gameState.album.size}/${ALL_CARDS.length}`;
+
+            grid.innerHTML = ALL_CARDS.map(card => `
+                <div class="album-item ${gameState.album.has(card.id) ? 'unlocked' : 'locked'}" 
+                     onclick="${gameState.album.has(card.id) ? `showCardDetail(${card.id})` : ''}">
+                    ${gameState.album.has(card.id) ? card.svg : '<div class="lock-icon">🔒</div>'}
+                    <p>${card.text}</p>
+                </div>
+            `).join('');
+
+            // 检查是否集齐
+            if (gameState.album.size === ALL_CARDS.length) {
+                setTimeout(() => {
+                    showToast('🎉 恭喜集齐全部图鉴！');
+                }, 500);
+            }
+
+            modal.classList.add('active');
+        }
+
+        // 显示卡牌详情
+        function showCardDetail(cardId) {
+            const card = ALL_CARDS.find(c => c.id === cardId);
+            if (!card) return;
+
+            const detailModal = document.createElement('div');
+            detailModal.className = 'modal active';
+            detailModal.id = 'cardDetailModal';
+            detailModal.onclick = (e) => {
+                if (e.target === detailModal) {
+                    detailModal.remove();
+                }
+            };
+
+            detailModal.innerHTML = `
+                <div class="modal-content" style="max-width: 400px;">
+                    <h2 class="modal-title">${card.text}</h2>
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div style="width: 150px; height: 150px; margin: 0 auto; background: linear-gradient(135deg, #FFF8DC, #FFEFD5); border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 3px solid #FFB84C;">
+                            ${card.svg}
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #FFE5B4, #FFDAB9); padding: 15px; border-radius: 15px; margin: 15px 0;">
+                        <p style="color: #FF7F50; font-size: 1.1em; margin-bottom: 10px;"><strong>📖 故事：</strong></p>
+                        <p style="color: #FF6347; line-height: 1.6;">${card.story}</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #E0F7FA, #B2EBF2); padding: 15px; border-radius: 15px; margin: 15px 0;">
+                        <p style="color: #0097A7; font-size: 1.1em; margin-bottom: 10px;"><strong>💬 卡牌悄悄话：</strong></p>
+                        <p style="color: #006064; line-height: 1.6; font-style: italic;">${card.backText}</p>
+                    </div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn btn-restart" onclick="document.getElementById('cardDetailModal').remove()">关闭</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(detailModal);
+        }
+
+        function closeAlbum() {
+            document.getElementById('albumModal').classList.remove('active');
+        }
+
+        // ==================== UI交互与模式切换 ====================
+        
+        function switchGameMode(mode) {
+            gameState.mode = mode;
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`${mode}Btn`).classList.add('active');
+
+            const playerIndicator = document.getElementById('playerIndicator');
+            const timerOption = document.getElementById('timerOption');
+            
+            if (mode === 'vs') {
+                playerIndicator.classList.add('active');
+                timerOption.style.display = 'block';  // 【问题3】显示计时选项
+                vsState.currentPlayer = 1;
+                vsState.scores = { player1: 0, player2: 0 };
+                vsState.timerMode = 'timed';  // 【问题3】默认计时模式
+                updatePlayerIndicator();
+                updateScoreboard();
+            } else {
+                playerIndicator.classList.remove('active');
+                timerOption.style.display = 'none';  // 【问题3】隐藏计时选项
+            }
+
+            restartGame();
+        }
+
+        // 【问题3新增】设置计时模式
+        function setTimerMode(mode) {
+            vsState.timerMode = mode;
+            console.log(`⏱️ 双人对战计时模式：${mode === 'timed' ? '计时' : '不限时'}`);
+            
+            if (mode === 'untimed') {
+                // 不限时模式，清除计时器
+                if (gameState.timerInterval) {
+                    clearInterval(gameState.timerInterval);
+                    gameState.timerInterval = null;
+                }
+                document.getElementById('timer').textContent = '∞';
+                document.getElementById('timer').style.color = '#4CAF50';
+            } else {
+                // 计时模式，重新启动计时器
+                const config = LEVEL_CONFIG[gameState.level];
+                startTimer(config.time);
+                document.getElementById('timer').style.color = '';
+            }
+        }
+
+        function selectLevel(level) {
+            gameState.level = level;
+            
+            // 【修复】正确处理按钮索引（level 0 对应第1个按钮）
+            document.querySelectorAll('.level-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === level);
+            });
+
+            const config = LEVEL_CONFIG[level];
+            document.getElementById('levelName').textContent = config.name;
+            document.getElementById('totalPairs').textContent = config.cards / 2;
+
+            restartGame();
+        }
+
+        function updateDisplay() {
+            document.getElementById('matchedPairs').textContent = gameState.matchedPairs;
+            document.getElementById('totalPairs').textContent = gameState.totalPairs;
+            document.getElementById('bonusScore').textContent = gameState.bonusScore;
+        }
+
+        function showToast(message, duration = 5000, customStyle = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            
+            // 应用自定义样式
+            if (customStyle) {
+                toast.style.cssText = customStyle;
+            } else {
+                toast.style.cssText = ''; // 重置样式
+            }
+            
+            toast.classList.add('show');
+            
+            console.log('💬 Toast提示:', message.substring(0, 50) + '...', `(${duration}ms)`);
+            
+            // 使用传入的持续时间，默认5秒
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // ==================== 游戏流程控制 ====================
+        
+        function restartGame() {
+            // 清除计时器
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+
+            // 【Bug修复2】重置游戏结束标志
+            gameState.gameEnded = false;
+            gameState.waitingForTest = false;
+
+            // 重置状态
+            gameState.matchedPairs = 0;
+            gameState.flippedCards = [];
+            gameState.isProcessing = false;
+            gameState.bonusScore = 0;
+            document.getElementById('timer').classList.remove('warning');
+            document.getElementById('shuffleCount').textContent = '3';
+            gameState.shuffleItems = 3;
+
+            // 重置双人对战状态
+            if (gameState.mode === 'vs') {
+                vsState.currentPlayer = 1;
+                vsState.scores = { player1: 0, player2: 0 };
+                updatePlayerIndicator();
+                updateScoreboard();
+            }
+
+            // 初始化卡牌
+            initCards();
+
+            // 启动计时器
+            const config = LEVEL_CONFIG[gameState.level];
+            startTimer(config.time);
+            
+            showToast('游戏重新开始！');
+        }
+
+        function handleLevelComplete() {
+            clearInterval(gameState.timerInterval);
+            
+            // 【Bug修复2】标记游戏已结束
+            gameState.gameEnded = true;
+            console.log('🏁 游戏结束，禁止卡牌操作');
+            
+            playVictorySound();
+
+            // 更新统计数据
+            gameState.totalGames = (gameState.totalGames || 0) + 1;
+            gameState.totalMatches = (gameState.totalMatches || 0) + gameState.matchedPairs;
+            
+            // 保存最佳成绩
+            const currentScore = gameState.matchedPairs * 10 + gameState.bonusScore;
+            if (!gameState.bestScores) gameState.bestScores = {};
+            const levelKey = `level${gameState.level}_${gameState.mode}`;
+            if (!gameState.bestScores[levelKey] || currentScore > gameState.bestScores[levelKey]) {
+                gameState.bestScores[levelKey] = currentScore;
+                console.log(`🏆 新纪录！关卡${gameState.level}(${gameState.mode}): ${currentScore}分`);
+            }
+            
+            // 保存游戏数据
+            saveGameData();
+
+            if (gameState.mode === 'vs') {
+                showVsResult();
+            } else {
+                showSinglePlayerResult(true);
+            }
+        }
+
+        function showSinglePlayerResult(success) {
+            const modal = document.getElementById('resultModal');
+            const title = document.getElementById('resultTitle');
+            const content = document.getElementById('resultContent');
+
+            if (success) {
+                title.textContent = '🎉 恭喜完成！';
+                content.innerHTML = `
+                    <div style="text-align: center; font-size: 1.2em; color: #FF7F50; line-height: 2.5;">
+                        <p style="font-size: 1.3em;">⏱️ 用时: ${formatTime(LEVEL_CONFIG[gameState.level].time - gameState.timeLeft)}</p>
+                        <p>📖 解锁图鉴: ${gameState.album.size} 个</p>
+                        <p>🧠 完成测试: ${gameState.testResults.length} 道</p>
+                        <p style="color: #FF6347; font-weight: bold; font-size: 1.4em;">⭐ 额外加分: ${gameState.bonusScore} 分</p>
+                        <p style="color: #FF9A56; font-size: 1.5em; margin-top: 10px;">🏆 总分: ${gameState.matchedPairs * 10 + gameState.bonusScore} 分</p>
+                    </div>
+                `;
+            } else {
+                title.textContent = '⏰ 时间到！';
+                content.innerHTML = `
+                    <div style="text-align: center; font-size: 1.2em; color: #FF7F50; line-height: 2;">
+                        <p>已匹配: ${gameState.matchedPairs}/${gameState.totalPairs}</p>
+                        <p>额外加分: ${gameState.bonusScore} 分</p>
+                        <p style="margin-top: 10px;">再接再厉哦~</p>
+                    </div>
+                `;
+            }
+
+            modal.classList.add('active');
+            
+            // 播放结算音效
+            if (success) {
+                setTimeout(() => {
+                    playVictorySound();
+                    setTimeout(() => playCorrectSound(), 500);
+                }, 300);
+            }
+
+            // 显示关注引导
+            setTimeout(showFollowPrompt, 2500);
+        }
+
+        function showVsResult() {
+            const modal = document.getElementById('resultModal');
+            const title = document.getElementById('resultTitle');
+            const content = document.getElementById('resultContent');
+
+            const winner = vsState.scores.player1 > vsState.scores.player2 ? 1 : 
+                          vsState.scores.player2 > vsState.scores.player1 ? 2 : 0;
+
+            const message = winner === 0 ? '平局！势均力敌的对决！' :
+                           `玩家${winner}获胜！恭喜！`;
+
+            title.textContent = '🏆 对战结束';
+            // 【双人对战修复】vsState.scores已经包含了额外加分，直接显示即可
+            content.innerHTML = `
+                <div style="text-align: center; font-size: 1.2em; color: #FF7F50; line-height: 2.5;">
+                    <p style="font-size: 1.5em; font-weight: bold; color: #FF6347;">${message}</p>
+                    <p style="font-size: 1.3em;">🎃 玩家1: ${vsState.scores.player1.toFixed(1)} 分</p>
+                    <p style="font-size: 1.3em;">🌟 玩家2: ${vsState.scores.player2.toFixed(1)} 分</p>
+                    <p style="color: #999; margin-top: 10px; font-size: 0.9em;">（分数已包含配对和答题奖励）</p>
+                </div>
+            `;
+
+            modal.classList.add('active');
+            
+            // 播放多个音效增强氛围
+            setTimeout(() => {
+                playVictorySound();
+                setTimeout(() => playMatchSound(), 400);
+                setTimeout(() => playCorrectSound(), 800);
+            }, 300);
+
+            setTimeout(showFollowPrompt, 2500);
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function closeResult() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        function showFollowPrompt() {
+            const modal = document.getElementById('followModal');
+            const content = document.getElementById('followContent');
+
+            content.innerHTML = `
+                <div style="text-align: center; color: #FF7F50; line-height: 2;">
+                    <p style="font-size: 1.2em;">希望南瓜贝贝的温暖陪伴了你~</p>
+                    <div style="background: white; padding: 15px; border-radius: 15px; margin: 15px 0;">
+                        <p>解锁图鉴: ${gameState.album.size}/${ALL_CARDS.length}</p>
+                        <p>完成测试: ${gameState.testResults.length} 道</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #FFB84C, #FF9A56); padding: 15px; border-radius: 15px; color: white; margin-top: 15px;">
+                        <p style="font-size: 1.1em; font-weight: bold;">关注南瓜贝贝</p>
+                        <p>获取更多趣味心理测试</p>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function closeFollowModal() {
+            document.getElementById('followModal').classList.remove('active');
+        }
+
+        // ==================== 初始化 ====================
+        
+        // 开始游戏
+        function startGame() {
+            console.log('🎮 游戏开始！');
+            document.getElementById('startScreen').classList.add('hidden');
+            // 自动播放背景音乐
+            startMusic();
+            restartGame();
+        }
+
+        // 创建背景粒子
+        function createBackgroundParticles() {
+            console.log('✨ 创建背景粒子...');
+            const particles = ['🎃', '✨', '💖', '🌟', '🎀', '🌸', '⭐', '💫'];
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'bg-particle';
+                particle.textContent = particles[Math.floor(Math.random() * particles.length)];
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.top = Math.random() * 100 + 'vh';
+                particle.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                document.body.appendChild(particle);
+            }
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('📄 页面加载完成');
+            Storage.init();
+            createBackgroundParticles();
+            // 加载南瓜币
+            loadPumpkinCoins();
+            // 加载游戏数据（图鉴和成绩）
+            loadGameData();
+        });
+
+        // 监听storage事件，跨标签页同步南瓜币
+        window.addEventListener('storage', function(e) {
+            if (e.key === Storage._k('pumpkin_coins')) {
+                loadPumpkinCoins();
+            }
+        });
+
+        // 背景音乐系统
+        function toggleMusic() {
+            if (musicPlaying) {
+                stopMusic();
+            } else {
+                startMusic();
+            }
+        }
+
+        function startMusic() {
+            console.log('🎵 开始播放音乐:', BACKGROUNDMUSIC[currentMusicIndex].name);
+            initAudio();
+            musicPlaying = true;
+            currentMusicIndex = 0;
+            const musicControl = document.getElementById('musicControl');
+            if (musicControl) {
+                musicControl.classList.add('playing');
+            }
+            playNextMusic();
+        }
+
+        function stopMusic() {
+            console.log('⏸️ 停止音乐');
+            musicPlaying = false;
+            if (musicInterval) {
+                clearTimeout(musicInterval);
+                musicInterval = null;
+            }
+            const musicControl = document.getElementById('musicControl');
+            if (musicControl) {
+                musicControl.classList.remove('playing');
+            }
+        }
+
+        function playNextMusic() {
+            if (!musicPlaying || !audioCtx) {
+                console.log('⚠️ 音乐未播放或音频上下文不存在');
+                return;
+            }
+            
+            const music = BACKGROUNDMUSIC[currentMusicIndex];
+            console.log(`🎶 播放第${currentMusicIndex + 1}首: ${music.name}`);
+            playMusicTrack(music, () => {
+                currentMusicIndex = (currentMusicIndex + 1) % BACKGROUNDMUSIC.length;
+                setTimeout(() => {
+                    if (musicPlaying) {
+                        playNextMusic();
+                    }
+                }, 500);
+            });
+        }
+
+        function playMusicTrack(music, callback) {
+            let time = audioCtx.currentTime;
+            
+            music.notes.forEach(note => {
+                if (note.freq > 0) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.frequency.value = note.freq;
+                    osc.type = 'sine';
+                    
+                    gain.gain.setValueAtTime(0.05, time);
+                    gain.gain.exponentialRampToValueAtTime(0.01, time + note.duration * 0.9);
+                    
+                    osc.start(time);
+                    osc.stop(time + note.duration);
+                }
+                
+                time += note.duration;
+            });
+            
+            const totalDuration = music.notes.reduce((sum, note) => sum + note.duration, 0);
+            musicInterval = setTimeout(callback, totalDuration * 1000);
+        }
+    </script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

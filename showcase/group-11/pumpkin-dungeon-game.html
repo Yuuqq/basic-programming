@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎃南瓜贝贝的地下城探险</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei',cursive;background:#1a1028;min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#e8d5b5;overflow-x:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+h1{margin-top:10px;font-size:20px;color:#FFB347;text-shadow:0 0 15px rgba(255,179,71,.3)}
+.game-wrap{display:flex;gap:10px;padding:8px;max-width:720px;width:100%;flex-wrap:wrap;justify-content:center}
+.map-section{position:relative}
+.map-panel{background:#2a1f3d;border:3px solid #4a3560;border-radius:12px;padding:4px;position:relative;overflow:hidden}
+.map-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,179,71,.04),transparent 70%);pointer-events:none}
+canvas{display:block;border-radius:8px;image-rendering:pixelated}
+.info-section{width:190px;display:flex;flex-direction:column;gap:6px}
+.panel{background:#2a1f3d;border:2px solid #4a3560;border-radius:12px;padding:8px}
+.panel-title{font-size:12px;color:#FFB347;margin-bottom:5px;font-weight:bold;border-bottom:1px solid #4a3560;padding-bottom:3px}
+.stat-row{display:flex;align-items:center;gap:5px;margin-bottom:4px;font-size:12px}
+.stat-icon{font-size:14px;width:18px;text-align:center}
+.stat-bar{flex:1;height:10px;background:#1a1028;border-radius:5px;overflow:hidden;border:1px solid #4a3560}
+.stat-fill{height:100%;border-radius:5px;transition:width .4s}
+.hp-fill{background:linear-gradient(90deg,#FF6B6B,#FF4500)}
+.exp-fill{background:linear-gradient(90deg,#9B59B6,#8E44AD)}
+.stat-text{font-size:10px;width:45px;text-align:right;color:#b8a0c8}
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.inv-slot{aspect-ratio:1;background:#1a1028;border:1px solid #4a3560;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:all .2s;position:relative}
+.inv-slot:hover{border-color:#FFB347;background:#3a2f4d}
+.inv-slot .tip{display:none;position:absolute;bottom:110%;left:50%;transform:translateX(-50%);background:#2a1f3d;border:1px solid #FFB347;border-radius:6px;padding:4px 7px;font-size:10px;white-space:nowrap;z-index:100;color:#e8d5b5;line-height:1.5;text-align:left}
+.inv-slot .tip .tip-action{color:#6BCB77;font-size:9px}
+.inv-slot:hover .tip{display:block}
+.inv-slot.empty-slot{opacity:.35;cursor:default;font-size:11px;color:#4a3560}
+.inv-slot.empty-slot:hover{border-color:#4a3560;background:#1a1028}
+.log-box{height:110px;overflow-y:auto;font-size:10px;line-height:1.5;scrollbar-width:thin;scrollbar-color:#4a3560 transparent}
+.log-box::-webkit-scrollbar{width:3px}
+.log-box::-webkit-scrollbar-thumb{background:#4a3560;border-radius:2px}
+.log-dmg{color:#FF6B6B}.log-heal{color:#6BCB77}.log-info{color:#FFB347}
+.log-loot{color:#FFD700}.log-special{color:#BB86FC}.log-hint{color:#87CEEB;font-style:italic}
+.controls{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;justify-content:center}
+.ctrl-btn{padding:6px 14px;font-size:12px;border:2px solid #4a3560;border-radius:8px;background:#2a1f3d;color:#e8d5b5;cursor:pointer;font-family:inherit;transition:all .2s;font-weight:bold}
+.ctrl-btn:hover{border-color:#FFB347;background:#3a2f4d;color:#FFB347}
+.ctrl-btn:active{transform:scale(.95)}
+.ctrl-btn.primary{border-color:#FFB347;color:#FFB347}
+.ctrl-btn.danger{border-color:#FF6B6B;color:#FF6B6B}
+.dpad{margin:8px auto;width:150px}
+.dpad-row{display:flex;justify-content:center;gap:4px}
+.dpad-btn{width:46px;height:46px;border-radius:10px;border:2px solid #4a3560;background:#2a1f3d;color:#e8d5b5;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .1s;-webkit-tap-highlight-color:transparent;touch-action:none}
+.dpad-btn:active{background:#FFB347;color:#1a1028;border-color:#FFB347}
+.dpad-btn.center{font-size:12px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(26,16,40,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;text-align:center;padding:20px;overflow-y:auto}
+.overlay h2{font-size:26px;color:#FFB347;margin-bottom:8px;text-shadow:0 0 25px rgba(255,179,71,.4)}
+.overlay p{color:#b8a0c8;font-size:13px;line-height:1.7;margin-bottom:12px;max-width:380px}
+.overlay .emoji-big{font-size:50px;margin-bottom:12px}
+.class-select{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.class-card{background:#2a1f3d;border:2px solid #4a3560;border-radius:12px;padding:12px 14px;cursor:pointer;transition:all .3s;text-align:center;min-width:100px}
+.class-card:hover,.class-card.selected{border-color:#FFB347;box-shadow:0 0 18px rgba(255,179,71,.25);transform:translateY(-2px)}
+.class-card .icon{font-size:28px}
+.class-card .name{color:#FFB347;font-weight:bold;margin:4px 0;font-size:13px}
+.class-card .desc{color:#b8a0c8;font-size:10px;line-height:1.4}
+.guide-panel{background:#2a1f3d;border:2px solid #4a3560;border-radius:14px;padding:14px 16px;max-width:380px;text-align:left;margin:10px auto;font-size:12px;line-height:1.8;color:#b8a0c8}
+.guide-panel h3{color:#FFB347;font-size:14px;margin-bottom:8px;text-align:center}
+.guide-step{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;padding:5px 8px;background:rgba(255,179,71,.04);border-radius:8px;border-left:3px solid #FFB347}
+.guide-step .g-icon{font-size:18px;min-width:26px;text-align:center;line-height:1.6}
+.guide-step .g-text{flex:1;line-height:1.6}
+.guide-step .g-text b{color:#FFB347}
+.guide-divider{border:none;border-top:1px dashed #4a3560;margin:10px 0}
+.guide-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;justify-content:center;color:#b8a0c8;margin-top:4px}
+.guide-legend span{white-space:nowrap}
+.guide-goal{background:rgba(187,134,252,.08);border:1px solid rgba(187,134,252,.25);border-radius:8px;padding:8px 10px;text-align:center;color:#BB86FC;font-size:12px;margin-top:8px;line-height:1.6}
+.help-btn{position:fixed;top:10px;right:56px;z-index:101;background:rgba(42,31,61,.8);border:2px solid #4a3560;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;display:none;align-items:center;justify-content:center;transition:all .2s;color:#e8d5b5;font-family:inherit;font-weight:bold}
+.help-btn:hover{transform:scale(1.1);border-color:#FFB347;color:#FFB347}
+.sound-btn{position:fixed;top:10px;right:12px;z-index:101;background:rgba(42,31,61,.8);border:2px solid #4a3560;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.sound-btn:hover{transform:scale(1.1);border-color:#FFB347}
+.sound-btn.muted{opacity:.5}
+.pickup-float{position:absolute;pointer-events:none;z-index:500;animation:pickupFloat 1.2s ease-out forwards;font-size:13px;font-weight:bold;text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap}
+@keyframes pickupFloat{0%{opacity:1;transform:translateY(0) scale(1)}60%{opacity:.9}100%{opacity:0;transform:translateY(-30px) scale(1.05)}}
+.shake{animation:shake .25s ease-in-out}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.levelup-flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,179,71,.35),transparent 70%);z-index:999;pointer-events:none;animation:flashOut .7s ease-out forwards}
+@keyframes flashOut{0%{opacity:1}100%{opacity:0}}
+.quick-hint{background:rgba(135,206,235,.08);border:1px solid rgba(135,206,235,.2);border-radius:10px;padding:10px 14px;max-width:360px;text-align:left;font-size:12px;line-height:1.8;color:#b8a0c8;margin:6px 0}
+.quick-hint b{color:#87CEEB}
+.home-btn{position:fixed;bottom:15px;right:15px;background:linear-gradient(135deg,#FF6B6B,#FF5252);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:bold;color:white;border:none;cursor:pointer;box-shadow:0 3px 10px rgba(255,107,107,.4);z-index:101;transition:all .3s}
+.home-btn:hover{transform:scale(1.05)}
+
+/* 南瓜币显示 */
+.coins-display{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#FFD700,#FFA500);padding:6px 14px;border-radius:18px;font-size:14px;font-weight:bold;color:white;box-shadow:0 3px 10px rgba(255,165,0,0.5);z-index:102;display:flex;align-items:center;gap:5px;animation:coinGlow 2s infinite ease-in-out;opacity:.9}
+@keyframes coinGlow{0%,100%{box-shadow:0 4px 15px rgba(255,165,0,0.5)}50%{box-shadow:0 6px 25px rgba(255,165,0,0.8)}}
+.coins-display .coin-icon{font-size:18px;animation:coinSpin 2s infinite ease-in-out}
+@keyframes coinSpin{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(180deg)}}
+@media(max-width:600px){
+  body{height:100dvh;overflow:hidden}
+  h1{font-size:15px;margin-top:36px;position:fixed;top:0;left:0;right:0;z-index:102;text-align:center;background:#1a1028;padding:4px 0}
+  .help-btn{top:0;right:42px;width:30px;height:30px;font-size:13px;border-radius:0 0 8px 8px}
+  .sound-btn{top:0;right:6px;width:30px;height:30px;font-size:13px;border-radius:0 0 8px 8px}
+  .game-wrap{flex-direction:column;align-items:center;padding:28px 4px 0;gap:4px;overflow:hidden;height:100dvh}
+  .map-section{flex-shrink:0}
+  .map-panel{padding:2px;border-width:2px}
+  canvas{max-width:calc(100vw - 16px);max-height:calc(50dvh - 40px)}
+  .info-section{width:100%;flex-direction:row;flex-wrap:nowrap;gap:4px;padding:0 4px;max-height:28dvh;overflow-y:auto}
+  .info-section .panel{flex:1;min-width:0;padding:5px 6px;font-size:11px}
+  .info-section .panel:nth-child(3){display:none}
+  .panel-title{font-size:10px;margin-bottom:3px}
+  .stat-row{font-size:10px;margin-bottom:2px}
+  .stat-text{font-size:9px;width:38px}
+  .log-box{height:60px}
+  .dpad{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);margin:0;width:150px;z-index:200;background:rgba(26,16,40,.85);padding:6px;border-radius:14px;backdrop-filter:blur(4px)}
+  .dpad-btn{width:46px;height:46px}
+  .controls{position:fixed;bottom:8px;right:8px;flex-direction:column;gap:4px;z-index:200;margin:0}
+  .ctrl-btn{padding:5px 10px;font-size:11px}
+  .guide-panel{padding:10px 12px;font-size:11px;max-height:70dvh;overflow-y:auto}
+  .overlay{padding:10px}
+  .overlay h2{font-size:22px}
+  .overlay p{font-size:12px}
+  .class-card{padding:8px 10px;min-width:80px}
+  .class-card .icon{font-size:22px}
+  .class-card .name{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- 南瓜币显示 -->
+<div class="coins-display" id="coinsDisplay">
+    <span class="coin-icon">🎃</span>
+    <span>南瓜币：<span id="pumpkinCoins">0</span></span>
+</div>
+
+<button class="home-btn" id="homeBtn" onclick="goToHome()">返回上一页</button>
+<button class="sound-btn" id="soundBtn">🔊</button>
+<button class="help-btn" id="helpBtn" title="查看帮助">?</button>
+
+<!-- ====== 开始界面 ====== -->
+<div class="overlay" id="startOverlay">
+  <button onclick="goToHome()" style="position:absolute;top:20px;left:20px;background:linear-gradient(135deg,#FF6B6B,#FF5252);color:white;border:none;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:bold;cursor:pointer;z-index:1000;box-shadow:0 4px 15px rgba(255,107,107,.5);transition:all .3s ease;">返回上一页</button>
+  <div class="emoji-big">🎃</div>
+  <h2>南瓜贝贝的地下城</h2>
+  <p style="margin-bottom:6px">随机地牢 · 回合制探险 · 5层Boss挑战</p>
+
+  <!-- 快速提示（始终显示） -->
+  <div class="quick-hint">
+    <b>🎮 怎么玩？</b><br>
+    用方向键/WASD移动南瓜，<b>走向怪物</b>自动攻击，<b>走向道具</b>自动拾取，<b>走向楼梯</b>进入下一层。<br>
+    收集装备变强，闯过5层地下城，击败最终Boss！
+  </div>
+
+  <!-- 详细规则按钮 -->
+  <button class="ctrl-btn" id="showGuideBtn" style="margin:6px 0;font-size:13px;padding:8px 22px">📖 查看详细玩法介绍</button>
+
+  <!-- 职业选择 -->
+  <div style="color:#b8a0c8;font-size:12px;margin:8px 0 4px">选择你的职业：</div>
+  <div class="class-select" id="classSelect"></div>
+  <button class="ctrl-btn primary" id="startBtn" style="margin-top:8px;font-size:15px;padding:10px 32px">🚀 开始探险</button>
+</div>
+
+<!-- ====== 游戏界面 ====== -->
+<h1 id="gameTitle" style="display:none">🎃 地下城探险</h1>
+<div class="game-wrap" id="gameUI" style="display:none">
+  <div class="map-section">
+    <div class="map-panel" id="mapPanel">
+      <canvas id="cv" width="400" height="400"></canvas>
+    </div>
+  </div>
+  <div class="info-section">
+    <div class="panel">
+      <div class="panel-title">🎃 状态</div>
+      <div class="stat-row"><span class="stat-icon">❤️</span><div class="stat-bar"><div class="stat-fill hp-fill" id="hpBar" style="width:100%"></div></div><span class="stat-text" id="hpText">30/30</span></div>
+      <div class="stat-row"><span class="stat-icon">⭐</span><div class="stat-bar"><div class="stat-fill exp-fill" id="expBar" style="width:0%"></div></div><span class="stat-text" id="expText">0/10</span></div>
+      <div class="stat-row" style="justify-content:space-around;margin-top:4px;font-size:11px">
+        <span>⚔️<span id="atkVal">5</span></span>
+        <span>🛡<span id="defVal">2</span></span>
+        <span>🏃<span id="spdVal">3</span></span>
+        <span>F<span id="floorVal">1</span></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">🎒 背包 <span style="font-size:10px;color:#888">(捡起道具 → 点这里用)</span></div>
+      <div class="inv-grid" id="invGrid"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">📜 日志</div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+</div>
+<div class="dpad" id="dpad" style="display:none">
+  <div class="dpad-row"><div class="dpad-btn" data-action="up">⬆</div></div>
+  <div class="dpad-row">
+    <div class="dpad-btn" data-action="left">⬅</div>
+    <div class="dpad-btn center" data-action="wait">⏸</div>
+    <div class="dpad-btn" data-action="right">➡</div>
+  </div>
+  <div class="dpad-row"><div class="dpad-btn" data-action="down">⬇</div></div>
+</div>
+<div class="controls" id="ctrlBtns" style="display:none">
+  <button class="ctrl-btn" id="waitBtn">⏸ 等待</button>
+  <button class="ctrl-btn danger" id="restartBtn">🔄 重来</button>
+  <button class="ctrl-btn" onclick="backToStart()">🏠 首页</button>
+</div>
+
+<script>
+// ====== 音效系统 ======
+const SFX = {
+  ctx:null, muted:false,
+  init(){if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)()},
+  ensure(){this.init();if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
+  tone(f,d,t='sine',v=.12){
+    if(this.muted)return;this.ensure();
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+d);
+    o.connect(g);g.connect(this.ctx.destination);o.start();o.stop(this.ctx.currentTime+d);
+  },
+  step(){this.tone(440,.05,'sine',.06)},
+  hit(){this.tone(220,.12,'sawtooth',.1);this.tone(180,.15,'sawtooth',.08)},
+  kill(){this.tone(330,.1,'sine',.1);this.tone(440,.12,'sine',.1);this.tone(550,.15,'sine',.08)},
+  pickup(){this.tone(660,.08,'sine',.08);this.tone(880,.1,'sine',.08)},
+  levelup(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.tone(f,.2,'sine',.1),i*100))},
+  hurt(){this.tone(150,.2,'sawtooth',.08);this.tone(120,.25,'sawtooth',.06)},
+  dodge(){this.tone(800,.08,'sine',.06);this.tone(1000,.06,'sine',.04)},
+  stairs(){this.tone(440,.1,'triangle',.08);this.tone(660,.1,'triangle',.08);this.tone(880,.15,'triangle',.1)},
+  win(){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>this.tone(f,.25,'sine',.1),i*120))},
+  fail(){this.tone(330,.2,'sawtooth',.06);this.tone(220,.3,'sawtooth',.05);this.tone(165,.4,'sawtooth',.04)},
+  boss(){this.tone(110,.3,'sawtooth',.1);this.tone(82,.4,'sawtooth',.08);this.tone(110,.2,'square',.06)},
+};
+
+// ====== 背景配乐 ======
+const Music={ctx:null,masterGain:null,playing:false,timer:null,nodes:[],LOOP:32,
+  init(){if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();if(this.ctx.state==='suspended')this.ctx.resume()},
+  start(){if(SFX.muted||this.playing)return;try{this.init()}catch(e){return}this.playing=true;this._schedule()},
+  stop(){this.playing=false;if(this.timer){clearTimeout(this.timer);this.timer=null}this.nodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});this.nodes=[]},
+  _schedule(){
+    if(!this.playing)return;const c=this.ctx,now=c.currentTime,L=this.LOOP;
+    this.masterGain=c.createGain();this.masterGain.gain.value=0.07;
+    const delay=c.createDelay(1.5);delay.delayTime.value=0.45;
+    const fb=c.createGain();fb.gain.value=0.25;const wetGain=c.createGain();wetGain.gain.value=0.18;
+    delay.connect(fb);fb.connect(delay);delay.connect(wetGain);wetGain.connect(this.masterGain);
+    const droneFilter=c.createBiquadFilter();droneFilter.type='lowpass';droneFilter.frequency.value=180;droneFilter.Q.value=2;
+    const droneGain=c.createGain();droneGain.gain.setValueAtTime(0,now);droneGain.gain.linearRampToValueAtTime(1,now+3);
+    droneGain.gain.setValueAtTime(1,now+L-3);droneGain.gain.linearRampToValueAtTime(0,now+L);
+    droneFilter.connect(droneGain);droneGain.connect(this.masterGain);droneGain.connect(delay);
+    [55,82.4,110].forEach(freq=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=freq;o.connect(droneFilter);o.start(now);o.stop(now+L);this.nodes.push(o);const o2=c.createOscillator();o2.type='sawtooth';o2.frequency.value=freq*1.004;o2.connect(droneFilter);o2.start(now);o2.stop(now+L);this.nodes.push(o2)});
+    const subO=c.createOscillator();subO.type='sine';subO.frequency.value=36;const subG=c.createGain();subG.gain.value=0.4;
+    const subLfo=c.createOscillator();subLfo.type='sine';subLfo.frequency.value=0.12;const subLfoG=c.createGain();subLfoG.gain.value=0.25;
+    subLfo.connect(subLfoG);subLfoG.connect(subG.gain);subO.connect(subG);subG.connect(this.masterGain);
+    subO.start(now);subO.stop(now+L);subLfo.start(now);subLfo.stop(now+L);this.nodes.push(subO,subLfo);
+    const arpFilter=c.createBiquadFilter();arpFilter.type='lowpass';arpFilter.frequency.value=700;arpFilter.Q.value=5;
+    const arpGain=c.createGain();arpGain.gain.value=0.22;arpFilter.connect(arpGain);arpGain.connect(this.masterGain);arpGain.connect(delay);
+    const scale=[220,261.6,293.7,330,392,440,523.3,587.3,659.3];const noteCount=18;const step=L/noteCount;
+    for(let i=0;i<noteCount;i++){const t=now+i*step;const freq=scale[Math.floor(Math.random()*scale.length)];const dur=1.2+Math.random()*2.2;const vel=0.02+Math.random()*0.04;
+      const o=c.createOscillator();o.type=Math.random()<0.4?'triangle':'sine';o.frequency.value=freq;
+      const ng=c.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(vel,t+0.12);ng.gain.setValueAtTime(vel*0.8,t+dur*0.6);ng.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      o.connect(ng);ng.connect(arpFilter);o.start(t);o.stop(t+dur+0.1);this.nodes.push(o)}
+    [3,9,15,21,27].forEach(s=>{const t=now+s+Math.random()*2;if(t>=now+L)return;const o=c.createOscillator();o.type='sine';o.frequency.value=880+Math.random()*440;
+      const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.015,t+0.04);g.gain.exponentialRampToValueAtTime(0.001,t+2);
+      o.connect(g);g.connect(this.masterGain);g.connect(delay);o.start(t);o.stop(t+2.1);this.nodes.push(o)});
+    for(let beat=0;beat<L;beat+=8){const t=now+beat;const o=c.createOscillator();o.type='sine';o.frequency.value=80;o.frequency.exponentialRampToValueAtTime(30,t+0.3);
+      const g=c.createGain();g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.4);o.connect(g);g.connect(this.masterGain);o.start(t);o.stop(t+0.5);this.nodes.push(o)}
+    this.masterGain.connect(c.destination);
+    this.timer=setTimeout(()=>{this.nodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});this.nodes=[];if(this.playing)this._schedule()},L*1000-80);
+  }
+};
+
+function toggleSound(){SFX.muted=!SFX.muted;const b=document.getElementById('soundBtn');b.textContent=SFX.muted?'🔇':'🔊';b.classList.toggle('muted',SFX.muted);if(SFX.muted)Music.stop();else if(gameActive)Music.start()}
+document.getElementById('soundBtn').addEventListener('click',toggleSound);
+
+// ====== 存储隔离模块 ======
+const Storage = {
+  _prefix: '',
+  init() {
+    const isGuest = localStorage.getItem('is_guest');
+    const userInfo = localStorage.getItem('user_info');
+    if (isGuest === 'true') { this._prefix = 'guest_'; }
+    else if (userInfo) {
+      try { const u = JSON.parse(userInfo); this._prefix = 'user_' + u.id + '_'; }
+      catch(e) { this._prefix = 'guest_'; }
+    } else { this._prefix = 'guest_'; }
+    this._migrate();
+  },
+  _k(key) { return this._prefix + key; },
+  get(key) { return localStorage.getItem(this._k(key)); },
+  set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+  remove(key) { localStorage.removeItem(this._k(key)); },
+  getInt(key, def) { const v = this.get(key); return v ? parseInt(v, 10) : (def || 0); },
+  getJSON(key) { const v = this.get(key); if (!v) return null; try { return JSON.parse(v); } catch(e) { return null; } },
+  setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+  _migrate() {
+    const keys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 'psychology_test_data', 'last_checkin_date', 'has_checked_in_before', 'match_game_data'];
+    keys.forEach(key => {
+      const old = localStorage.getItem(key);
+      if (old !== null && localStorage.getItem(this._k(key)) === null) {
+        localStorage.setItem(this._k(key), old);
+        localStorage.removeItem(key);
+      }
+    });
+  }
+};
+
+// ====== 南瓜币系统 ======
+let pumpkinCoins = 0;
+
+function loadPumpkinCoins() {
+    pumpkinCoins = Storage.getInt('pumpkin_coins', 0);
+    updateCoinDisplay();
+}
+
+function updateCoinDisplay() {
+    const coinElement = document.getElementById('pumpkinCoins');
+    if (coinElement) {
+        coinElement.textContent = pumpkinCoins;
+    }
+}
+
+// 增加南瓜币（每次从localStorage重新读取，确保跨页面叠加正确）
+function addPumpkinCoins(amount) {
+    if (amount > 0) {
+        pumpkinCoins = Storage.getInt('pumpkin_coins', 0);
+        pumpkinCoins += amount;
+        Storage.set('pumpkin_coins', pumpkinCoins);
+        updateCoinDisplay();
+        console.log(`🎃 获得 ${amount} 南瓜币，总计: ${pumpkinCoins}`);
+    }
+}
+
+// ====== 拾取浮动动画 ======
+function showPickupFloat(emoji,name,tileX,tileY){
+  const panel=document.getElementById('mapPanel');
+  const viewW=Math.floor(cv.width/TILE),viewH=Math.floor(cv.height/TILE);
+  const offX=clamp(player.x-Math.floor(viewW/2),0,Math.max(0,MAP_W-viewW));
+  const offY=clamp(player.y-Math.floor(viewH/2),0,Math.max(0,MAP_H-viewH));
+  const px=(tileX-offX)*TILE+4,py=(tileY-offY)*TILE-2;
+  const el=document.createElement('div');el.className='pickup-float';el.textContent=`${emoji} ${name}`;
+  el.style.left=px+'px';el.style.top=py+'px';el.style.color='#FFD700';
+  panel.appendChild(el);setTimeout(()=>el.remove(),1200);
+}
+
+// ====== 季节主题 ======
+const SEASONS=[
+  {name:'春',icon:'🌸',wall:'#2d1f42',floor:'#3f2d5a',corridor:'#38264f',water:'#4a7a9b',accent:'#FFB7C5',playerGlow:'rgba(255,183,197,0.18)'},
+  {name:'夏',icon:'☀️',wall:'#1f2d1a',floor:'#2d4a24',corridor:'#264020',water:'#2d6b4a',accent:'#FFD700',playerGlow:'rgba(255,215,0,0.18)'},
+  {name:'秋',icon:'🍂',wall:'#2d2017',floor:'#4a3520',corridor:'#3f2d1a',water:'#5a4a30',accent:'#FF8C00',playerGlow:'rgba(255,140,0,0.18)'},
+  {name:'冬',icon:'❄️',wall:'#1a2533',floor:'#2d3d52',corridor:'#243347',water:'#4a6a8a',accent:'#87CEEB',playerGlow:'rgba(135,206,235,0.18)'},
+];
+function getSeason(fi){return SEASONS[(fi-1)%4]}
+
+// ====== 配置 ======
+const MAP_W=20,MAP_H=20,TILE=20;
+const T={WALL:0,FLOOR:1,CORRIDOR:2,STAIRS:3,WATER:4};
+const CLASSES=[
+  {id:'warrior',icon:'⚔️',name:'南瓜战士',desc:'高攻高血\n坚韧前排',hp:45,atk:7,def:3,spd:2,skill:'重击(攻击+50%概率)'},
+  {id:'mage',icon:'🔮',name:'南瓜法师',desc:'魔法攻击\n击杀回血',hp:28,atk:9,def:1,spd:3,skill:'魔法吸取(击杀回血)'},
+  {id:'rogue',icon:'🗡️',name:'南瓜盗贼',desc:'暴击闪避\n速度之王',hp:32,atk:5,def:2,spd:5,skill:'暴击(30%双倍伤害)'},
+  {id:'healer',icon:'🌿',name:'南瓜牧师',desc:'等待回血\n持续恢复',hp:38,atk:4,def:2,spd:3,skill:'治愈(等待回8HP)'},
+];
+const MONSTERS={
+  1:[{emoji:'🐀',name:'地鼠',hp:10,atk:3,def:0,exp:4,drops:['coin','herb']},{emoji:'🦇',name:'蝙蝠',hp:8,atk:4,def:0,exp:4,drops:['coin']},{emoji:'🍄',name:'毒蘑菇',hp:12,atk:3,def:1,exp:5,drops:['herb','herb']}],
+  2:[{emoji:'🐍',name:'蛇妖',hp:18,atk:6,def:1,exp:8,drops:['coin','herb','gem']},{emoji:'👻',name:'幽灵',hp:14,atk:7,def:0,exp:7,drops:['gem','scroll']},{emoji:'🦂',name:'蝎子',hp:16,atk:5,def:2,exp:7,drops:['coin','sword']}],
+  3:[{emoji:'🧟',name:'僵尸',hp:25,atk:8,def:3,exp:12,drops:['coin','gem','potion']},{emoji:'🧛',name:'吸血鬼',hp:22,atk:10,def:2,exp:14,drops:['gem','ring','potion']},{emoji:'🐺',name:'狼人',hp:24,atk:9,def:2,exp:12,drops:['coin','sword','shield']}],
+  4:[{emoji:'👹',name:'牛头怪',hp:32,atk:12,def:4,exp:18,drops:['gem','sword','potion']},{emoji:'🧙',name:'暗黑法师',hp:26,atk:14,def:2,exp:20,drops:['gem','scroll','ring']},{emoji:'🗿',name:'石像鬼',hp:38,atk:10,def:6,exp:16,drops:['shield','boots','potion']}],
+  5:[{emoji:'🐉',name:'暗影龙',hp:80,atk:16,def:6,exp:60,drops:['gem','gem','rare','ring'],boss:true}],
+};
+const ITEMS={
+  herb:{emoji:'🌿',name:'草药',desc:'恢复15HP',type:'heal',val:15},
+  apple:{emoji:'🍎',name:'红苹果',desc:'恢复10HP',type:'heal',val:10},
+  potion:{emoji:'🧪',name:'药水',desc:'恢复35HP',type:'heal',val:35},
+  gem:{emoji:'💎',name:'宝石',desc:'经验+10',type:'exp',val:10},
+  coin:{emoji:'🪙',name:'金币',desc:'经验+4',type:'exp',val:4},
+  star:{emoji:'⭐',name:'星光碎片',desc:'经验+18',type:'exp',val:18},
+  sword:{emoji:'🗡️',name:'锋利短剑',desc:'攻击+3',type:'buff',stat:'atk',val:3},
+  shield:{emoji:'🛡️',name:'铁盾',desc:'防御+2',type:'buff',stat:'def',val:2},
+  boots:{emoji:'👢',name:'疾步靴',desc:'速度+1',type:'buff',stat:'spd',val:1},
+  scroll:{emoji:'📜',name:'传送卷轴',desc:'传送到安全处',type:'teleport'},
+  ring:{emoji:'💍',name:'力量之戒',desc:'攻击+5',type:'buff',stat:'atk',val:5},
+  rare:{emoji:'🏆',name:'神秘遗物',desc:'全属性+2',type:'buff',stat:'all',val:2},
+};
+
+// ====== 状态 ======
+let map=[],explored=[],visible=[];
+let player=null,entities=[],floor=1,maxFloor=5;
+let inventory=[],logLines=[],turnCount=0;
+let selectedClass=null,gameActive=false,renderRAF=null,needsFinalRender=false;
+const cv=document.getElementById('cv');const ctx=cv.getContext('2d');
+
+// ====== 情景式新手引导 ======
+const tutorial={
+  moved:false, monsterSeen:false, itemSeen:false, stairsSeen:false, waterSeen:false, pickupDone:false
+};
+
+function resetTutorial(){
+  tutorial.moved=false;tutorial.monsterSeen=false;tutorial.itemSeen=false;
+  tutorial.stairsSeen=false;tutorial.waterSeen=false;tutorial.pickupDone=false;
+}
+
+// 移动后触发
+function tutorialOnMove(){
+  if(!tutorial.moved){tutorial.moved=true;addLog('💡 继续探索吧！寻找道具让自己变强，找到楼梯 🪜 进入下一层','hint')}
+}
+
+// 视野更新后触发
+function tutorialOnSight(){
+  if(!tutorial.monsterSeen){
+    const seeMon=entities.some(e=>e.type==='monster'&&visible[e.y]&&visible[e.y][e.x]);
+    if(seeMon){tutorial.monsterSeen=true;addLog('💡 发现怪物！朝它走一步就能自动攻击，击败可获经验和掉落道具','hint')}
+  }
+  if(!tutorial.itemSeen){
+    const seeItem=entities.some(e=>e.type==='item'&&visible[e.y]&&visible[e.y][e.x]);
+    if(seeItem){tutorial.itemSeen=true;addLog('💡 看到道具了！走过去就能自动捡起，存到背包里点格子使用','hint')}
+  }
+  if(!tutorial.stairsSeen){
+    for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){
+      if(map[y][x]===T.STAIRS&&visible[y][x]){tutorial.stairsSeen=true;addLog('💡 发现楼梯 🪜！走上去就能进入下一层','hint');return}
+    }
+  }
+}
+
+// 踩水触发
+function tutorialOnWater(){
+  if(!tutorial.waterSeen){tutorial.waterSeen=true;addLog('💡 泉水可以恢复HP！按空格键原地等待也能休息（牧师回更多）','hint')}
+}
+
+// 拾取完成触发
+function tutorialOnPickup(){
+  if(!tutorial.pickupDone){tutorial.pickupDone=true;addLog('💡 道具已进入背包！点击右侧背包格子就能使用/装备','hint')}
+}
+
+// ====== 职业选择初始化 ======
+(function(){
+  const el=document.getElementById('classSelect');
+  CLASSES.forEach(c=>{
+    const card=document.createElement('div');card.className='class-card';card.dataset.id=c.id;
+    card.innerHTML=`<div class="icon">${c.icon}</div><div class="name">${c.name}</div><div class="desc">${c.desc}</div><div style="font-size:9px;color:#FFB347;margin-top:3px">${c.skill}</div>`;
+    card.addEventListener('click',()=>{document.querySelectorAll('.class-card').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');selectedClass=c;SFX.ensure();SFX.tone(600,.08)});
+    el.appendChild(card);
+  });
+})();
+
+// ====== 详细规则弹窗 ======
+function showGuideOverlay(){
+  if(document.getElementById('guideOverlay'))return;
+  const o=document.createElement('div');o.className='overlay';o.id='guideOverlay';
+  o.innerHTML=`
+    <h2>📖 详细玩法介绍</h2>
+    <div class="guide-panel" style="margin:0 auto">
+      <div class="guide-step"><span class="g-icon">🚶</span><span class="g-text"><b>移动探索</b> — 用 WASD、方向键或屏幕方向键移动南瓜🎃。每走一步算一回合，地图随机生成。</span></div>
+      <div class="guide-step"><span class="g-icon">⚔️</span><span class="g-text"><b>自动战斗</b> — 朝怪物<b>走一步</b>就会自动攻击！怪物也会反击。击败怪物获得经验值，还可能掉落道具。</span></div>
+      <div class="guide-step"><span class="g-icon">🎁</span><span class="g-text"><b>拾取道具</b> — 地图上散落着 🌿草药、🗡️武器 等宝贝。<b>走过去</b>自动捡起，存入右侧背包。<b>点击背包格子</b>使用或装备。</span></div>
+      <div class="guide-step"><span class="g-icon">🪜</span><span class="g-text"><b>进入下一层</b> — 每层地图都有楼梯 🪜，<b>走上去</b>进入下一层。共5层。</span></div>
+      <div class="guide-step"><span class="g-icon">💧</span><span class="g-text"><b>泉水回血</b> — 踩到蓝色水塘自动恢复少量HP。按<b>空格键</b>原地等待（牧师可回更多血）。</span></div>
+      <div class="guide-step"><span class="g-icon">🏃</span><span class="g-text"><b>闪避与视野</b> — 速度越高闪避概率越大。只能看清周围<b>6格</b>范围，其余被迷雾遮挡。</span></div>
+      <hr class="guide-divider">
+      <div style="text-align:center;color:#FFB347;font-size:11px;margin-bottom:4px">地图图标含义：</div>
+      <div class="guide-legend"><span>🐀🦇🧟 = 怪物</span><span>🌿🗡️🧪 = 道具</span><span>🪜 = 楼梯</span><span>💧 = 泉水</span><span>🎃 = 你</span></div>
+      <div class="guide-goal">🏆 目标：闯过5层地下城，击败最终Boss暗影龙！</div>
+    </div>
+    <button class="ctrl-btn primary" onclick="document.getElementById('guideOverlay').remove()" style="margin-top:12px;font-size:14px;padding:8px 28px">知道了</button>`;
+  document.body.appendChild(o);
+}
+document.getElementById('showGuideBtn').addEventListener('click',showGuideOverlay);
+
+// ====== 地图生成 ======
+function generateMap(){
+  map=Array.from({length:MAP_H},()=>Array(MAP_W).fill(T.WALL));
+  explored=Array.from({length:MAP_H},()=>Array(MAP_W).fill(false));
+  visible=Array.from({length:MAP_H},()=>Array(MAP_W).fill(false));
+  entities=[];
+
+  const rooms=[];
+  for(let i=0;i<60;i++){
+    const rw=rand(4,7),rh=rand(4,7);
+    const rx=rand(1,MAP_W-rw-1),ry=rand(1,MAP_H-rh-1);
+    let overlap=false;
+    for(const r of rooms){if(rx<r.x+r.w+1&&rx+rw+1>r.x&&ry<r.y+r.h+1&&ry+rh+1>r.y){overlap=true;break}}
+    if(overlap)continue;
+    rooms.push({x:rx,y:ry,w:rw,h:rh});
+    for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++)map[y][x]=T.FLOOR;
+    if(rooms.length>=7)break;
+  }
+  if(rooms.length<3){
+    rooms.push({x:2,y:2,w:5,h:5});for(let y=2;y<7;y++)for(let x=2;x<7;x++)map[y][x]=T.FLOOR;
+    rooms.push({x:12,y:2,w:5,h:5});for(let y=2;y<7;y++)for(let x=12;x<17;x++)map[y][x]=T.FLOOR;
+    rooms.push({x:7,y:12,w:5,h:5});for(let y=12;y<17;y++)for(let x=7;x<12;x++)map[y][x]=T.FLOOR;
+  }
+  for(let i=1;i<rooms.length;i++){const a=rooms[i-1],b=rooms[i];carve(Math.floor(a.x+a.w/2),Math.floor(a.y+a.h/2),Math.floor(b.x+b.w/2),Math.floor(b.y+b.h/2))}
+
+  // 玩家出生点
+  const sr=rooms[0];
+  player.x=clamp(Math.floor(sr.x+sr.w/2),1,MAP_W-2);
+  player.y=clamp(Math.floor(sr.y+sr.h/2),1,MAP_H-2);
+  map[player.y][player.x]=T.FLOOR;
+
+  // 楼梯
+  const er=rooms[rooms.length-1];
+  const sx=clamp(Math.floor(er.x+er.w/2),1,MAP_W-2);
+  const sy=clamp(Math.floor(er.y+er.h/2),1,MAP_H-2);
+  map[sy][sx]=T.STAIRS;
+
+  // 水塘
+  rooms.forEach((r,idx)=>{if(idx>0&&Math.random()<.35){const wx=r.x+rand(1,Math.max(1,r.w-2)),wy=r.y+rand(1,Math.max(1,r.h-2));if(map[wy][wx]===T.FLOOR)map[wy][wx]=T.WATER}});
+
+  // 怪物
+  rooms.forEach((r,idx)=>{
+    if(idx===0)return;
+    const pool=MONSTERS[Math.min(floor,4)]||MONSTERS[4];
+    const cnt=rand(1,1+Math.floor(floor/2));
+    for(let i=0;i<cnt;i++){const mx=r.x+rand(0,r.w-1),my=r.y+rand(0,r.h-1);
+      if(map[my][mx]===T.FLOOR&&!(mx===player.x&&my===player.y)&&!entityAt(mx,my)){const t=pool[rand(0,pool.length-1)];entities.push({type:'monster',x:mx,y:my,...t,maxHp:t.hp,awake:false})}}
+  });
+
+  // Boss
+  if(floor===maxFloor){const br=rooms[rooms.length-1];for(let a=0;a<20;a++){const bx=br.x+rand(0,br.w-1),by=br.y+rand(0,br.h-1);if(map[by][bx]===T.FLOOR&&!entityAt(bx,by)&&!(bx===sx&&by===sy)){const b=MONSTERS[5][0];entities.push({type:'monster',x:bx,y:by,...b,maxHp:b.hp,awake:false});break}}}
+
+  // ====== 道具生成（修复：起始房间也有道具）======
+
+  // 1. 起始房间：保证在玩家附近生成2个道具，让新手立刻有东西可捡
+  const startRoom=rooms[0];
+  let startItemsPlaced=0;
+  const startItemPool=['herb','herb','apple','coin','coin']; // 新手友好道具
+  for(let attempt=0;attempt<20&&startItemsPlaced<2;attempt++){
+    const ix=startRoom.x+rand(0,startRoom.w-1);
+    const iy=startRoom.y+rand(0,startRoom.h-1);
+    const dist=Math.abs(ix-player.x)+Math.abs(iy-player.y);
+    if(map[iy][ix]===T.FLOOR&&!entityAt(ix,iy)&&dist>=1&&dist<=3){
+      const itemId=startItemPool[rand(0,startItemPool.length-1)];
+      entities.push({...ITEMS[itemId],type:'item',x:ix,y:iy,itemId});
+      startItemsPlaced++;
+    }
+  }
+
+  // 2. 其他房间：80%概率生成1-2个道具（原为55%概率1个）
+  rooms.forEach((r,idx)=>{
+    if(idx===0)return;
+    const itemCount=rand(1,2);
+    let placed=0;
+    if(Math.random()<0.80){
+      for(let attempt=0;attempt<12&&placed<itemCount;attempt++){
+        const ix=r.x+rand(0,r.w-1),iy=r.y+rand(0,r.h-1);
+        if(map[iy][ix]===T.FLOOR&&!entityAt(ix,iy)){
+          const pool=['herb','apple','coin','coin','herb','gem'];
+          if(floor>=2)pool.push('potion','sword','scroll');
+          if(floor>=3)pool.push('shield','star','boots');
+          if(floor>=4)pool.push('ring','rare');
+          const itemId=pool[rand(0,pool.length-1)];
+          entities.push({...ITEMS[itemId],type:'item',x:ix,y:iy,itemId});
+          placed++;
+        }
+      }
+    }
+  });
+
+  updateFOV();
+}
+
+function carve(x1,y1,x2,y2){let x=x1,y=y1;while(x!==x2||y!==y2){if(map[y][x]===T.WALL)map[y][x]=T.CORRIDOR;if(x<x2)x++;else if(x>x2)x--;else if(y<y2)y++;else y--}if(map[y][x]===T.WALL)map[y][x]=T.CORRIDOR}
+function entityAt(x,y){return entities.find(e=>e.x===x&&e.y===y)}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+function isWalkable(x,y){return x>=0&&x<MAP_W&&y>=0&&y<MAP_H&&map[y][x]!==T.WALL}
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+
+// ====== 视野 ======
+function updateFOV(){
+  for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++)visible[y][x]=false;
+  const R=6;
+  for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
+    if(dx*dx+dy*dy>R*R)continue;
+    const tx=player.x+dx,ty=player.y+dy;
+    if(tx<0||tx>=MAP_W||ty<0||ty>=MAP_H)continue;
+    if(hasLOS(player.x,player.y,tx,ty)){visible[ty][tx]=true;explored[ty][tx]=true}
+  }
+  // 视野更新后检查新手引导
+  if(gameActive) tutorialOnSight();
+}
+
+function hasLOS(x0,y0,x1,y1){
+  let dx=Math.abs(x1-x0),dy=Math.abs(y1-y0);let sx=x0<x1?1:-1,sy=y0<y1?1:-1;
+  let err=dx-dy,x=x0,y=y0,steps=0;
+  while(steps++<40){if(x===x1&&y===y1)return true;if(map[y][x]===T.WALL&&!(x===x0&&y===y0))return false;const e2=2*err;if(e2>-dy){err-=dy;x+=sx}if(e2<dx){err+=dx;y+=sy}}return false;
+}
+
+// ====== 渲染 ======
+function render(){if(!gameActive){if(needsFinalRender){needsFinalRender=false;_drawFrame()}renderRAF=null;return}_drawFrame();renderRAF=requestAnimationFrame(render)}
+
+function _drawFrame(){
+  const season=getSeason(floor);
+  ctx.fillStyle=season.wall;ctx.fillRect(0,0,cv.width,cv.height);
+  const viewW=Math.floor(cv.width/TILE),viewH=Math.floor(cv.height/TILE);
+  const offX=clamp(player.x-Math.floor(viewW/2),0,Math.max(0,MAP_W-viewW));
+  const offY=clamp(player.y-Math.floor(viewH/2),0,Math.max(0,MAP_H-viewH));
+
+  for(let vy=0;vy<viewH;vy++)for(let vx=0;vx<viewW;vx++){
+    const mx=offX+vx,my=offY+vy;if(mx>=MAP_W||my>=MAP_H)continue;
+    const px=vx*TILE,py=vy*TILE;
+    if(!explored[my][mx]){ctx.fillStyle='#0d0a14';ctx.fillRect(px,py,TILE,TILE);continue}
+    const t=map[my][mx];
+    if(t===T.WALL)ctx.fillStyle=season.wall;
+    else if(t===T.WATER)ctx.fillStyle=season.water;
+    else if(t===T.STAIRS)ctx.fillStyle=season.floor;
+    else ctx.fillStyle=t===T.CORRIDOR?season.corridor:season.floor;
+    ctx.fillRect(px,py,TILE,TILE);
+    if(t===T.FLOOR||t===T.CORRIDOR){ctx.fillStyle='rgba(255,255,255,0.02)';if((mx+my)%2===0)ctx.fillRect(px,py,TILE,TILE)}
+    if(t===T.WATER){ctx.fillStyle=`rgba(100,180,255,${.12+.04*Math.sin(Date.now()/900+mx+my)})`;ctx.fillRect(px,py,TILE,TILE)}
+    if(t===T.STAIRS&&visible[my][mx]){ctx.font=`${TILE-4}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🪜',px+TILE/2,py+TILE/2)}
+    if(!visible[my][mx]){ctx.fillStyle='rgba(13,10,20,0.55)';ctx.fillRect(px,py,TILE,TILE)}
+  }
+
+  // 实体（道具加脉冲光圈）
+  entities.forEach(e=>{
+    if(!visible[e.y]||!visible[e.y][e.x])return;
+    const sx=(e.x-offX)*TILE,sy=(e.y-offY)*TILE;
+    if(sx<-TILE||sy<-TILE||sx>cv.width||sy>cv.height)return;
+
+    // 道具脉冲光圈 — 明显可见
+    if(e.type==='item'){
+      const pulse=0.18+0.12*Math.sin(Date.now()/400);
+      ctx.fillStyle=`rgba(255,215,0,${pulse})`;
+      ctx.beginPath();ctx.arc(sx+TILE/2,sy+TILE/2,TILE*0.6,0,Math.PI*2);ctx.fill();
+    }
+
+    // Boss 红色光晕
+    if(e.type==='monster'&&e.boss){
+      const bp=0.25+0.15*Math.sin(Date.now()/300);
+      ctx.fillStyle=`rgba(255,0,0,${bp})`;
+      ctx.beginPath();ctx.arc(sx+TILE/2,sy+TILE/2,TILE*0.8,0,Math.PI*2);ctx.fill();
+    }
+
+    ctx.font=`${TILE-4}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    if(e.type==='monster'&&e.boss){ctx.font=`${TILE}px serif`}
+    ctx.fillText(e.emoji,sx+TILE/2,sy+TILE/2);
+    if(e.type==='monster'&&e.hp<e.maxHp){
+      const bw=TILE-4,bh=3;ctx.fillStyle='#333';ctx.fillRect(sx+2,sy-3,bw,bh);
+      ctx.fillStyle='#FF4444';ctx.fillRect(sx+2,sy-3,Math.max(1,bw*e.hp/e.maxHp),bh);
+    }
+  });
+
+  // 玩家
+  const ppx=(player.x-offX)*TILE,ppy=(player.y-offY)*TILE;
+  ctx.fillStyle=season.playerGlow;ctx.beginPath();ctx.arc(ppx+TILE/2,ppy+TILE/2,TILE*.7,0,Math.PI*2);ctx.fill();
+  ctx.font=`${TILE-2}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🎃',ppx+TILE/2,ppy+TILE/2);
+}
+
+// ====== 移动与交互 ======
+function move(dx,dy){
+  if(!gameActive)return;SFX.ensure();
+  const nx=player.x+dx,ny=player.y+dy;
+  if(!isWalkable(nx,ny))return;
+
+  // 怪物？
+  const mon=entities.find(e=>e.type==='monster'&&e.x===nx&&e.y===ny);
+  if(mon){attackMonster(mon);endTurn();return}
+
+  // 移动
+  player.x=nx;player.y=ny;SFX.step();
+
+  // 新手引导：首次移动
+  tutorialOnMove();
+
+  // 水塘
+  if(map[ny][nx]===T.WATER){
+    if(player.hp<player.maxHp){player.hp=Math.min(player.maxHp,player.hp+3);addLog('💧 踩到泉水，恢复3HP','heal')}
+    tutorialOnWater();
+  }
+  // 楼梯
+  if(map[ny][nx]===T.STAIRS){
+    if(floor>=maxFloor){addLog('🏆 最终层！击败Boss即可通关！','special')}
+    else{SFX.stairs();goDownstairs();return}
+  }
+
+  // ====== 道具拾取 ======
+  const item=entities.find(e=>e.type==='item'&&e.x===nx&&e.y===ny);
+  if(item) pickupItem(item);
+
+  endTurn();
+}
+
+function doWait(){
+  if(!gameActive)return;SFX.ensure();
+  if(selectedClass.id==='healer'&&player.hp<player.maxHp){
+    const heal=Math.min(8,player.maxHp-player.hp);player.hp+=heal;addLog(`🌿 冥想恢复${heal}HP`,'heal');
+  }else{addLog('⏸ 原地等待一回合','info')}
+  endTurn();
+}
+
+// ====== 战斗 ======
+function tryDodge(){const c=Math.min(0.35,player.spd*0.05);if(Math.random()<c){SFX.dodge();return true}return false}
+
+function attackMonster(mon){
+  let dmg=Math.max(1,player.atk-mon.def+rand(-1,2));
+  if(selectedClass.id==='rogue'&&Math.random()<.3){dmg=Math.floor(dmg*2);addLog(`🗡️ 暴击！对${mon.name}造成${dmg}伤害！`,'dmg')}
+  else if(selectedClass.id==='warrior'&&Math.random()<.4){dmg=Math.floor(dmg*1.5);addLog(`⚔️ 重击！对${mon.name}造成${dmg}伤害！`,'dmg')}
+  else{addLog(`⚔️ 对${mon.name}造成${dmg}伤害`,'dmg')}
+  mon.hp-=dmg;mon.awake=true;
+  if(mon.hp<=0){
+    SFX.kill();addLog(`💀 击败${mon.name}！+${mon.exp}经验`,'loot');player.exp+=mon.exp;
+    // 击败怪物获得南瓜币
+    const monCoinReward = mon.boss ? 30 : Math.max(2, Math.floor(mon.exp / 3));
+    addPumpkinCoins(monCoinReward);
+    if(selectedClass.id==='mage'){const heal=Math.min(5,player.maxHp-player.hp);if(heal>0){player.hp+=heal;addLog(`🔮 魔法吸取恢复${heal}HP`,'heal')}}
+    if(mon.drops){mon.drops.forEach(d=>{if(Math.random()<.65&&inventory.length<8){inventory.push(d);const info=ITEMS[d];addLog(`  🎁 ${mon.name}掉落了${info.emoji}${info.name}`,'loot')}})}
+    entities=entities.filter(e=>e!==mon);checkLevelUp();
+    if(mon.boss&&floor===maxFloor){checkWin();return}
+    if(floor===maxFloor)checkWin();
+  }else{
+    SFX.hit();
+    if(tryDodge()){addLog(`🏃 闪避了${mon.name}的反击！`,'info')}
+    else{const monDmg=Math.max(1,mon.atk-player.def+rand(-1,1));player.hp-=monDmg;addLog(`${mon.emoji}${mon.name}反击，-${monDmg}HP`,'dmg');shakeMap();if(player.hp<=0){gameOver();return}}
+  }
+  updateUI();
+}
+
+function monsterAttackPlayer(e){
+  if(tryDodge()){addLog(`🏃 闪避了${e.name}的攻击！`,'info')}
+  else{const dmg=Math.max(1,e.atk-player.def+rand(-1,1));player.hp-=dmg;addLog(`${e.emoji}${e.name}攻击你，-${dmg}HP`,'dmg');SFX.hurt();shakeMap();if(player.hp<=0){gameOver();return true}}
+  return false;
+}
+
+function endTurn(){
+  turnCount++;updateFOV();
+  for(let i=0;i<entities.length;i++){
+    if(!gameActive)break;const e=entities[i];if(e.type!=='monster')continue;
+    if(!e.awake&&visible[e.y]&&visible[e.y][e.x])e.awake=true;if(!e.awake)continue;
+    const dist=Math.abs(e.x-player.x)+Math.abs(e.y-player.y);
+    if(dist<=1){if(monsterAttackPlayer(e))return}
+    else if(dist<=8){const dx=Math.sign(player.x-e.x),dy=Math.sign(player.y-e.y);let moved=false;
+      const tryM=(mx,my)=>{const nx=e.x+mx,ny=e.y+my;if(!isWalkable(nx,ny))return false;if(nx===player.x&&ny===player.y)return false;if(entityAt(nx,ny))return false;e.x=nx;e.y=ny;return true};
+      if(Math.abs(player.x-e.x)>=Math.abs(player.y-e.y)){moved=tryM(dx,0);if(!moved)tryM(0,dy)}else{moved=tryM(0,dy);if(!moved)tryM(dx,0)}}
+  }
+  updateFOV();updateUI();
+}
+
+// ====== 道具系统 ======
+function pickupItem(item){
+  const id=item.itemId;const info=ITEMS[id];
+  if(inventory.length>=8&&info.type!=='exp'){addLog(`🎒 背包已满！${item.emoji}${item.name}掉在地上了，先用掉背包里的道具再来捡`,'info');return}
+  SFX.pickup();
+
+  // 浮动动画
+  showPickupFloat(item.emoji,item.name,item.x,item.y);
+
+  if(id==='coin'||id==='gem'||id==='star'){
+    player.exp+=info.val;
+    addLog(`${info.emoji} 拾取${info.name} → 直接转化为 +${info.val}经验`,'loot');
+    checkLevelUp();
+  }else{
+    inventory.push(id);
+    const actionText=info.type==='buff'?'→ 已放入背包，点击装备':'→ 已放入背包，点击使用';
+    addLog(`${info.emoji} 拾取${info.name}（${info.desc}）${actionText}`,'loot');
+  }
+  entities=entities.filter(e=>e!==item);
+  tutorialOnPickup();
+  // 拾取道具获得少量南瓜币
+  addPumpkinCoins(2);
+  updateUI();
+}
+
+function useItem(index){
+  if(!gameActive||index>=inventory.length)return;SFX.pickup();
+  const id=inventory[index],info=ITEMS[id];if(!info)return;
+  if(info.type==='heal'){const healed=Math.min(info.val,player.maxHp-player.hp);player.hp=Math.min(player.maxHp,player.hp+info.val);addLog(`${info.emoji} 使用${info.name}，+${healed}HP`,'heal')}
+  else if(info.type==='buff'){if(info.stat==='all'){player.atk+=info.val;player.def+=info.val;player.spd+=info.val;addLog(`${info.emoji} 装备${info.name}，全属性+${info.val}！`,'special')}else{player[info.stat]+=info.val;addLog(`${info.emoji} 装备${info.name}，${info.stat}+${info.val}`,'special')}}
+  else if(info.type==='teleport'){for(let t=0;t<100;t++){const rx=rand(1,MAP_W-2),ry=rand(1,MAP_H-2);if(map[ry][rx]!==T.WALL&&!entityAt(rx,ry)){player.x=rx;player.y=ry;addLog('📜 使用传送卷轴，传送到安全处！','special');break}}}
+  inventory.splice(index,1);updateFOV();updateUI();
+}
+
+function getItemAction(info){if(info.type==='heal')return'点击使用';if(info.type==='buff')return'点击装备';if(info.type==='teleport')return'点击使用';return'点击使用'}
+
+function renderInventory(){
+  const grid=document.getElementById('invGrid');grid.innerHTML='';
+  for(let i=0;i<8;i++){
+    const slot=document.createElement('div');slot.className='inv-slot';
+    if(i<inventory.length){
+      const item=ITEMS[inventory[i]];const action=getItemAction(item);
+      slot.textContent=item.emoji;
+      slot.innerHTML+=`<span class="tip"><b>${item.emoji} ${item.name}</b><br>${item.desc}<br><span class="tip-action">→ ${action}</span></span>`;
+      const idx=i;slot.addEventListener('click',()=>useItem(idx));
+    }else{
+      slot.className='inv-slot empty-slot';
+      if(i===0&&inventory.length===0){slot.textContent='?';slot.innerHTML+='<span class="tip">空背包<br>走到地图上的道具即可拾取</span>'}
+    }
+    grid.appendChild(slot);
+  }
+}
+
+// ====== 升级 ======
+function checkLevelUp(){
+  while(player.exp>=player.expNext){player.exp-=player.expNext;player.level++;player.maxHp+=6;player.hp=player.maxHp;player.atk+=2;player.def+=1;player.expNext=Math.floor(player.expNext*1.35);
+    addLog(`⭐ 升级！Lv.${player.level}（HP+6 攻击+2 防御+1，满血恢复）`,'special');SFX.levelup();
+    const flash=document.createElement('div');flash.className='levelup-flash';document.body.appendChild(flash);setTimeout(()=>flash.remove(),700)}
+  updateUI();
+}
+
+function goDownstairs(){addLog(`🎃 通过第${floor-1}层！`,'special');
+  // 通过每层获得南瓜币奖励
+  addPumpkinCoins(10 + floor * 2);
+  addLog(`🎃 层间奖励 +${10 + floor * 2} 南瓜币`,'loot');
+  floor++;addLog(`🪜 进入第${floor}层`,'info');if(floor===maxFloor){addLog('🐉 最终Boss「暗影龙」就在前方！击败它即可通关！','special');SFX.boss()}generateMap();updateUI()}
+
+// ====== 胜负 ======
+function checkWin(){
+  if(floor===maxFloor){
+    addLog('🏆 Boss被击败了！地下城已被征服！','special');
+    // 通关大量南瓜币奖励
+    addPumpkinCoins(50);
+    addLog('🎃 通关奖励 +50 南瓜币！','loot');
+    setTimeout(()=>{if(!gameActive)return;gameActive=false;needsFinalRender=true;SFX.win();Music.stop();
+      const o=document.createElement('div');o.className='overlay';
+      o.innerHTML=`<div class="emoji-big">🏆</div><h2>通关！</h2><p>南瓜贝贝征服了地下城！<br>Lv.${player.level} · ${turnCount}回合 · ${floor}层<br>${player.hp>player.maxHp/2?'勇敢无畏的冒险家！':'九死一生的英雄！'}</p><p style="color:#FFD700;font-weight:bold">🎃 通关奖励 +50 南瓜币</p><button class="ctrl-btn primary" onclick="this.parentElement.remove();showStart()">再来一局</button>`;
+      document.body.appendChild(o)},800);
+  }
+}
+
+function gameOver(){gameActive=false;needsFinalRender=true;SFX.fail();Music.stop();
+  setTimeout(()=>{const o=document.createElement('div');o.className='overlay';
+    o.innerHTML=`<div class="emoji-big">💀</div><h2>冒险结束</h2><p>南瓜贝贝倒在了第${floor}层...<br>Lv.${player.level} · ${turnCount}回合<br>下次一定可以走得更远！</p><button class="ctrl-btn primary" onclick="this.parentElement.remove();showStart()">重新挑战</button>`;
+    document.body.appendChild(o)},400);
+}
+
+function showStart(){if(renderRAF){cancelAnimationFrame(renderRAF);renderRAF=null}Music.stop();
+  document.getElementById('gameUI').style.display='none';document.getElementById('gameTitle').style.display='none';
+  document.getElementById('dpad').style.display='none';document.getElementById('ctrlBtns').style.display='none';
+  document.getElementById('helpBtn').style.display='none';document.getElementById('homeBtn').style.display='none';
+  document.getElementById('startOverlay').style.display='';
+}
+
+// 返回上一页（游戏专区）
+function goToHome(){
+  if(gameActive&&!confirm('确定要返回吗？当前冒险进度将丢失。'))return;
+  gameActive=false;
+  if(typeof Music!=='undefined')Music.stop();
+  history.back();
+}
+
+function backToStart(){
+  if(gameActive&&!confirm('确定要返回首页吗？当前冒险进度将丢失。'))return;
+  const overlays=document.querySelectorAll('.overlay:not(#startOverlay)');overlays.forEach(o=>o.remove());
+  gameActive=false;showStart();
+}
+
+// ====== 游戏内帮助 ======
+function showHelp(){
+  if(document.getElementById('helpOverlay'))return;gameActive=false;
+  const o=document.createElement('div');o.className='overlay';o.id='helpOverlay';
+  o.innerHTML=`<h2>📖 冒险指南</h2>
+    <div class="guide-panel" style="margin:0 auto">
+      <div class="guide-step"><span class="g-icon">🚶</span><span class="g-text"><b>移动</b> — WASD/方向键/屏幕方向键，每步一回合</span></div>
+      <div class="guide-step"><span class="g-icon">⚔️</span><span class="g-text"><b>战斗</b> — 朝怪物走一步自动攻击，怪物会反击</span></div>
+      <div class="guide-step"><span class="g-icon">🎁</span><span class="g-text"><b>拾取</b> — 走到道具上自动捡起，存入背包</span></div>
+      <div class="guide-step"><span class="g-icon">🎒</span><span class="g-text"><b>使用</b> — 点击背包格子使用/装备道具</span></div>
+      <div class="guide-step"><span class="g-icon">🪜</span><span class="g-text"><b>楼梯</b> — 走上去进入下一层（共5层）</span></div>
+      <div class="guide-step"><span class="g-icon">💧</span><span class="g-text"><b>泉水</b> — 踩蓝色水塘恢复HP</span></div>
+      <div class="guide-step"><span class="g-icon">⏸</span><span class="g-text"><b>等待</b> — 空格键原地休息（牧师可回血）</span></div>
+      <div class="guide-step"><span class="g-icon">🏃</span><span class="g-text"><b>闪避</b> — 速度越高越容易闪避攻击</span></div>
+    </div>
+    <button class="ctrl-btn primary" onclick="document.getElementById('helpOverlay').remove();gameActive=true" style="margin-top:12px;font-size:14px;padding:8px 28px">继续冒险</button>`;
+  document.body.appendChild(o);
+}
+
+function restartPrompt(){if(!gameActive)return;gameActive=false;
+  const o=document.createElement('div');o.className='overlay';o.id='restartOverlay';
+  o.innerHTML=`<h2>🔄 重新开始？</h2><p>当前进度会丢失哦</p><div style="display:flex;gap:10px"><button class="ctrl-btn primary" onclick="document.getElementById('restartOverlay').remove();doRestart()">确认</button><button class="ctrl-btn" onclick="document.getElementById('restartOverlay').remove();gameActive=true">取消</button></div>`;
+  document.body.appendChild(o);
+}
+
+// ====== 初始化与重启 ======
+function initGameState(cls){
+  player={x:0,y:0,hp:cls.hp,maxHp:cls.hp,atk:cls.atk,def:cls.def,spd:cls.spd,exp:0,expNext:12,level:1,className:cls.name,classIcon:cls.icon,skill:cls.skill};
+  floor=1;inventory=[];logLines=[];turnCount=0;entities=[];
+}
+
+function startRun(){
+  if(!selectedClass){alert('请先选择职业！');return}
+  const c=selectedClass;initGameState(c);resetTutorial();
+  document.getElementById('startOverlay').style.display='none';
+  document.getElementById('gameUI').style.display='';document.getElementById('gameTitle').style.display='';
+  document.getElementById('dpad').style.display='';document.getElementById('ctrlBtns').style.display='';
+  document.getElementById('helpBtn').style.display='flex';
+  document.getElementById('homeBtn').style.display='';
+  generateMap();updateUI();
+  addLog(`🎃 ${c.name}踏入地下城！`,'special');
+  addLog(`💡 职业技能：${c.skill}`,'info');
+  addLog(`🎁 你身旁有道具，走过去捡起它！`,'hint');
+  addLog('📍 第1层','info');
+  gameActive=true;SFX.ensure();Music.start();
+  if(renderRAF)cancelAnimationFrame(renderRAF);renderRAF=requestAnimationFrame(render);
+}
+
+function doRestart(){
+  if(renderRAF){cancelAnimationFrame(renderRAF);renderRAF=null}Music.stop();
+  if(!selectedClass){showStart();return}
+  initGameState(selectedClass);resetTutorial();
+  generateMap();updateUI();logLines=[];
+  addLog(`🎃 ${selectedClass.name}再次踏入地下城！`,'special');
+  addLog(`💡 职业技能：${selectedClass.skill}`,'info');
+  addLog(`🎁 你身旁有道具，走过去捡起它！`,'hint');
+  addLog('📍 第1层','info');
+  gameActive=true;document.getElementById('helpBtn').style.display='flex';document.getElementById('homeBtn').style.display='';
+  Music.start();renderRAF=requestAnimationFrame(render);
+}
+
+// ====== UI ======
+function updateUI(){if(!player)return;
+  const hpPct=player.maxHp>0?(player.hp/player.maxHp*100):0;
+  document.getElementById('hpBar').style.width=Math.max(0,hpPct)+'%';
+  document.getElementById('hpText').textContent=`${Math.max(0,player.hp)}/${player.maxHp}`;
+  const expPct=player.expNext>0?(player.exp/player.expNext*100):0;
+  document.getElementById('expBar').style.width=expPct+'%';
+  document.getElementById('expText').textContent=`${player.exp}/${player.expNext}`;
+  document.getElementById('atkVal').textContent=player.atk;document.getElementById('defVal').textContent=player.def;
+  document.getElementById('spdVal').textContent=player.spd;document.getElementById('floorVal').textContent=floor;
+  renderInventory();
+}
+
+function addLog(text,cls){logLines.push({text,cls});if(logLines.length>60)logLines.shift();
+  const box=document.getElementById('logBox');box.innerHTML=logLines.map(l=>`<div class="log-${l.cls||'info'}">${l.text}</div>`).join('');box.scrollTop=box.scrollHeight;
+}
+function shakeMap(){const p=document.getElementById('mapPanel');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+
+// ====== 键盘 ======
+document.addEventListener('keydown',e=>{if(!gameActive)return;
+  switch(e.key){case'w':case'ArrowUp':move(0,-1);e.preventDefault();break;case's':case'ArrowDown':move(0,1);e.preventDefault();break;
+    case'a':case'ArrowLeft':move(-1,0);e.preventDefault();break;case'd':case'ArrowRight':move(1,0);e.preventDefault();break;
+    case' ':doWait();e.preventDefault();break;case'e':case'E':if(inventory.length>0)useItem(0);break;case'h':case'H':case'?':showHelp();break}
+});
+
+// ====== D-Pad ======
+document.getElementById('dpad').addEventListener('pointerdown',function(e){e.preventDefault();const btn=e.target.closest('.dpad-btn');if(!btn)return;const a=btn.dataset.action;
+  if(a==='up')move(0,-1);if(a==='down')move(0,1);if(a==='left')move(-1,0);if(a==='right')move(1,0);if(a==='wait')doWait()});
+
+// ====== 按钮绑定 ======
+document.getElementById('startBtn').addEventListener('click',startRun);
+document.getElementById('waitBtn').addEventListener('click',doWait);
+document.getElementById('restartBtn').addEventListener('click',restartPrompt);
+document.getElementById('helpBtn').addEventListener('click',showHelp);
+
+// ====== 页面初始化 ======
+window.addEventListener('load', () => {
+    Storage.init();
+    loadPumpkinCoins();
+});
+
+// 监听storage事件，跨标签页同步南瓜币
+window.addEventListener('storage', function(e) {
+    if (e.key === Storage._k('pumpkin_coins')) {
+        loadPumpkinCoins();
+    }
+});
+
+</script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

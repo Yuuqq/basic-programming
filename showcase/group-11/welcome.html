@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎃 南瓜贝贝 - 欢迎</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #FFE5B4 0%, #FFDAB9 50%, #FFCBA4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 背景装饰 */
+        .bg-decoration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .floating-item {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.15;
+            animation: floatAround 20s infinite ease-in-out;
+        }
+
+        @keyframes floatAround {
+            0%, 100% { 
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            25% {
+                transform: translate(100px, -50px) rotate(90deg) scale(1.1);
+            }
+            50% {
+                transform: translate(50px, -100px) rotate(180deg) scale(1);
+            }
+            75% {
+                transform: translate(-50px, -50px) rotate(270deg) scale(0.9);
+            }
+        }
+
+        /* 主容器 */
+        .main-container {
+            text-align: center;
+            z-index: 10;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Logo区域 */
+        .logo-section {
+            margin-bottom: 40px;
+        }
+
+        .pumpkin-logo {
+            font-size: 120px;
+            display: inline-block;
+            animation: pumpkinBounce 3s infinite ease-in-out;
+            filter: drop-shadow(0 10px 30px rgba(255, 159, 28, 0.3));
+        }
+
+        @keyframes pumpkinBounce {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-20px) rotate(-5deg);
+            }
+            50% {
+                transform: translateY(0) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-10px) rotate(5deg);
+            }
+        }
+
+        .welcome-title {
+            font-size: 42px;
+            color: #FF9F1C;
+            margin-top: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255, 159, 28, 0.2);
+            animation: titleGlow 3s infinite ease-in-out;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { 
+                text-shadow: 2px 2px 4px rgba(255, 159, 28, 0.2);
+            }
+            50% { 
+                text-shadow: 2px 2px 20px rgba(255, 159, 28, 0.5);
+            }
+        }
+
+        .welcome-subtitle {
+            font-size: 18px;
+            color: #888;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .action-btn {
+            padding: 18px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-width: 160px;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #FFB347, #FF9F1C);
+            color: white;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 159, 28, 0.4);
+        }
+
+        .btn-register {
+            background: white;
+            color: #FF9F1C;
+            border: 3px solid #FFB347;
+        }
+
+        .btn-register:hover {
+            background: #FFF5E6;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 179, 71, 0.3);
+        }
+
+        .btn-guest {
+            background: rgba(255, 255, 255, 0.8);
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        .btn-guest:hover {
+            background: white;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 提示文字 */
+        .hint-text {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #999;
+            line-height: 1.8;
+        }
+
+        .hint-text span {
+            display: inline-block;
+            margin: 0 10px;
+        }
+
+        /* 装饰星星 */
+        .sparkle {
+            position: absolute;
+            font-size: 24px;
+            animation: sparkle 2s infinite ease-in-out;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { 
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1) rotate(180deg);
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .pumpkin-logo {
+                font-size: 80px;
+            }
+            
+            .welcome-title {
+                font-size: 32px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-btn {
+                width: 80%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+        <div class="floating-item" style="top: 10%; left: 10%; animation-delay: 0s;">🎃</div>
+        <div class="floating-item" style="top: 20%; right: 15%; animation-delay: 3s;">✨</div>
+        <div class="floating-item" style="bottom: 25%; left: 20%; animation-delay: 6s;">⭐</div>
+        <div class="floating-item" style="bottom: 15%; right: 10%; animation-delay: 9s;">💖</div>
+        <div class="floating-item" style="top: 50%; left: 5%; animation-delay: 12s;">🍂</div>
+        <div class="floating-item" style="top: 40%; right: 8%; animation-delay: 15s;">🌟</div>
+    </div>
+
+    <!-- 装饰星星 -->
+    <div class="sparkle" style="top: 15%; left: 20%; animation-delay: 0s;">✨</div>
+    <div class="sparkle" style="top: 25%; right: 25%; animation-delay: 0.5s;">⭐</div>
+    <div class="sparkle" style="bottom: 30%; left: 30%; animation-delay: 1s;">✨</div>
+    <div class="sparkle" style="bottom: 20%; right: 20%; animation-delay: 1.5s;">⭐</div>
+
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 返回游戏大厅按钮（仅在已登录过时显示） -->
+        <div id="backToGameBtn" style="display: none; margin-bottom: 20px;">
+            <button onclick="window.location.href='index.html'" style="padding: 10px 25px; background: white; color: #FF9F1C; border: 2px solid #FFB347; border-radius: 20px; font-size: 14px; cursor: pointer; transition: all 0.3s;">
+                ← 返回游戏大厅
+            </button>
+        </div>
+        
+        <div class="logo-section">
+            <div class="pumpkin-logo">🎃</div>
+            <h1 class="welcome-title">南瓜贝贝游戏世界</h1>
+            <p class="welcome-subtitle">用温暖治愈每一天</p>
+        </div>
+
+        <div class="button-group">
+            <button class="action-btn btn-login" onclick="showLoginModal()">
+                🔐 登录
+            </button>
+            <button class="action-btn btn-register" onclick="showRegisterModal()">
+                📝 注册
+            </button>
+            <button class="action-btn btn-guest" onclick="enterAsGuest()">
+                👤 游客模式
+            </button>
+        </div>
+
+        <div class="hint-text">
+            <span>🎮 多款趣味游戏等你挑战</span>
+            <span>🎃 收集南瓜币解锁更多乐趣</span>
+            <span>☁️ 登录即可云端同步进度</span>
+        </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div id="loginModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 40px; border-radius: 30px; max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: modalSlideIn 0.3s ease-out;">
+            <h2 style="color: #FF9F1C; margin-bottom: 30px; text-align: center;">🔐 用户登录</h2>
+            <div id="loginMessage" style="margin-bottom: 15px; padding: 10px; border-radius: 10px; display: none;"></div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #5A4A6A; font-weight: bold;">用户名</label>
+                <input type="text" id="loginUsername" style="width: 100%; padding: 12px; border: 2px solid #FFDAB9; border-radius: 15px; font-size: 16px; outline: none;" placeholder="请输入用户名">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #5A4A6A; font-weight: bold;">密码</label>
+                <input type="password" id="loginPassword" style="width: 100%; padding: 12px; border: 2px solid #FFDAB9; border-radius: 15px; font-size: 16px; outline: none;" placeholder="请输入密码">
+            </div>
+            <button onclick="handleLogin()" style="width: 100%; padding: 15px; background: linear-gradient(135deg, #FFB347, #FF9F1C); color: white; border: none; border-radius: 25px; font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 15px;">登录</button>
+            <button onclick="closeModal('loginModal')" style="width: 100%; padding: 12px; background: white; color: #999; border: 2px solid #ddd; border-radius: 25px; font-size: 16px; cursor: pointer;">取消</button>
+        </div>
+    </div>
+
+    <!-- 注册弹窗 -->
+    <div id="registerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 40px; border-radius: 30px; max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: modalSlideIn 0.3s ease-out;">
+            <h2 style="color: #FF9F1C; margin-bottom: 30px; text-align: center;">📝 用户注册</h2>
+            <div id="registerMessage" style="margin-bottom: 15px; padding: 10px; border-radius: 10px; display: none;"></div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #5A4A6A; font-weight: bold;">用户名</label>
+                <input type="text" id="regUsername" style="width: 100%; padding: 12px; border: 2px solid #FFDAB9; border-radius: 15px; font-size: 16px; outline: none;" placeholder="3-20个字符" minlength="3" maxlength="20">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #5A4A6A; font-weight: bold;">密码</label>
+                <input type="password" id="regPassword" style="width: 100%; padding: 12px; border: 2px solid #FFDAB9; border-radius: 15px; font-size: 16px; outline: none;" placeholder="至少6个字符" minlength="6">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #5A4A6A; font-weight: bold;">确认密码</label>
+                <input type="password" id="regConfirmPassword" style="width: 100%; padding: 12px; border: 2px solid #FFDAB9; border-radius: 15px; font-size: 16px; outline: none;" placeholder="再次输入密码">
+            </div>
+            <button onclick="handleRegister()" style="width: 100%; padding: 15px; background: linear-gradient(135deg, #FFB347, #FF9F1C); color: white; border: none; border-radius: 25px; font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 15px;">注册</button>
+            <button onclick="closeModal('registerModal')" style="width: 100%; padding: 12px; background: white; color: #999; border: 2px solid #ddd; border-radius: 25px; font-size: 16px; cursor: pointer;">取消</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // ========== 存储隔离模块 ==========
+        const Storage = {
+            _prefix: '',
+            _ready: false,
+            
+            init() {
+                const isGuest = localStorage.getItem('is_guest');
+                const userInfo = localStorage.getItem('user_info');
+                
+                if (isGuest === 'true') {
+                    this._prefix = 'guest_';
+                } else if (userInfo) {
+                    try {
+                        const user = JSON.parse(userInfo);
+                        this._prefix = 'user_' + user.id + '_';
+                    } catch(e) {
+                        this._prefix = 'guest_';
+                    }
+                } else {
+                    this._prefix = 'guest_';
+                    if (!localStorage.getItem('is_guest')) {
+                        localStorage.setItem('is_guest', 'true');
+                    }
+                }
+                this._ready = true;
+                this._migrate();
+            },
+            
+            _k(key) { return this._prefix + key; },
+            get(key) { return localStorage.getItem(this._k(key)); },
+            set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+            remove(key) { localStorage.removeItem(this._k(key)); },
+            getInt(key, def) {
+                const v = this.get(key);
+                return v ? parseInt(v, 10) : (def || 0);
+            },
+            getJSON(key) {
+                const v = this.get(key);
+                if (!v) return null;
+                try { return JSON.parse(v); } catch(e) { return null; }
+            },
+            setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+            
+            _migrate() {
+                const dataKeys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data',
+                                  'psychology_test_data', 'last_checkin_date', 'has_checked_in_before'];
+                dataKeys.forEach(key => {
+                    const oldVal = localStorage.getItem(key);
+                    if (oldVal !== null && localStorage.getItem(this._k(key)) === null) {
+                        localStorage.setItem(this._k(key), oldVal);
+                        localStorage.removeItem(key);
+                    }
+                });
+            },
+            
+            // 读取某个前缀下的数据（用于迁移）
+            readWithPrefix(prefix, key) {
+                return localStorage.getItem(prefix + key);
+            },
+            
+            // 写入某个前缀下的数据（用于迁移）
+            writeWithPrefix(prefix, key, value) {
+                localStorage.setItem(prefix + key, String(value));
+            },
+            
+            updatePrefix(isGuest, userId) {
+                this._prefix = isGuest ? 'guest_' : ('user_' + userId + '_');
+            }
+        };
+        
+        const DATA_KEYS = ['pumpkin_coins', 'memory_game_data', 'runner_game_data',
+                           'psychology_test_data', 'last_checkin_date', 'has_checked_in_before'];
+        
+        // 注册时迁移的数据键（不包含签到数据，新账号应从零开始签到）
+        const REGISTER_DATA_KEYS = ['pumpkin_coins', 'memory_game_data', 'runner_game_data',
+                                    'psychology_test_data'];
+
+        // 显示登录弹窗
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('loginMessage').style.display = 'none';
+        }
+
+        // 显示注册弹窗
+        function showRegisterModal() {
+            document.getElementById('registerModal').style.display = 'flex';
+            document.getElementById('registerMessage').style.display = 'none';
+        }
+
+        // 关闭弹窗
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // 显示消息
+        function showMessage(elementId, text, type = 'success') {
+            const msgBox = document.getElementById(elementId);
+            msgBox.textContent = text;
+            msgBox.style.background = type === 'success' ? '#d4edda' : '#f8d7da';
+            msgBox.style.color = type === 'success' ? '#155724' : '#721c24';
+            msgBox.style.display = 'block';
+        }
+
+        // 处理登录
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                showMessage('loginMessage', '请输入用户名和密码', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const userId = data.user.id;
+                    const wasGuest = localStorage.getItem('is_guest') === 'true';
+                    const guestPrefix = 'guest_';
+                    const userPrefix = 'user_' + userId + '_';
+                    
+                    // 如果是游客登录，将游客的游戏数据复制到用户空间
+                    // 注意：不迁移签到数据，签到状态以云端为准
+                    if (wasGuest) {
+                        REGISTER_DATA_KEYS.forEach(key => {
+                            const guestVal = localStorage.getItem(guestPrefix + key);
+                            if (guestVal !== null) {
+                                if (localStorage.getItem(userPrefix + key) === null) {
+                                    localStorage.setItem(userPrefix + key, guestVal);
+                                }
+                            }
+                        });
+                    }
+                    
+                    // 保存认证信息
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('user_info', JSON.stringify(data.user));
+                    localStorage.setItem('is_guest', 'false');
+                    
+                    // 更新Storage前缀为用户空间
+                    Storage.updatePrefix(false, userId);
+                    
+                    showMessage('loginMessage', '✅ 登录成功！正在同步数据...', 'success');
+                    
+                    // 同步本地数据到云端（使用增量模式）
+                    setTimeout(() => {
+                        syncLocalDataToCloud(data.token, () => {
+                            window.location.href = 'index.html';
+                        });
+                    }, 500);
+                } else {
+                    showMessage('loginMessage', data.message || '登录失败', 'error');
+                }
+            } catch (error) {
+                showMessage('loginMessage', '❌ 网络连接失败，请确保服务器已启动', 'error');
+                console.error('Login error:', error);
+            }
+        }
+
+        // 处理注册
+        async function handleRegister() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            if (!username || !password) {
+                showMessage('registerMessage', '请填写完整信息', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showMessage('registerMessage', '两次输入的密码不一致', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const userId = data.user.id;
+                    const wasGuest = localStorage.getItem('is_guest') === 'true';
+                    const userPrefix = 'user_' + userId + '_';
+                    
+                    // 如果是游客注册，将游客的游戏数据复制到用户空间
+                    // 注意：不迁移签到数据（last_checkin_date, has_checked_in_before）
+                    // 新注册的账号应该从零开始签到
+                    if (wasGuest) {
+                        REGISTER_DATA_KEYS.forEach(key => {
+                            const guestVal = localStorage.getItem('guest_' + key);
+                            if (guestVal !== null && localStorage.getItem(userPrefix + key) === null) {
+                                localStorage.setItem(userPrefix + key, guestVal);
+                            }
+                        });
+                        // 显式清除用户空间中的签到数据，确保新账号未签到
+                        localStorage.removeItem(userPrefix + 'last_checkin_date');
+                        localStorage.removeItem(userPrefix + 'has_checked_in_before');
+                    }
+                    
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('user_info', JSON.stringify(data.user));
+                    localStorage.setItem('is_guest', 'false');
+                    
+                    Storage.updatePrefix(false, userId);
+                    
+                    showMessage('registerMessage', '✅ 注册成功！正在同步数据...', 'success');
+                    
+                    setTimeout(() => {
+                        syncLocalDataToCloud(data.token, () => {
+                            window.location.href = 'index.html';
+                        });
+                    }, 500);
+                } else {
+                    showMessage('registerMessage', data.message || '注册失败', 'error');
+                }
+            } catch (error) {
+                showMessage('registerMessage', '❌ 网络连接失败，请确保服务器已启动', 'error');
+                console.error('Register error:', error);
+            }
+        }
+
+        // 游客模式
+        function enterAsGuest() {
+            if (confirm('⚠️ 游客模式提示\n\n• 数据仅保存在当前浏览器\n• 更换设备或清除缓存会丢失数据\n• 建议注册账号以保存进度\n\n确定要以游客身份进入吗？')) {
+                localStorage.setItem('is_guest', 'true');
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('user_info');
+                Storage.updatePrefix(true, null);
+                window.location.href = 'index.html';
+            }
+        }
+
+        // 同步本地数据到云端（使用增量南瓜币）
+        async function syncLocalDataToCloud(token, callback) {
+            const currentCoins = Storage.getInt('pumpkin_coins', 0);
+            const lastSynced = Storage.getInt('_last_synced_coins', currentCoins);
+            const coinDelta = currentCoins - lastSynced;
+            
+            const localData = {
+                coins: { coins: currentCoins },
+                memory_game: Storage.getJSON('memory_game_data'),
+                runner_game: Storage.getJSON('runner_game_data'),
+                psychology_tests: Storage.getJSON('psychology_test_data')
+            };
+            
+            // 仅在有签到数据时才发送，避免空签到数据覆盖云端
+            const checkinDate = Storage.get('last_checkin_date');
+            const checkinChecked = Storage.get('has_checked_in_before');
+            if (checkinDate || checkinChecked) {
+                localData.checkin = {
+                    last_date: checkinDate,
+                    has_checked: checkinChecked
+                };
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/game-data/sync`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ 
+                        local_data: localData,
+                        coin_delta: coinDelta
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('数据同步成功', data.synced_data);
+                    updateLocalData(data.synced_data);
+                }
+            } catch (error) {
+                console.error('数据同步失败:', error);
+            }
+            
+            if (callback) callback();
+        }
+
+        // 更新本地数据
+        function updateLocalData(syncedData) {
+            if (syncedData && syncedData.coins !== undefined) {
+                const coinsValue = typeof syncedData.coins === 'object' 
+                    ? syncedData.coins.coins 
+                    : syncedData.coins;
+                Storage.set('pumpkin_coins', coinsValue.toString());
+                Storage.set('_last_synced_coins', coinsValue.toString());
+            }
+            if (syncedData && syncedData.memory_game) {
+                Storage.setJSON('memory_game_data', syncedData.memory_game);
+            }
+            if (syncedData && syncedData.runner_game) {
+                Storage.setJSON('runner_game_data', syncedData.runner_game);
+            }
+            if (syncedData && syncedData.psychology_tests) {
+                Storage.setJSON('psychology_test_data', syncedData.psychology_tests);
+            }
+            if (syncedData && syncedData.checkin) {
+                if (syncedData.checkin.last_date) {
+                    Storage.set('last_checkin_date', syncedData.checkin.last_date);
+                }
+                if (syncedData.checkin.has_checked !== undefined) {
+                    Storage.set('has_checked_in_before', syncedData.checkin.has_checked.toString());
+                }
+            }
+        }
+
+        // 检查是否已登录
+        window.addEventListener('load', () => {
+            Storage.init();
+            
+            const token = localStorage.getItem('auth_token');
+            const isGuest = localStorage.getItem('is_guest');
+            
+            if (localStorage.getItem('user_info')) {
+                document.getElementById('backToGameBtn').style.display = 'block';
+            }
+            
+            if (token && isGuest === 'false') {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // ESC键关闭弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('loginModal');
+                closeModal('registerModal');
+            }
+        });
+    </script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光灯塔</title>
+<style>
+@font-face {
+    font-family: 'GameFont';
+    src: url('assets/simhei_9663.com.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: 'GameFont', sans-serif; }
+canvas { display: block; cursor: default; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="1024" height="768"></canvas>
+<script>
+// ==================== 游戏核心 ====================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 1024, H = 768;
+let lastTime = 0;
+
+// 预加载背景图片
+const titleBgImage = new Image();
+titleBgImage.src = 'assets/title_bg.png';
+
+// 预加载灯塔小屋全貌图片
+const cottageExteriorImage = new Image();
+cottageExteriorImage.src = 'assets/cottage_exterior.jpg';
+
+// 预加载书架图片
+const bookshelfImg = new Image();
+bookshelfImg.src = 'assets/bookshelf.png';
+
+// 预加载小女孩图片
+const girlImg = new Image();
+girlImg.src = 'assets/girl.png';
+
+// 预加载海滩背景图片
+const beachBgImg = new Image();
+beachBgImg.src = 'assets/beach_bg.png';
+
+// 预加载序章背景图片（1=城市星夜, 2=羊皮纸, 3=灯塔海岛, 4=医院走廊, 5=老家房间）
+const prologueBgImages = {};
+const prologueBgPaths = {
+    city: 'assets/1.jpg',
+    letter_paper: 'assets/2.jpg',
+    sea: 'assets/3.jpg',
+    hospital: 'assets/hospital_corridor.jpg',
+    old_room: 'assets/old_room.jpg'
+};
+for (const [key, path] of Object.entries(prologueBgPaths)) {
+    const img = new Image(); img.src = path; prologueBgImages[key] = img;
+}
+
+// 左下角绘制小女孩工具函数
+function drawGirlBottomLeft(h = 180) {
+    if (!girlImg.complete || girlImg.naturalWidth === 0) return;
+    // 图片原始尺寸比例约 0.45（宽：高）
+    const ratio = girlImg.naturalWidth / girlImg.naturalHeight;
+    const w = Math.round(h * ratio);
+    const x = 0;
+    const y = H - h;
+    ctx.drawImage(girlImg, x, y, w, h);
+}
+
+// 预加载海滩物品图片
+const beachItemImagePaths = {
+    shell: 'assets/shell.jpg',
+    sea_glass: 'assets/sea_glass.jpg',
+    book_beach: 'assets/book_beach.png',
+    key: 'assets/key.png',
+    photo: 'assets/photo.png',
+    watch: 'assets/watch.png',
+};
+const beachItemImages = {};
+for (const [name, path] of Object.entries(beachItemImagePaths)) {
+    const img = new Image(); img.src = path; beachItemImages[name] = img;
+}
+
+// 游戏全局状态
+const game = {
+    screen_width: W,
+    screen_height: H,
+    inventory: [],
+    memory_pieces: {},
+    books_sorted: 0,
+    current_scene: null,
+    running: true,
+    mouseX: 0,
+    mouseY: 0,
+    mouseDown: false,
+    clicked: false,
+    log_entries: [],
+    log_visible: false,
+    log_hover: false,
+};
+
+// ==================== 音频管理器 ====================
+const audioManager = {
+    ctx: null,
+    bgmGain: null,
+    bgmSource: null,
+    bgmPlaying: false,
+    
+    init() {
+        if (!this.ctx) {
+            try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return; }
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.bgmGain = this.ctx.createGain();
+        this.bgmGain.gain.value = 0.15;
+        this.bgmGain.connect(this.ctx.destination);
+    },
+    
+    // 播放点击音（清脆beep）
+    playClick() {
+        if (!this.ctx) this.init();
+        if (!this.ctx) return;
+        try {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, t);
+            osc.frequency.exponentialRampToValueAtTime(1200, t + 0.05);
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.08);
+        } catch(e) {}
+    },
+    
+    // 播放正确音（上升音阶）
+    playCorrect() {
+        if (!this.ctx) this.init();
+        if (!this.ctx) return;
+        try {
+            const t = this.ctx.currentTime;
+            const notes = [523, 659, 784]; // C5, E5, G5
+            notes.forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0, t + i * 0.08);
+                gain.gain.linearRampToValueAtTime(0.15, t + i * 0.08 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + i * 0.08 + 0.15);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(t + i * 0.08); osc.stop(t + i * 0.08 + 0.15);
+            });
+        } catch(e) {}
+    },
+    
+    // 播放书籍归位音（低频沉闷合书声）
+    playBookPlace() {
+        if (!this.ctx) this.init();
+        if (!this.ctx) return;
+        try {
+            const t = this.ctx.currentTime;
+            // 低沉的闷响
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(80, t);
+            osc.frequency.exponentialRampToValueAtTime(50, t + 0.06);
+            gain.gain.setValueAtTime(0.4, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.1);
+            // 纸张摩擦噪声
+            const bufSize = Math.floor(this.ctx.sampleRate * 0.05);
+            const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1);
+            const src = this.ctx.createBufferSource();
+            src.buffer = buffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass'; filter.frequency.value = 200;
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.15, t);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+            src.connect(filter); filter.connect(noiseGain); noiseGain.connect(this.ctx.destination);
+            src.start(t);
+        } catch(e) {}
+    },
+    
+    // 播放场景切换音（风铃声）
+    playTransition() {
+        if (!this.ctx) this.init();
+        if (!this.ctx) return;
+        try {
+            const t = this.ctx.currentTime;
+            // 风铃高频泛音
+            const freqs = [1200, 1800, 2400, 3000];
+            freqs.forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                const startTime = t + i * 0.03;
+                gain.gain.setValueAtTime(0, startTime);
+                gain.gain.linearRampToValueAtTime(0.08, startTime + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.4);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(startTime); osc.stop(startTime + 0.4);
+            });
+        } catch(e) {}
+    },
+    
+    // 播放记忆触发音（轻柔提示音）
+    playMemory() {
+        if (!this.ctx) this.init();
+        if (!this.ctx) return;
+        try {
+            const t = this.ctx.currentTime;
+            // 柔和的和弦
+            const notes = [392, 494, 587]; // G4, B4, D5
+            notes.forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0, t);
+                gain.gain.linearRampToValueAtTime(0.1, t + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 1.2);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(t); osc.stop(t + 1.2);
+            });
+        } catch(e) {}
+    },
+    
+    // 播放背景音乐（合成钢琴旋律）
+    startBGM() {
+        if (!this.ctx) this.init();
+        if (!this.ctx || this.bgmPlaying) return;
+        this.bgmPlaying = true;
+        this._playBGMLoop();
+    },
+    
+    _playBGMLoop() {
+        if (!this.bgmPlaying || !this.ctx) return;
+        // 简单的钢琴旋律循环
+        const melody = [
+            {note: 262, dur: 0.8}, // C4
+            {note: 294, dur: 0.8}, // D4
+            {note: 330, dur: 0.8}, // E4
+            {note: 349, dur: 0.8}, // F4
+            {note: 392, dur: 1.2}, // G4
+            {note: 349, dur: 0.8}, // F4
+            {note: 330, dur: 0.8}, // E4
+            {note: 294, dur: 1.2}, // D4
+            {note: 262, dur: 0.8}, // C4
+            {note: 330, dur: 0.8}, // E4
+            {note: 392, dur: 0.8}, // G4
+            {note: 523, dur: 1.6}, // C5
+        ];
+        let t = this.ctx.currentTime;
+        melody.forEach(({note, dur}) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = note;
+            // 钢琴包络
+            gain.gain.setValueAtTime(0, t);
+            gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.02, t + dur * 0.3);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain); gain.connect(this.bgmGain);
+            osc.start(t); osc.stop(t + dur);
+            t += dur;
+        });
+        // 循环
+        const totalDur = melody.reduce((sum, n) => sum + n.dur, 0);
+        setTimeout(() => this._playBGMLoop(), totalDur * 1000 - 100);
+    },
+    
+    stopBGM() {
+        this.bgmPlaying = false;
+    }
+};
+
+// 场景切换
+function changeScene(newScene) {
+    audioManager.playTransition();
+    if (game.current_scene && game.current_scene.exit) game.current_scene.exit();
+    game.current_scene = newScene;
+    if (newScene.enter) newScene.enter();
+}
+
+// 返回箭头按钮绘制函数
+function drawBackArrow(hover) {
+    const btn = {x: 20, y: 20, w: 50, h: 50};
+    // 阴影
+    if (hover) {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath(); ctx.roundRect(btn.x+3, btn.y+3, btn.w, btn.h, 8); ctx.fill();
+    }
+    // 按钮背景
+    ctx.fillStyle = hover ? 'rgba(100,180,255,0.85)' : 'rgba(70,130,180,0.75)';
+    ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.stroke();
+    // 箭头
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(btn.x + 28, btn.y + 15);
+    ctx.lineTo(btn.x + 15, btn.y + 25);
+    ctx.lineTo(btn.x + 28, btn.y + 35);
+    ctx.stroke();
+    return btn;
+}
+
+// 返回箭头按钮区域
+const backBtnRect = {x: 20, y: 20, w: 50, h: 50};
+
+// 工具函数
+function drawText(text, fontSize, x, y, color='#ffffff', align='center') {
+    ctx.font = `${fontSize}px "GameFont", sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+}
+
+function isMouseOver(rect) {
+    return game.mouseX >= rect.x && game.mouseX <= rect.x + rect.w &&
+           game.mouseY >= rect.y && game.mouseY <= rect.y + rect.h;
+}
+
+function pointInRect(px, py, rect) {
+    return px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h;
+}
+
+function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+// ==================== 粒子系统 ====================
+class Particle {
+    constructor(x, y, vx, vy, size, color, lifetime, fadeOut=true) {
+        this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+        this.size = size; this.color = color; this.originalColor = [...color];
+        this.lifetime = lifetime; this.age = 0; this.fadeOut = fadeOut; this.alive = true;
+    }
+    update(dt) {
+        if (!this.alive) return;
+        this.age += dt;
+        if (this.age >= this.lifetime) { this.alive = false; return; }
+        this.x += this.vx * dt; this.y += this.vy * dt;
+        if (this.fadeOut) {
+            const ratio = 1 - this.age / this.lifetime;
+            for (let i = 0; i < 3; i++) this.color[i] = Math.floor(this.originalColor[i] * ratio);
+        }
+    }
+    draw() {
+        if (!this.alive) return;
+        const ratio = 1 - this.age / this.lifetime;
+        const sz = Math.max(1, this.size * ratio);
+        ctx.fillStyle = `rgb(${this.color[0]},${this.color[1]},${this.color[2]})`;
+        ctx.beginPath(); ctx.arc(this.x, this.y, sz, 0, Math.PI * 2); ctx.fill();
+    }
+}
+
+class ParticleSystem {
+    constructor() { this.particles = []; }
+    clear() { this.particles = []; }
+    update(dt) {
+        this.particles.forEach(p => p.update(dt));
+        this.particles = this.particles.filter(p => p.alive);
+    }
+    draw() { this.particles.forEach(p => p.draw()); }
+    emitSand(x, y, count=1) {
+        for (let i = 0; i < count; i++) {
+            const vx = 20 + Math.random() * 30, vy = -10 + Math.random() * 20;
+            const cv = Math.floor(Math.random() * 40 - 20);
+            const c = [Math.min(255,210+cv), Math.min(255,180+cv), Math.min(255,140+cv)];
+            this.particles.push(new Particle(x,y,vx,vy,1+Math.random()*2,c,2+Math.random()*2));
+        }
+    }
+    emitDust(x, y, count=8) {
+        for (let i = 0; i < count; i++) {
+            const vx = -30 + Math.random() * 60, vy = -50 + Math.random() * -20;
+            const gv = 180 + Math.floor(Math.random() * 40);
+            this.particles.push(new Particle(x,y,vx,vy,1+Math.random()*1.5,[gv,gv,gv],1+Math.random()*1));
+        }
+    }
+    emitSunlight(x, y, count=3) {
+        for (let i = 0; i < count; i++) {
+            const vx = -10 + Math.random() * 20, vy = 30 + Math.random() * 30;
+            const cv = Math.floor(Math.random() * 60 - 30);
+            const c = [255, Math.min(255,220+cv), Math.min(255,100+cv)];
+            this.particles.push(new Particle(x,y,vx,vy,1.5+Math.random()*1.5,c,2+Math.random()*1.5));
+        }
+    }
+    emitSparkle(x, y, count=15) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2, speed = 50 + Math.random() * 70;
+            const vx = Math.cos(angle) * speed, vy = Math.sin(angle) * speed;
+            const c = Math.random() > 0.5 ? [255,255,255] : [255,255,150];
+            this.particles.push(new Particle(x,y,vx,vy,2+Math.random()*2,c,0.5+Math.random()*0.7));
+        }
+    }
+}
+
+// ==================== 物品类 ====================
+class Item {
+    constructor(name, desc, x, y, w, h, color, type='common', memoryText=null, imageName=null) {
+        this.name = name; this.description = desc;
+        this.rect = {x, y, w, h}; this.color = color; this.itemType = type;
+        this.memoryText = memoryText; this.collected = false;
+        this.imageName = imageName; // key to beachItemImages for image-based items
+    }
+    isHovered() { return !this.collected && isMouseOver(this.rect); }
+    checkClick(mx, my) { return !this.collected && pointInRect(mx, my, this.rect); }
+    collect() {
+        if (this.collected) return false;
+        this.collected = true;
+        game.inventory.push(this);
+        addLog(`在海滩发现了 ${this.name}`, '收集');
+        return true;
+    }
+}
+
+// ==================== 书籍类 ====================
+class Book {
+    constructor(name, desc, x, y, w, h, color, memoryContent=null) {
+        this.name = name; this.description = desc;
+        this.rect = {x, y, w, h}; this.color = color;
+        this.spineColor = color.map(c => Math.max(0, c - 40));
+        this.memoryContent = memoryContent; this.memoryShown = false;
+        this.isDragging = false; this.isPlaced = false;
+        this.dragOffsetX = 0; this.dragOffsetY = 0;
+    }
+    startDrag(mx, my) {
+        if (this.isPlaced) return false;
+        if (pointInRect(mx, my, this.rect)) {
+            this.isDragging = true;
+            this.dragOffsetX = mx - this.rect.x;
+            this.dragOffsetY = my - this.rect.y;
+            return true;
+        }
+        return false;
+    }
+    updateDrag(mx, my) {
+        if (this.isDragging) {
+            this.rect.x = mx - this.dragOffsetX;
+            this.rect.y = my - this.dragOffsetY;
+        }
+    }
+    endDrag() { this.isDragging = false; }
+    placeOnShelf(x, y, spineW, spineH) {
+        this.rect.x = x; this.rect.y = y;
+        this.isPlaced = true; this.isDragging = false;
+        this.placedSpineW = spineW;
+        this.placedSpineH = spineH;
+    }
+    draw() {
+        const {x, y, w, h} = this.rect;
+        if (this.isPlaced) {
+            const spineW = this.placedSpineW || 22;
+            const spineH = this.placedSpineH || (h + 12);
+            // Shadow on shelf
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.beginPath();
+            ctx.ellipse(x + spineW/2, y + spineH + 2, spineW/2 + 2, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Page edges (thin strip on the right side for 3D depth)
+            ctx.fillStyle = '#f0ebe0';
+            ctx.fillRect(x + spineW, y - 2, 5, spineH + 4);
+            ctx.strokeStyle = 'rgb(200,195,180)'; ctx.lineWidth = 1;
+            ctx.strokeRect(x + spineW, y - 2, 5, spineH + 4);
+            // Main spine
+            ctx.fillStyle = `rgb(${this.color[0]},${this.color[1]},${this.color[2]})`;
+            ctx.fillRect(x, y - 2, spineW, spineH + 4);
+            // Spine left edge highlight
+            ctx.fillStyle = `rgba(255,255,255,0.2)`;
+            ctx.fillRect(x, y - 2, 3, spineH + 4);
+            // Spine decorative bands
+            const lc = `rgb(${Math.min(255,this.color[0]+50)},${Math.min(255,this.color[1]+50)},${Math.min(255,this.color[2]+50)})`;
+            ctx.fillStyle = lc;
+            ctx.fillRect(x + 3, y + 4, spineW - 6, 3);
+            ctx.fillRect(x + 3, y + spineH - 6, spineW - 6, 3);
+            // Spine title text (vertical)
+            ctx.save();
+            ctx.translate(x + spineW/2, y + spineH/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.font = '10px "GameFont", sans-serif';
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(this.name, 0, 0);
+            ctx.restore();
+            // Spine border
+            ctx.strokeStyle = `rgb(${this.spineColor[0]},${this.spineColor[1]},${this.spineColor[2]})`;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y - 2, spineW, spineH + 4);
+            return;
+        }
+        // Shadow when dragging
+        if (this.isDragging) {
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.fillRect(x+5, y+5, w, h);
+        }
+        // Spine
+        ctx.fillStyle = `rgb(${this.spineColor[0]},${this.spineColor[1]},${this.spineColor[2]})`;
+        ctx.fillRect(x, y, 8, h);
+        // Cover
+        ctx.fillStyle = `rgb(${this.color[0]},${this.color[1]},${this.color[2]})`;
+        ctx.fillRect(x+8, y, w-8-3, h);
+        // Border
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+        // Page strip
+        ctx.fillStyle = '#f5f5f0';
+        ctx.fillRect(x+w-3, y+2, 3, h-4);
+        // Cover pattern
+        const cx = x+8+(w-8-3)/2, cy = y+h/2;
+        if (this.name.includes('红色') || this.name.includes('日记')) {
+            ctx.fillStyle = 'rgb(255,200,100)';
+            ctx.beginPath(); ctx.moveTo(cx,cy-10); ctx.lineTo(cx-8,cy+5); ctx.lineTo(cx+8,cy+5); ctx.closePath(); ctx.fill();
+        } else if (this.name.includes('蓝色') || this.name.includes('笔记')) {
+            ctx.fillStyle = 'rgb(150,200,255)';
+            ctx.beginPath(); ctx.arc(cx,cy-2,6,0,Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx,cy+2,8,5,0,0,Math.PI*2); ctx.fill();
+        } else if (this.name.includes('绿色') || this.name.includes('手册')) {
+            ctx.fillStyle = 'rgb(200,255,150)';
+            const pts = [[cx,cy-10],[cx+3,cy-3],[cx+10,cy],[cx+3,cy+3],[cx,cy+10],[cx-3,cy+3],[cx-10,cy],[cx-3,cy-3]];
+            ctx.beginPath(); pts.forEach(p => ctx.lineTo(p[0],p[1])); ctx.closePath(); ctx.fill();
+        }
+        // Highlight when dragging
+        if (this.isDragging) {
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.fillRect(x, y, w, h);
+        }
+    }
+}
+
+// ==================== 装饰性书籍绘制 ====================
+function drawDecoBook(x, y, w, h, color, name) {
+    ctx.fillStyle = '#ebe6da';
+    ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+    ctx.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 2); ctx.fill();
+    const lc = `rgb(${Math.min(255,color[0]+40)},${Math.min(255,color[1]+40)},${Math.min(255,color[2]+40)})`;
+    ctx.fillStyle = lc;
+    ctx.fillRect(x + 2, y + 3, w - 4, 2);
+    ctx.fillRect(x + 2, y + h - 5, w - 4, 2);
+    ctx.save();
+    ctx.translate(x + w/2, y + h/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.font = '9px "GameFont", sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(name, 0, 0);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(180,180,180,0.6)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 2); ctx.stroke();
+}
+
+// ==================== 装饰品绘制 ====================
+function drawClock(cx, cy, size) {
+    const r = size / 2;
+    // Body
+    ctx.fillStyle = 'rgb(240,160,130)';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    // Bells
+    ctx.fillStyle = 'rgb(240,160,130)';
+    ctx.beginPath(); ctx.arc(cx - r * 0.55, cy - r * 0.85, r * 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + r * 0.55, cy - r * 0.85, r * 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.stroke();
+    // Hammer between bells
+    ctx.fillStyle = '#666';
+    ctx.fillRect(cx - 2, cy - r - r * 0.3, 4, r * 0.3);
+    // Face
+    ctx.fillStyle = '#fff8e8';
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Numbers
+    ctx.font = `bold ${Math.floor(r * 0.35)}px sans-serif`;
+    ctx.fillStyle = '#333'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 1; i <= 12; i++) {
+        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+        ctx.fillText(i.toString(), cx + Math.cos(a) * r * 0.6, cy + Math.sin(a) * r * 0.6);
+    }
+    // Hour hand (2:00)
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate((2 / 12) * Math.PI * 2 - Math.PI / 2);
+    ctx.fillStyle = '#333'; ctx.fillRect(-2, -1, r * 0.4, 3);
+    ctx.restore();
+    // Minute hand (12)
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#333'; ctx.fillRect(-1.5, -1, r * 0.58, 2.5);
+    ctx.restore();
+    // Center dot
+    ctx.fillStyle = 'rgb(240,130,90)';
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.1, 0, Math.PI * 2); ctx.fill();
+    // Feet
+    ctx.fillStyle = 'rgb(240,160,130)'; ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.35, cy + r); ctx.lineTo(cx - r * 0.45, cy + r + r * 0.25); ctx.lineTo(cx - r * 0.2, cy + r + r * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + r * 0.35, cy + r); ctx.lineTo(cx + r * 0.45, cy + r + r * 0.25); ctx.lineTo(cx + r * 0.2, cy + r + r * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+
+function drawCrane(cx, cy, size) {
+    const s = size / 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Body
+    ctx.fillStyle = '#fff8e8';
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.3);
+    ctx.lineTo(-s * 0.25, s * 0.1);
+    ctx.lineTo(s * 0.25, s * 0.1);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Left wing
+    ctx.fillStyle = '#ffe8e8';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.1, -s * 0.15);
+    ctx.lineTo(-s * 0.85, -s * 0.35);
+    ctx.lineTo(-s * 0.7, -s * 0.05);
+    ctx.lineTo(-s * 0.15, s * 0.05);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Right wing
+    ctx.fillStyle = '#ffe8e8';
+    ctx.beginPath();
+    ctx.moveTo(s * 0.1, -s * 0.15);
+    ctx.lineTo(s * 0.85, -s * 0.35);
+    ctx.lineTo(s * 0.7, -s * 0.05);
+    ctx.lineTo(s * 0.15, s * 0.05);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Neck & head
+    ctx.fillStyle = '#fff8e8';
+    ctx.beginPath();
+    ctx.moveTo(s * 0.05, -s * 0.25);
+    ctx.quadraticCurveTo(s * 0.3, -s * 0.7, s * 0.15, -s * 0.85);
+    ctx.lineTo(s * 0.1, -s * 0.8);
+    ctx.quadraticCurveTo(s * 0.2, -s * 0.6, 0, -s * 0.2);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Beak
+    ctx.fillStyle = '#f0a050';
+    ctx.beginPath();
+    ctx.moveTo(s * 0.15, -s * 0.85);
+    ctx.lineTo(s * 0.35, -s * 0.9);
+    ctx.lineTo(s * 0.15, -s * 0.78);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1; ctx.stroke();
+    // Eye
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(s * 0.17, -s * 0.82, 1.5, 0, Math.PI * 2); ctx.fill();
+    // Tail
+    ctx.fillStyle = '#ffe8e8';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.05, s * 0.05);
+    ctx.lineTo(-s * 0.4, s * 0.5);
+    ctx.lineTo(-s * 0.15, s * 0.15);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+}
+
+function drawCactus(cx, cy, size) {
+    const s = size / 2;
+    const potW = s * 0.8, potH = s * 0.4;
+    const potTop = cy + s * 0.3;
+    // Pot
+    ctx.fillStyle = 'rgb(210,140,70)';
+    ctx.beginPath();
+    ctx.moveTo(cx - potW / 2, potTop);
+    ctx.lineTo(cx - potW * 0.4, potTop + potH);
+    ctx.lineTo(cx + potW * 0.4, potTop + potH);
+    ctx.lineTo(cx + potW / 2, potTop);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Pot rim
+    ctx.fillStyle = 'rgb(190,120,55)';
+    ctx.beginPath();
+    ctx.roundRect(cx - potW / 2 - 3, potTop - 4, potW + 6, 8, 3);
+    ctx.fill(); ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Main stem
+    ctx.fillStyle = 'rgb(100,180,80)';
+    ctx.beginPath();
+    ctx.roundRect(cx - s * 0.2, cy - s * 0.5, s * 0.4, s * 0.85, 8);
+    ctx.fill(); ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Left arm
+    ctx.fillStyle = 'rgb(90,170,70)';
+    ctx.beginPath();
+    ctx.moveTo(cx - s * 0.2, cy - s * 0.1);
+    ctx.quadraticCurveTo(cx - s * 0.6, cy - s * 0.15, cx - s * 0.55, cy - s * 0.45);
+    ctx.quadraticCurveTo(cx - s * 0.5, cy - s * 0.55, cx - s * 0.35, cy - s * 0.5);
+    ctx.quadraticCurveTo(cx - s * 0.35, cy - s * 0.3, cx - s * 0.2, cy - s * 0.1);
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Left arm top
+    ctx.beginPath();
+    ctx.roundRect(cx - s * 0.6, cy - s * 0.55, s * 0.25, s * 0.35, 6);
+    ctx.fill(); ctx.stroke();
+    // Right arm
+    ctx.fillStyle = 'rgb(90,170,70)';
+    ctx.beginPath();
+    ctx.moveTo(cx + s * 0.2, cy + s * 0.05);
+    ctx.quadraticCurveTo(cx + s * 0.55, cy, cx + s * 0.5, cy - s * 0.3);
+    ctx.quadraticCurveTo(cx + s * 0.45, cy - s * 0.4, cx + s * 0.3, cy - s * 0.35);
+    ctx.quadraticCurveTo(cx + s * 0.3, cy - s * 0.15, cx + s * 0.2, cy + s * 0.05);
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Right arm top
+    ctx.beginPath();
+    ctx.roundRect(cx + s * 0.35, cy - s * 0.4, s * 0.22, s * 0.3, 6);
+    ctx.fill(); ctx.stroke();
+    // Spines
+    ctx.strokeStyle = '#444'; ctx.lineWidth = 1;
+    const spinePositions = [
+        [cx, cy - s * 0.45], [cx - s * 0.12, cy - s * 0.3], [cx + s * 0.12, cy - s * 0.2],
+        [cx - s * 0.1, cy + s * 0.05], [cx + s * 0.1, cy - s * 0.05],
+        [cx - s * 0.5, cy - s * 0.4], [cx + s * 0.45, cy - s * 0.3],
+    ];
+    for (const [sx, sy] of spinePositions) {
+        for (let a = 0; a < 4; a++) {
+            const angle = (a / 4) * Math.PI * 2 + Math.random() * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + Math.cos(angle) * 4, sy + Math.sin(angle) * 4);
+            ctx.stroke();
+        }
+    }
+}
+
+// ==================== 日志系统 ====================
+function addLog(msg, category='信息') {
+    game.log_entries.push({message: msg, category, timestamp: game.log_entries.length + 1});
+}
+
+function drawLogToggle() {
+    const btn = {x:10, y:80, w:50, h:50};
+    const hover = isMouseOver(btn);
+    ctx.fillStyle = hover ? 'rgb(80,150,220)' : 'rgb(50,100,180)';
+    ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.fill();
+    ctx.strokeStyle = hover ? '#fff' : '#ccc'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.stroke();
+    // Book icon
+    const ix = btn.x + btn.w/2, iy = btn.y + btn.h/2 - 2;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.strokeRect(ix-8, iy-10, 16, 20);
+    ctx.beginPath(); ctx.moveTo(ix, iy-8); ctx.lineTo(ix, iy+8); ctx.stroke();
+    // "日志" text label below the icon
+    ctx.font = '11px "GameFont", sans-serif';
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.fillText('日志', btn.x + btn.w/2, btn.y + btn.h - 4);
+    if (game.log_visible) {
+        ctx.fillStyle = 'rgb(100,255,100)';
+        ctx.beginPath(); ctx.arc(btn.x+btn.w-8, btn.y+8, 4, 0, Math.PI*2); ctx.fill();
+    }
+}
+
+function drawLogPanel() {
+    drawLogToggle();
+    if (!game.log_visible) return;
+    const pw = 250, px = W - pw, py = 0, ph = H;
+    ctx.fillStyle = 'rgba(20,30,50,0.85)';
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = 'rgb(100,150,200)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py+ph); ctx.stroke();
+    drawText('📖 日志', 24, px+pw/2, 25, 'rgb(200,220,255)');
+    ctx.strokeStyle = 'rgb(100,150,200)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px+20, 50); ctx.lineTo(px+pw-20, 50); ctx.stroke();
+    const catColors = {'收集':'rgb(150,255,150)','记忆':'rgb(255,200,150)','进度':'rgb(150,200,255)','系统':'rgb(200,200,200)','提示':'rgb(255,255,150)','信息':'rgb(220,220,220)','结局':'rgb(255,180,150)'};
+    let yOff = 65;
+    const maxVis = 20, start = Math.max(0, game.log_entries.length - maxVis);
+    for (let i = start; i < game.log_entries.length && yOff < ph - 30; i++) {
+        const e = game.log_entries[i];
+        const col = catColors[e.category] || 'rgb(220,220,220)';
+        ctx.font = '12px sans-serif'; ctx.fillStyle = col;
+        ctx.textAlign = 'left'; ctx.fillText(`[${e.category}]`, px+10, yOff);
+        const tagW = ctx.measureText(`[${e.category}]`).width;
+        ctx.font = '14px sans-serif'; ctx.fillStyle = 'rgb(230,230,230)';
+        const maxMsgW = pw - 30 - tagW;
+        let msg = e.message;
+        if (ctx.measureText(msg).width > maxMsgW) msg = msg.substring(0,25) + '...';
+        ctx.fillText(msg, px+10+tagW+5, yOff);
+        yOff += 22;
+    }
+}
+
+// ==================== 标题场景 ====================
+const titleScene = {
+    startHover: false,
+    startButton: {x: (W-200)/2, y: 450, w: 200, h: 60},
+    enter() { console.log('进入标题场景'); audioManager.init(); },
+    exit() {},
+    handleEvent() {
+        if (game.clicked) {
+            if (isMouseOver(this.startButton)) {
+                audioManager.startBGM();
+                changeScene(prologueScene);
+            }
+        }
+        this.startHover = isMouseOver(this.startButton);
+    },
+    update(dt) {},
+    draw() {
+        // Draw background image (scaled to fill canvas)
+        if (titleBgImage.complete && titleBgImage.naturalWidth > 0) {
+            ctx.drawImage(titleBgImage, 0, 0, W, H);
+        } else {
+            // Fallback: sky blue background if image not loaded
+            ctx.fillStyle = 'rgb(135,206,235)';
+            ctx.fillRect(0, 0, W, H);
+        }
+        // Semi-transparent overlay to soften background for text readability
+        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+        ctx.fillRect(0, 0, W, H);
+
+        // Title with warm glow effect
+        ctx.font = '80px "GameFont", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        // Title shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillText('拾光灯塔', W/2+3, 183);
+        // Title main
+        ctx.fillStyle = '#fff';
+        ctx.fillText('拾光灯塔', W/2, 180);
+
+        // Subtitle with shadow
+        ctx.font = '28px "GameFont", sans-serif';
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fillText('收集记忆碎片，整理心灵小屋', W/2+2, 282);
+        ctx.fillStyle = 'rgb(255,255,255)';
+        ctx.fillText('收集记忆碎片，整理心灵小屋', W/2, 280);
+
+        // Decorative line
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(W/2-150, 340); ctx.lineTo(W/2+150, 340); ctx.stroke();
+
+        // Start button
+        const btn = this.startButton;
+        const hover = this.startHover;
+        if (hover) {
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.roundRect(btn.x+5, btn.y+5, btn.w, btn.h, 10); ctx.fill();
+        }
+        ctx.fillStyle = hover ? 'rgb(100,180,255)' : 'rgb(70,130,180)';
+        ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 10); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 10); ctx.stroke();
+        drawText('开始游戏', 36, btn.x+btn.w/2, btn.y+btn.h/2, '#fff');
+
+        // Bottom hint
+        ctx.font = '20px "GameFont", sans-serif';
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fillText('点击按钮开始你的旅程', W/2+1, 652);
+        ctx.fillStyle = 'rgb(255,255,255)';
+        ctx.fillText('点击按钮开始你的旅程', W/2, 650);
+        // 左下角小女孩
+        drawGirlBottomLeft(280);
+    }
+};
+
+// ==================== 序章场景 ====================
+const prologueScene = {
+    // ===== 剧情数据（修改文案请编辑此处） =====
+    scenes: [
+        {
+            id: 'city', bgType: 'city', textTheme: 'light',
+            lines: [
+                '你所在的世界，声音太多了。',
+                '键盘敲击声、地铁报站声、手机提示音……',
+                '直到有一天，你的耳朵里只剩下一种声音——',
+                '心跳过快的耳鸣。'
+            ]
+        },
+        {
+            id: 'envelope1', bgType: 'hospital', textTheme: 'light',
+            lines: [
+                '医生看着你，只说了两个字：',
+                '"停下。"'
+            ]
+        },
+        {
+            id: 'envelope2', bgType: 'old_room', textTheme: 'light',
+            lines: [
+                '你回到老家，在祖父的旧衣柜里，摸到一只沉甸甸的信封。',
+                '信封已经泛黄，没有邮票，没有地址。',
+                '只有一行字：',
+                '"如果你听不见自己了，就去那里住住。"'
+            ]
+        },
+        {
+            id: 'letter', bgType: 'letter_paper', textTheme: 'dark', isLetter: true,
+            paragraphs: [
+                '孩子：', '',
+                '我知道你现在很吵。',
+                '不是你制造的吵，是你听着的吵。', '',
+                '东海最外沿有座小岛，岛上有间没人住的小屋。',
+                '那时候我总说，等以后累了，就去那儿把脑子里的东西清理一下。',
+                '后来我没去成。家里离不开，我也离不开。',
+                '日子久了，那扇门也就关上了。', '',
+                '我没有钥匙给你。',
+                '但如果你真的需要，那扇门其实从来没锁过。', '',
+                '你去帮我把那些碎片归置好。',
+                '不用急着回来。', '',
+                '大海能吞掉所有杂音，',
+                '只留下你需要听的声音。', '',
+                '——爷爷'
+            ]
+        },
+        {
+            id: 'island', bgType: 'sea', textTheme: 'light',
+            lines: [
+                '你买了最早一班车票，换乘摇摇晃晃的渡轮。',
+                '手机信号一格、两格……直到彻底消失。',
+                '船老大指着远处：',
+                `\u201C那就是\u2018拾光岛\u2019。不过你去找也没用，守塔的老李，半年前就不见了。\u201D`,
+                '你回头看了一眼身后的茫茫大海。',
+                '没有钥匙，只有一封信。',
+                '而那座小屋，正静静等着你推门而入。'
+            ]
+        }
+    ],
+
+    // ===== 状态 =====
+    sceneIndex: 0,
+    lineIndex: 0,
+    charIndex: 0,
+    isTyping: false,
+    typeAccum: 0,
+    fadeAlpha: 1,
+    fadeTarget: 0,
+    isTransitioning: false,
+    pendingSceneSwitch: false,
+    _nextSceneIdx: 0,
+    needsStartLine: false,
+    showEnterBtn: false,
+    enterBtnHover: false,
+    enterBtnRect: {x: (W-240)/2, y: 500, w: 240, h: 60},
+    enterBtnAlpha: 0,
+    particles: new ParticleSystem(),
+    cursorBlink: true,
+    cursorTimer: 0,
+    audioCtx: null,
+    hintAlpha: 0,
+    letterUnfoldProgress: 0,
+    letterUnfolding: false,
+    lineFadeAlpha: 1,     // 当前行的淡入透明度
+    lineFadeTarget: 1,    // 1=显示, 0=淡出中
+    lineFading: false,    // 是否正在淡出切换行
+    // 跳过按钮
+    skipBtnRect: {x: W - 150 - 30, y: H - 50 - 30, w: 150, h: 50},
+    skipBtnHover: false,
+    skipBtnAlpha: 0,
+    // 返回箭头
+    backBtnHover: false,
+
+    // ===== 生命周期 =====
+    enter() {
+        this.sceneIndex = 0; this.lineIndex = 0; this.charIndex = 0;
+        this.isTyping = false; this.typeAccum = 0;
+        this.fadeAlpha = 1; this.fadeTarget = 0;
+        this.isTransitioning = false; this.pendingSceneSwitch = false;
+        this.showEnterBtn = false; this.enterBtnAlpha = 0;
+        this.particles.clear(); this.cursorBlink = true; this.cursorTimer = 0;
+        this.hintAlpha = 0; this.letterUnfoldProgress = 0; this.letterUnfolding = false;
+        this.lineFadeAlpha = 1; this.lineFadeTarget = 1; this.lineFading = false;
+        this.needsStartLine = true;
+        this.skipBtnAlpha = 0; this.skipBtnHover = false;
+        this.backBtnHover = false;
+    },
+    exit() {},
+
+    handleEvent() {
+        // 返回箭头悬停检测
+        this.backBtnHover = isMouseOver(backBtnRect);
+        
+        // 返回箭头点击 - 返回标题场景
+        if (game.clicked && this.backBtnHover) {
+            audioManager.playClick();
+            changeScene(titleScene);
+            return;
+        }
+        
+        // 跳过按钮悬停检测
+        this.skipBtnHover = isMouseOver(this.skipBtnRect);
+        
+        // 跳过按钮点击
+        if (game.clicked && this.skipBtnHover) {
+            audioManager.playClick();
+            addLog('玩家跳过前情提要', '系统');
+            // 跳转到前情提要最后一页（显示"进入游戏"按钮）
+            this.sceneIndex = this.scenes.length - 1;
+            this.lineIndex = 0;
+            this.charIndex = 0;
+            this.isTyping = false;
+            this.showEnterBtn = true;
+            this.enterBtnAlpha = 1;
+            this.fadeAlpha = 0;
+            this.skipBtnAlpha = 0;
+            this.isTransitioning = false;
+            this.letterUnfolding = false;
+            return;
+        }
+        
+        if (this.isTransitioning) return;
+        if (this.showEnterBtn) {
+            if (game.clicked && isMouseOver(this.enterBtnRect)) {
+                changeScene(beachScene);
+            }
+            this.enterBtnHover = isMouseOver(this.enterBtnRect);
+            return;
+        }
+        if (game.clicked) {
+            this._initAudio();
+            if (this.lineFading) return; // 淡出动画中，忽略点击
+            if (this.isTyping) {
+                // 跳过打字动画，直接显示全文（不换页）
+                this.isTyping = false;
+                const scene = this.scenes[this.sceneIndex];
+                if (scene.isLetter) {
+                    this.charIndex = scene.paragraphs.join('\n').length;
+                } else {
+                    this.charIndex = scene.lines[this.lineIndex].length;
+                }
+            } else if (!this.letterUnfolding) {
+                // 换页：淡出当前行 → 淡出完成后 _advance 推进
+                this.lineFadeTarget = 0;
+                this.lineFading = true;
+            }
+        }
+    },
+
+    update(dt) {
+        // 淡入淡出动画（线性插值）
+        if (Math.abs(this.fadeAlpha - this.fadeTarget) > 0.005) {
+            if (this.fadeAlpha < this.fadeTarget) {
+                this.fadeAlpha = Math.min(this.fadeTarget, this.fadeAlpha + dt * 2.2);
+            } else {
+                this.fadeAlpha = Math.max(this.fadeTarget, this.fadeAlpha - dt * 2.2);
+            }
+        } else {
+            this.fadeAlpha = this.fadeTarget;
+        }
+
+        // 场景切换：淡出完成后执行切换
+        if (this.pendingSceneSwitch && this.fadeAlpha >= 0.98) {
+            this._doSceneSwitch();
+        }
+
+        // 淡入完成后开始打字
+        if (this.needsStartLine && this.fadeAlpha < 0.03) {
+            this.needsStartLine = false;
+            const scene = this.scenes[this.sceneIndex];
+            if (scene.isLetter) {
+                this.letterUnfoldProgress = 0; this.letterUnfolding = true;
+            } else {
+                this._startLine();
+            }
+        }
+
+        // 信纸展开动画
+        if (this.letterUnfolding) {
+            this.letterUnfoldProgress += dt * 1.2;
+            if (this.letterUnfoldProgress >= 1) {
+                this.letterUnfoldProgress = 1;
+                this.letterUnfolding = false;
+                this._startLine();
+            }
+        }
+
+        // 行文字淡入淡出动画（换页效果）
+        if (Math.abs(this.lineFadeAlpha - this.lineFadeTarget) > 0.01) {
+            if (this.lineFadeAlpha < this.lineFadeTarget) {
+                this.lineFadeAlpha = Math.min(this.lineFadeTarget, this.lineFadeAlpha + dt * 4);
+            } else {
+                this.lineFadeAlpha = Math.max(this.lineFadeTarget, this.lineFadeAlpha - dt * 4);
+            }
+        } else {
+            this.lineFadeAlpha = this.lineFadeTarget;
+        }
+        // 淡出完成后，切换到下一行并淡入
+        if (this.lineFading && this.lineFadeAlpha <= 0.01) {
+            this.lineFading = false;
+            this.lineFadeAlpha = 0;
+            this.lineFadeTarget = 1;
+            this._advance();
+        }
+
+        // 打字机效果
+        if (this.isTyping) {
+            const scene = this.scenes[this.sceneIndex];
+            const speed = scene.isLetter ? 35 : 45;
+            this.typeAccum += dt * 1000;
+            while (this.typeAccum >= speed) {
+                this.typeAccum -= speed;
+                this.charIndex++;
+                if (this.charIndex % 2 === 0) this._playTypeSound();
+            }
+            const fullText = this._currentFullText();
+            if (this.charIndex >= fullText.length) {
+                this.charIndex = fullText.length;
+                this.isTyping = false;
+                // 换页模式：打字完成后不递增 lineIndex，等用户点击换页
+            }
+        }
+
+        // 光标闪烁
+        this.cursorTimer += dt;
+        if (this.cursorTimer > 0.45) { this.cursorTimer -= 0.45; this.cursorBlink = !this.cursorBlink; }
+
+        // 提示文字透明度
+        if (!this.isTyping && !this.showEnterBtn && !this.isTransitioning && !this.letterUnfolding) {
+            this.hintAlpha = Math.min(1, this.hintAlpha + dt * 2.5);
+        } else {
+            this.hintAlpha = Math.max(0, this.hintAlpha - dt * 5);
+        }
+
+        // 进入按钮透明度
+        if (this.showEnterBtn) {
+            this.enterBtnAlpha = Math.min(1, this.enterBtnAlpha + dt * 1.5);
+        }
+        
+        // 跳过按钮透明度（始终显示，淡入）
+        this.skipBtnAlpha = Math.min(1, this.skipBtnAlpha + dt * 1.2);
+
+        // 粒子效果
+        this.particles.update(dt);
+        const scene = this.scenes[this.sceneIndex];
+        if (scene.bgType === 'city' && Math.random() < 0.12 * dt * 10) {
+            this.particles.emitDust(Math.random()*W, Math.random()*H, 1);
+        }
+        if (scene.bgType === 'sea' && Math.random() < 0.25 * dt * 10) {
+            this.particles.emitSunlight(Math.random()*W, Math.random()*200, 1);
+        }
+    },
+
+    draw() {
+        const scene = this.scenes[this.sceneIndex];
+        this._drawBg(scene.bgType);
+
+        if (scene.isLetter) {
+            this._drawLetter(scene);
+        } else {
+            this._drawDialogue(scene);
+        }
+
+        this.particles.draw();
+
+        // 点击提示
+        if (this.hintAlpha > 0.01) {
+            const isDark = scene.textTheme === 'dark';
+            const pulse = 0.35 + 0.35 * Math.sin(Date.now() / 600);
+            ctx.globalAlpha = this.hintAlpha * pulse;
+            const hintColor = isDark ? 'rgb(120,100,60)' : 'rgb(200,210,230)';
+            drawText('点击继续', 20, W/2, H - 55, hintColor);
+            ctx.globalAlpha = 1;
+        }
+
+        // 进入游戏按钮
+        if (this.showEnterBtn && this.enterBtnAlpha > 0.01) {
+            ctx.globalAlpha = this.enterBtnAlpha;
+            this._drawEnterBtn();
+            ctx.globalAlpha = 1;
+        }
+        
+        // 跳过按钮（右下角）
+        if (this.skipBtnAlpha > 0.01 && !this.showEnterBtn) {
+            ctx.globalAlpha = this.skipBtnAlpha;
+            this._drawSkipBtn();
+            ctx.globalAlpha = 1;
+        }
+        
+        // 返回箭头（左上角）
+        drawBackArrow(this.backBtnHover);
+
+        // 淡入淡出遮罩
+        if (this.fadeAlpha > 0.01) {
+            ctx.fillStyle = `rgba(0,0,0,${this.fadeAlpha})`;
+            ctx.fillRect(0, 0, W, H);
+        }
+    },
+
+    // ===== 内部方法 =====
+
+    _startLine() {
+        this.charIndex = 0; this.isTyping = true; this.typeAccum = 0;
+        this.lineFadeAlpha = 0; this.lineFadeTarget = 1; // 新行淡入
+    },
+
+    _currentFullText() {
+        const scene = this.scenes[this.sceneIndex];
+        if (scene.isLetter) return scene.paragraphs.join('\n');
+        return scene.lines[this.lineIndex] || '';
+    },
+
+    _advance() {
+        const scene = this.scenes[this.sceneIndex];
+        if (scene.isLetter) {
+            this._transitionToNext();
+        } else {
+            this.lineIndex++; // 换页：推进到下一行
+            if (this.lineIndex < scene.lines.length) {
+                this._startLine();
+            } else {
+                this._transitionToNext();
+            }
+        }
+    },
+
+    _transitionToNext() {
+        const nextIdx = this.sceneIndex + 1;
+        if (nextIdx >= this.scenes.length) {
+            this.showEnterBtn = true; this.enterBtnAlpha = 0; return;
+        }
+        this.isTransitioning = true;
+        this.fadeTarget = 1;
+        this.pendingSceneSwitch = true;
+        this._nextSceneIdx = nextIdx;
+        this._playTransitionSound();
+    },
+
+    _doSceneSwitch() {
+        this.sceneIndex = this._nextSceneIdx;
+        this.lineIndex = 0; this.charIndex = 0;
+        this.isTyping = false; this.typeAccum = 0;
+        this.isTransitioning = false; this.pendingSceneSwitch = false;
+        this.particles.clear(); this.hintAlpha = 0;
+        this.letterUnfoldProgress = 0; this.letterUnfolding = false;
+        this.lineFadeAlpha = 1; this.lineFadeTarget = 1; this.lineFading = false;
+        this.fadeTarget = 0; this.needsStartLine = true;
+    },
+
+    // ===== 背景绘制 =====
+    _drawBg(type) {
+        const bgImg = prologueBgImages[type];
+        if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+            // 按比例铺满画布（cover 模式）
+            const imgRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+            const canvasRatio = W / H;
+            let sw, sh, sx, sy;
+            if (imgRatio > canvasRatio) {
+                sh = bgImg.naturalHeight; sw = sh * canvasRatio;
+                sy = 0; sx = (bgImg.naturalWidth - sw) / 2;
+            } else {
+                sw = bgImg.naturalWidth; sh = sw / canvasRatio;
+                sx = 0; sy = (bgImg.naturalHeight - sh) / 2;
+            }
+            ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, W, H);
+        } else {
+            // 图片未加载时的兜底纯色
+            const fallbackColors = {
+                city: '#0f1528', letter: '#f0ddb5', letter_paper: '#f0ddb5', sea: '#4a90b8',
+                hospital: '#d4c4a0', old_room: '#a08060'
+            };
+            ctx.fillStyle = fallbackColors[type] || '#333';
+            ctx.fillRect(0, 0, W, H);
+        }
+        // 暗角叠加（增强文字可读性）
+        const vgParams = {
+            city: {inner: H * 0.25, outer: H * 0.85, alpha: 0.45},
+            letter: {inner: H * 0.3, outer: H * 0.75, alpha: 0.12},
+            letter_paper: {inner: H * 0.3, outer: H * 0.75, alpha: 0.12},
+            sea: {inner: H * 0.3, outer: H * 0.85, alpha: 0.3},
+            hospital: {inner: H * 0.3, outer: H * 0.85, alpha: 0.35},
+            old_room: {inner: H * 0.3, outer: H * 0.85, alpha: 0.35}
+        };
+        const p = vgParams[type] || {inner: H * 0.3, outer: H * 0.85, alpha: 0.3};
+        const vg = ctx.createRadialGradient(W/2, H/2, p.inner, W/2, H/2, p.outer);
+        vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${p.alpha})`);
+        ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    },
+
+    // ===== 对话绘制 =====
+    _drawDialogue(scene) {
+        const isDark = scene.textTheme === 'dark';
+        const textColor = isDark ? 'rgb(50,40,25)' : '#fff';
+        const shadowColor = isDark ? 'rgba(255,255,240,0.3)' : 'rgba(0,0,0,0.4)';
+        const fontSize = 28;
+
+        // 换页模式：每页只显示当前行文字
+        if (this.lineIndex >= scene.lines.length) return;
+
+        const fullText = scene.lines[this.lineIndex];
+        const visibleText = this.isTyping ? fullText.substring(0, this.charIndex) : fullText;
+
+        ctx.font = `${fontSize}px "GameFont", sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+        // 当前行的淡入透明度
+        const lineAlpha = this.lineFadeAlpha;
+        ctx.globalAlpha = lineAlpha;
+
+        // 阴影
+        ctx.fillStyle = shadowColor;
+        ctx.fillText(visibleText, W/2 + 2, H/2 + 2);
+        // 主文字
+        ctx.fillStyle = textColor;
+        ctx.fillText(visibleText, W/2, H/2);
+
+        // 打字光标
+        if (this.isTyping && this.cursorBlink) {
+            const tw = ctx.measureText(visibleText).width;
+            ctx.fillStyle = textColor;
+            ctx.fillRect(W/2 + tw/2 + 3, H/2 - 13, 2, 26);
+        }
+
+        ctx.globalAlpha = 1;
+    },
+
+    // ===== 信纸绘制 =====
+    _drawLetter(scene) {
+        // 展开进度（缓动）
+        const rawP = this.letterUnfoldProgress;
+        const progress = rawP < 1 ? 1 - Math.pow(1 - rawP, 3) : 1; // easeOutCubic
+
+        const paperW = 620;
+        const paperH = Math.max(1, 560 * progress);
+        const paperX = (W - paperW) / 2;
+        const paperY = (H - paperH) / 2;
+
+        // 纸张阴影
+        ctx.fillStyle = 'rgba(0,0,0,0.15)';
+        ctx.beginPath(); ctx.roundRect(paperX + 5, paperY + 5, paperW, paperH, 4); ctx.fill();
+
+        // 纸张主体
+        const paperGrad = ctx.createLinearGradient(paperX, paperY, paperX + paperW, paperY + paperH);
+        paperGrad.addColorStop(0, '#faf0d7'); paperGrad.addColorStop(1, '#f2e4c5');
+        ctx.fillStyle = paperGrad;
+        ctx.beginPath(); ctx.roundRect(paperX, paperY, paperW, paperH, 4); ctx.fill();
+
+        // 纸张内边框
+        if (progress > 0.5) {
+            const borderAlpha = (progress - 0.5) * 2;
+            ctx.strokeStyle = `rgba(139,119,75,${0.18 * borderAlpha})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(paperX + 12, paperY + 12, paperW - 24, paperH - 24, 2); ctx.stroke();
+        }
+
+        // 仅在展开完成后绘制文字
+        if (progress < 1) return;
+
+        const fullText = scene.paragraphs.join('\n');
+        const visibleText = this.isTyping ? fullText.substring(0, this.charIndex) : fullText;
+
+        const fontSize = 18;
+        const lineH = 28;
+        const emptyLineH = 17;
+        const textX = paperX + 42;
+        const textStartY = paperY + 30;
+        const maxTextW = paperW - 84;
+
+        ctx.font = `${fontSize}px "GameFont", sans-serif`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+
+        const textLines = visibleText.split('\n');
+        let yOff = 0;
+        let cursorX = textX, cursorY = textStartY;
+
+        for (let i = 0; i < textLines.length; i++) {
+            const line = textLines[i];
+            if (line.trim() === '') {
+                cursorX = textX; cursorY = textStartY + yOff + emptyLineH;
+                yOff += emptyLineH;
+            } else {
+                ctx.fillStyle = 'rgb(50,40,25)';
+                ctx.fillText(line, textX, textStartY + yOff);
+                cursorX = textX + ctx.measureText(line).width;
+                cursorY = textStartY + yOff;
+                yOff += lineH;
+            }
+        }
+
+        // 打字光标
+        if (this.isTyping && this.cursorBlink) {
+            ctx.fillStyle = 'rgb(50,40,25)';
+            ctx.fillRect(cursorX + 2, cursorY, 2, fontSize + 4);
+        }
+
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    },
+
+    // ===== 进入游戏按钮 =====
+    _drawEnterBtn() {
+        const btn = this.enterBtnRect;
+        const hover = this.enterBtnHover;
+        // 阴影
+        if (hover) {
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.roundRect(btn.x+4, btn.y+4, btn.w, btn.h, 10); ctx.fill();
+        }
+        // 按钮主体（与标题场景"开始游戏"同风格）
+        ctx.fillStyle = hover ? 'rgb(100,180,255)' : 'rgb(70,130,180)';
+        ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 10); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 10); ctx.stroke();
+        // 文字
+        ctx.font = '32px "GameFont", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillText('进入游戏', btn.x + btn.w/2 + 2, btn.y + btn.h/2 + 2);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('进入游戏', btn.x + btn.w/2, btn.y + btn.h/2);
+    },
+    
+    _drawSkipBtn() {
+        const btn = this.skipBtnRect;
+        const hover = this.skipBtnHover;
+        // 阴影
+        if (hover) {
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.roundRect(btn.x+4, btn.y+4, btn.w, btn.h, 8); ctx.fill();
+        }
+        // 按钮主体
+        ctx.fillStyle = hover ? 'rgb(100,180,255)' : 'rgb(70,130,180)';
+        ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8); ctx.stroke();
+        // 文字
+        ctx.font = '28px "GameFont", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillText('跳过', btn.x + btn.w/2 + 1, btn.y + btn.h/2 + 1);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('跳过', btn.x + btn.w/2, btn.y + btn.h/2);
+    },
+
+    // ===== 音效系统 =====
+    _initAudio() {
+        if (!this.audioCtx) {
+            try { this.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') this.audioCtx.resume();
+    },
+    _playTypeSound() {
+        if (!this.audioCtx) return;
+        try {
+            const t = this.audioCtx.currentTime;
+            const osc = this.audioCtx.createOscillator();
+            const gain = this.audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(500 + Math.random() * 300, t);
+            gain.gain.setValueAtTime(0.012, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+            osc.connect(gain); gain.connect(this.audioCtx.destination);
+            osc.start(t); osc.stop(t + 0.035);
+        } catch(e) {}
+    },
+    _playTransitionSound() {
+        if (!this.audioCtx) return;
+        try {
+            const t = this.audioCtx.currentTime;
+            const dur = 0.5, sr = this.audioCtx.sampleRate;
+            const bufSize = Math.floor(sr * dur);
+            const buffer = this.audioCtx.createBuffer(1, bufSize, sr);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+            const src = this.audioCtx.createBufferSource(); src.buffer = buffer;
+            const filter = this.audioCtx.createBiquadFilter();
+            filter.type = 'lowpass'; filter.frequency.value = 350;
+            const gain = this.audioCtx.createGain();
+            gain.gain.setValueAtTime(0, t);
+            gain.gain.linearRampToValueAtTime(0.025, t + 0.12);
+            gain.gain.linearRampToValueAtTime(0, t + dur);
+            src.connect(filter); filter.connect(gain); gain.connect(this.audioCtx.destination);
+            src.start(t);
+        } catch(e) {}
+    }
+};
+
+// ==================== 海滩场景 ====================
+const beachScene = {
+    items: [
+        new Item('贝壳', '沙滩上的贝壳，里面藏着海浪的声音', 600, 430, 70, 70, [255,220,180], 'memory', "贝壳内壁刻着：『灯塔守望者的信物』", 'shell'),
+        new Item('信', '一封泛黄的信件', 150, 560, 50, 40, [255,182,193], 'memory', "爷爷的笔迹：『老李，今年又没能赴约...』"),
+        new Item('海玻璃', '被海水打磨的玻璃碎片，折射着往事的光芒', 800, 470, 65, 65, [100,200,230], 'memory', "海玻璃上隐约可见：『回航的标记』", 'sea_glass'),
+        new Item('照片', '一张泛黄的祖孙合影', 330, 600, 70, 70, [200,180,140], 'memory', "背面写着：『每年夏日，把捡到的故事放回书架』", 'photo'),
+        new Item('日记', '一本旧日记本', 490, 580, 45, 55, [100,149,237], 'book', "老李的日记：『女儿离开了，灯塔的光也熄灭了...』"),
+        new Item('钥匙', '一把锈迹斑斑的钥匙，似乎能打开某个秘密', 220, 320, 60, 60, [200,170,80], 'memory', "钥匙柄上刻着：『灯塔之门』", 'key'),
+        new Item('书本', '一本被海水浸泡的旧书，封面写着灯塔日志', 630, 640, 75, 75, [139,90,43], 'book', "书本封面写着：『灯塔日志 1975』", 'book_beach'),
+        new Item('怀表', '停在某个时刻的怀表，时间定格在那年夏天', 330, 350, 65, 65, [180,150,50], 'memory', "怀表停在 3:15，那是灯塔熄灭的时刻", 'watch'),
+    ],
+    autoSwitchEnabled: false,
+    autoSwitchTimer: 0,
+    waveOffset: 0,
+    particles: new ParticleSystem(),
+    backBtnHover: false,
+    enter() {
+        this.autoSwitchEnabled = false;
+        this.autoSwitchTimer = 0;
+        this.backBtnHover = false;
+        addLog('进入海滩场景', '系统');
+    },
+    exit() {},
+    handleEvent() {
+        // 返回箭头悬停检测
+        this.backBtnHover = isMouseOver(backBtnRect);
+        
+        // 返回箭头点击 - 返回前情提要场景
+        if (game.clicked && this.backBtnHover) {
+            audioManager.playClick();
+            changeScene(prologueScene);
+            return;
+        }
+        
+        if (game.clicked) {
+            for (const item of this.items) {
+                if (item.checkClick(game.mouseX, game.mouseY)) {
+                    audioManager.playClick();
+                    item.collect();
+                    break;
+                }
+            }
+        }
+    },
+    update(dt) {
+        this.waveOffset += dt * 50;
+        if (this.waveOffset > 100) this.waveOffset = 0;
+        this.particles.update(dt);
+        // Sand particles
+        if (Math.random() < 0.5 * dt * 10) {
+            this.particles.emitSand(Math.random()*W, 350+Math.random()*(H-350), 1);
+        }
+        const collected = this.items.filter(i => i.collected).length;
+        if (collected >= this.items.length && !this.autoSwitchEnabled) {
+            this.autoSwitchEnabled = true;
+            addLog('所有物品已收集，准备前往小屋...', '进度');
+        }
+        if (this.autoSwitchEnabled) {
+            this.autoSwitchTimer += dt;
+            if (this.autoSwitchTimer >= 1.5) {
+                changeScene(lighthouseExteriorScene);
+            }
+        }
+    },
+    draw() {
+        // Beach background image (replaces hand-drawn sky/sand/waves)
+        if (beachBgImg.complete && beachBgImg.naturalWidth > 0) {
+            ctx.drawImage(beachBgImg, 0, 0, W, H);
+        } else {
+            ctx.fillStyle = 'rgb(173,216,230)';
+            ctx.fillRect(0, 0, W, H);
+        }
+        // Title & description with shadow for readability over image
+        ctx.font = '48px "GameFont", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillText('海滩拾物', W/2+2, 62);
+        ctx.fillStyle = 'rgb(30,50,100)';
+        ctx.fillText('海滩拾物', W/2, 60);
+        ctx.font = '22px "GameFont", sans-serif';
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fillText('在海滩上寻找散落的记忆碎片...', W/2+1, 121);
+        ctx.fillStyle = 'rgba(40,40,80,0.9)';
+        ctx.fillText('在海滩上寻找散落的记忆碎片...', W/2, 120);
+        // Items
+        this.items.forEach(item => {
+            if (item.collected) return;
+            const {x, y, w, h} = item.rect;
+            const hovered = item.isHovered();
+            // Draw image with soft mask if available, otherwise draw canvas shape
+            if (item.imageName && beachItemImages[item.imageName] && beachItemImages[item.imageName].complete) {
+                const img = beachItemImages[item.imageName];
+                // Draw item image with soft elliptical mask (removes rectangular background feel)
+                ctx.save();
+                // Create elliptical clip path slightly larger than item
+                ctx.beginPath();
+                ctx.ellipse(x + w/2, y + h/2, w/2 + 4, h/2 + 4, 0, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.drawImage(img, x, y, w, h);
+                ctx.restore();
+                // Soft shadow under item (makes it look like sitting on sand)
+                ctx.fillStyle = 'rgba(0,0,0,0.15)';
+                ctx.beginPath();
+                ctx.ellipse(x + w/2 + 3, y + h/2 + 5, w/2, h/3, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // Hover border (ellipse shape)
+                if (hovered) {
+                    ctx.strokeStyle = 'rgba(255,255,200,0.7)'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.ellipse(x + w/2, y + h/2, w/2 + 4, h/2 + 4, 0, 0, Math.PI * 2); ctx.stroke();
+                }
+            } else {
+                // Canvas-drawn items for 信 and 日记
+                if (item.name === '信') {
+                    ctx.fillStyle = 'rgb(250,250,240)'; ctx.fillRect(x, y, w, h);
+                    ctx.strokeStyle = 'rgb(200,200,190)'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+                    ctx.beginPath(); ctx.moveTo(x+5,y+h/2); ctx.lineTo(x+w-5,y+h/2); ctx.strokeStyle='rgb(220,220,210)'; ctx.stroke();
+                    ctx.fillStyle = 'rgb(180,30,30)'; ctx.beginPath(); ctx.arc(x+w-12, y+h-12, 6, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = 'rgb(220,50,50)'; ctx.beginPath(); ctx.arc(x+w-12, y+h-12, 4, 0, Math.PI*2); ctx.fill();
+                } else if (item.name === '日记') {
+                    ctx.fillStyle = 'rgb(139,90,43)'; ctx.fillRect(x, y, w, h);
+                    ctx.strokeStyle = 'rgb(101,67,33)'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+                    ctx.fillStyle = 'rgb(101,67,33)'; ctx.fillRect(x, y, 8, h);
+                    ctx.fillStyle = 'rgb(218,165,32)'; ctx.fillRect(x+w-10, y+h/2-5, 8, 10);
+                    ctx.fillStyle = 'rgb(255,215,0)'; ctx.beginPath(); ctx.arc(x+w-6, y+h/2, 2, 0, Math.PI*2); ctx.fill();
+                } else {
+                    ctx.fillStyle = `rgb(${item.color[0]},${item.color[1]},${item.color[2]})`; ctx.fillRect(x, y, w, h);
+                    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+                }
+                if (hovered) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x, y, w, h);
+                    ctx.strokeStyle = 'rgba(255,255,200,0.6)'; ctx.lineWidth = 2; ctx.strokeRect(x-3, y-3, w+6, h+6);
+                }
+            }
+            // Hover label
+            if (hovered) {
+                ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                ctx.fillRect(x-5, y-28, w+10, 22);
+                drawText(item.name, 18, x+w/2, y-17, '#fff');
+            }
+        });
+        // Collected list (semi-transparent bg for readability)
+        let ly = 180;
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.roundRect(8, ly-18, 160, 35+this.items.length*30, 8); ctx.fill();
+        drawText('已收集物品:', 22, 20, ly, 'rgb(30,30,80)', 'left');
+        const collItems = this.items.filter(i => i.collected);
+        const uncItems = this.items.filter(i => !i.collected);
+        collItems.forEach((item, i) => drawText(`✓ ${item.name}`, 20, 30, ly+35+i*30, 'rgb(0,120,0)', 'left'));
+        uncItems.forEach((item, i) => drawText(`○ ${item.name}`, 20, 30, ly+35+(collItems.length+i)*30, 'rgb(80,80,80)', 'left'));
+        // Status
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.beginPath(); ctx.roundRect(130, 44, 150, 32, 8); ctx.fill();
+        drawText(`已收集 ${collItems.length}/${this.items.length}`, 22, 205, 60, 'rgb(30,50,100)');
+        // Hint
+        if (this.autoSwitchEnabled) {
+            const rem = Math.max(0, 1.5 - this.autoSwitchTimer);
+            drawText(`即将前往下一个场景... ${rem.toFixed(1)}秒`, 28, W/2, H-100, 'rgb(255,100,0)');
+        } else if (collItems.length < this.items.length) {
+            drawText('点击物品收集它们', 20, W/2, H-80, 'rgb(100,100,100)');
+        }
+        this.particles.draw();
+        // 返回箭头（左上角）
+        drawBackArrow(this.backBtnHover);
+        drawLogPanel();
+        // 左下角小女孩
+        drawGirlBottomLeft(260);
+    }
+};
+
+// ==================== 灯塔小屋全貌场景 ====================
+const lighthouseExteriorScene = {
+    enterButtonHover: false,
+    enterButton: {x: (W-300)/2, y: 530, w: 300, h: 70},
+    particles: new ParticleSystem(),
+    backBtnHover: false,
+    enter() {
+        this.particles.clear();
+        this.backBtnHover = false;
+        addLog('来到灯塔小屋前...', '系统');
+    },
+    exit() {},
+    handleEvent() {
+        // 返回箭头悬停检测
+        this.backBtnHover = isMouseOver(backBtnRect);
+        
+        // 返回箭头点击 - 返回海滩场景
+        if (game.clicked && this.backBtnHover) {
+            audioManager.playClick();
+            changeScene(beachScene);
+            return;
+        }
+        
+        if (game.clicked && isMouseOver(this.enterButton)) {
+            changeScene(cottageScene);
+        }
+        this.enterButtonHover = isMouseOver(this.enterButton);
+    },
+    update(dt) {
+        this.particles.update(dt);
+        if (Math.random() < 0.3 * dt * 10) {
+            this.particles.emitSunlight(Math.random() * W, Math.random() * 200, 1);
+        }
+    },
+    draw() {
+        // Draw background image (scaled to fill canvas)
+        if (cottageExteriorImage.complete && cottageExteriorImage.naturalWidth > 0) {
+            ctx.drawImage(cottageExteriorImage, 0, 0, W, H);
+        } else {
+            ctx.fillStyle = 'rgb(135,206,235)';
+            ctx.fillRect(0, 0, W, H);
+        }
+        // Semi-transparent overlay at bottom for button area
+        const grad = ctx.createLinearGradient(0, H - 250, 0, H);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.55)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, H - 250, W, 250);
+
+        // Scene title with shadow
+        ctx.font = '52px "GameFont", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillText('灯塔小屋', W/2 + 3, 48);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('灯塔小屋', W/2, 45);
+
+        // Subtitle
+        ctx.font = '24px "GameFont", sans-serif';
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fillText('整理故事，点亮灯塔', W/2 + 2, 97);
+        ctx.fillStyle = 'rgb(255,255,230)';
+        ctx.fillText('整理故事，点亮灯塔', W/2, 95);
+
+        // Enter button
+        const btn = this.enterButton;
+        const hover = this.enterButtonHover;
+        if (hover) {
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.roundRect(btn.x+4, btn.y+4, btn.w, btn.h, 12); ctx.fill();
+        }
+        ctx.fillStyle = hover ? 'rgb(255,180,60)' : 'rgb(230,150,40)';
+        ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 12); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 12); ctx.stroke();
+        // Button text with shadow for readability
+        ctx.font = '30px "GameFont", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillText('进入小屋整理书籍', btn.x + btn.w/2 + 2, btn.y + btn.h/2 + 2);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('进入小屋整理书籍', btn.x + btn.w/2, btn.y + btn.h/2);
+
+        this.particles.draw();
+        // 返回箭头（左上角）
+        drawBackArrow(this.backBtnHover);
+        drawLogPanel();
+    }
+};
+
+// ==================== 小屋场景 ====================
+const cottageScene = {
+    books: [
+        new Book('红色日记', '一段关于勇气的记忆', 160, 160, 45, 65, [220,50,50],
+            {title:'爷爷的回忆', text:'爷爷的日记片段：\n"1975年的夏天，灯塔迎来了它的新看守人。老李那件洗得发白的蓝衬衫，总在风里飘动。"\n\n"我们在蓝天下立下誓言，要像守护灯塔一样守护那些『漂洋过海的故事』。"'}),
+        new Book('蓝色笔记', '一段关于友情的记忆', 420, 162, 42, 60, [50,100,220],
+            {title:'守塔人的心声', text:'老李的信件：\n"女儿离开了，灯塔的光也熄灭了。那晚的灯，是我最后一次为她点亮。"\n\n"后来我把思念折进纸鹤，挂在窗前，等她回来……"'}),
+        new Book('绿色手册', '一段关于希望的记忋', 630, 161, 48, 62, [50,180,50],
+            {title:'约定的夏日', text:'泛黄的照片背面：\n"每年夏日，把捡到的故事放回书架。"\n\n"直到时间的尽头……"'}),
+    ],
+    shelves: {
+        red: {x:80, y:235, w:860, h:80},
+        blue: {x:80, y:420, w:860, h:80},
+        green: {x:80, y:610, w:860, h:80},
+    },
+    decoBooks: null,
+    _initDecoBooks() {
+        const tagW = 55;
+        const configs = {
+            red: [
+                {name:'旧年鉴', color:[180,60,60], w:16},
+                {name:'诗集', color:[160,70,50], w:14},
+                {name:'回忆录', color:[140,45,45], w:18},
+                {name:'航海志', color:[190,80,70], w:15},
+                {name:'信札', color:[170,55,55], w:13},
+                {name:'灯塔志', color:[155,50,50], w:14},
+                {name:'风物考', color:[175,65,60], w:16},
+                {name:'潮信录', color:[145,48,48], w:15},
+            ],
+            blue: [
+                {name:'潮汐表', color:[50,70,180], w:17},
+                {name:'星图', color:[60,80,160], w:14},
+                {name:'灯塔日志', color:[40,60,190], w:20},
+                {name:'气象簿', color:[70,90,170], w:15},
+                {name:'海图集', color:[55,75,175], w:16},
+                {name:'航道志', color:[65,85,155], w:14},
+            ],
+            green: [
+                {name:'植物志', color:[40,150,60], w:16},
+                {name:'草药集', color:[60,130,50], w:18},
+                {name:'园艺册', color:[50,160,70], w:14},
+                {name:'自然记', color:[70,140,55], w:17},
+                {name:'花谱', color:[45,170,65], w:13},
+                {name:'标本录', color:[55,135,50], w:15},
+                {name:'海藻图鉴', color:[65,145,58], w:18},
+                {name:'鸟雀志', color:[48,155,62], w:14},
+                {name:'四季簿', color:[58,128,52], w:16},
+            ],
+        };
+        this.decoBooks = {};
+        this.decoItems = {};
+        for (const [shelfName, shelfRect] of Object.entries(this.shelves)) {
+            const books = [];
+            let xOff = shelfRect.x + 8 + tagW;
+            const bookH = shelfRect.h - 6;
+            const bookY = shelfRect.y + 3;
+            for (const cfg of configs[shelfName]) {
+                books.push({x: xOff, y: bookY, w: cfg.w, h: bookH, color: cfg.color, name: cfg.name});
+                xOff += cfg.w + 3;
+            }
+            this.decoBooks[shelfName] = books;
+        }
+        // Decorative items: clock on red, crane on blue, cactus on green
+        const redShelf = this.shelves.red, blueShelf = this.shelves.blue, greenShelf = this.shelves.green;
+        const redEndX = this.decoBooks.red[this.decoBooks.red.length - 1].x + this.decoBooks.red[this.decoBooks.red.length - 1].w;
+        const blueEndX = this.decoBooks.blue[this.decoBooks.blue.length - 1].x + this.decoBooks.blue[this.decoBooks.blue.length - 1].w;
+        const greenEndX = this.decoBooks.green[this.decoBooks.green.length - 1].x + this.decoBooks.green[this.decoBooks.green.length - 1].w;
+        this.decoItems = {
+            red: {type: 'clock', cx: 880, cy: redShelf.y + redShelf.h / 2 - 2, size: redShelf.h - 8},
+            blue: {type: 'crane', cx: 870, cy: blueShelf.y + blueShelf.h / 2 + 3, size: blueShelf.h - 12},
+            green: {type: 'cactus', cx: 885, cy: greenShelf.y + greenShelf.h / 2 - 1, size: greenShelf.h - 6},
+        };
+    },
+    placedBooks: [],
+    draggingBook: null,
+    brightness: 0.7,
+    baseBrightness: 0.7,
+    windowBrightness: 0.5,
+    workbenchVisible: false,
+    workbenchHover: false,
+    workbenchRect: {x:262, y:695, w:500, h:60},
+    particles: new ParticleSystem(),
+    bookMemoryVisible: false,
+    currentBookMemory: null,
+    memoryFragmentVisible: false,
+    memoryStage: 0,
+    memoryText: '',
+    memoryTitle: '记忆碎片',
+    memoryPanelRect: {x:220, y:150, w:680, h:450},
+    bookMemoryRect: {x:180, y:150, w:700, h:400},
+    windowRect: {x:870, y:20, w:120, h:100},
+    backBtnHover: false,
+    enter() {
+        this.placedBooks = [];
+        this.draggingBook = null;
+        this.brightness = 0.7; this.windowBrightness = 0.5;
+        this.workbenchVisible = false;
+        this.bookMemoryVisible = false; this.currentBookMemory = null;
+        this.memoryFragmentVisible = false; this.memoryStage = 0;
+        this.books.forEach(b => { b.isPlaced = false; b.isDragging = false; b.memoryShown = false; b.placedSpineW = null; b.placedSpineH = null; });
+        this.particles.clear();
+        this._initDecoBooks();
+        this.backBtnHover = false;
+        addLog('进入小屋场景', '系统');
+    },
+    exit() {},
+    handleEvent() {
+        // 返回箭头悬停检测
+        this.backBtnHover = isMouseOver(backBtnRect);
+        
+        // 返回箭头点击 - 返回灯塔外观场景
+        if (game.clicked && this.backBtnHover) {
+            audioManager.playClick();
+            changeScene(lighthouseExteriorScene);
+            return;
+        }
+        
+        // Book memory panel
+        if (this.bookMemoryVisible) {
+            if (game.clicked) { this.bookMemoryVisible = false; this.currentBookMemory = null; }
+            return;
+        }
+        // Memory fragment panel
+        if (this.memoryFragmentVisible) {
+            if (game.clicked) {
+                this.memoryStage++;
+                this._updateMemoryText();
+                if (this.memoryStage >= 6) {
+                    this.memoryFragmentVisible = false; this.memoryStage = 0;
+                    changeScene(endScene);
+                }
+            }
+            return;
+        }
+        if (game.mouseDown && !game.clicked) {
+            // Dragging
+            if (this.draggingBook) {
+                this.draggingBook.updateDrag(game.mouseX, game.mouseY);
+            }
+        }
+        if (game.clicked) {
+            // Try to start drag
+            for (const book of this.books) {
+                if (!book.isPlaced && book.startDrag(game.mouseX, game.mouseY)) {
+                    this.draggingBook = book;
+                    return;
+                }
+            }
+            // Workbench click
+            if (this.workbenchVisible && isMouseOver(this.workbenchRect)) {
+                if (game.inventory.length >= 3) {
+                    this.memoryFragmentVisible = true;
+                    this.memoryStage = 1;
+                    this.memoryText = '你拥有了三件记忆物品\n\n点击继续查看...';
+                    addLog('打开了记忆面板', '记忆');
+                    audioManager.playMemory();
+                    this.particles.emitSparkle(this.memoryPanelRect.x + this.memoryPanelRect.w/2, this.memoryPanelRect.y + this.memoryPanelRect.h/2, 20);
+                }
+                return;
+            }
+
+        }
+        // End drag on mouse up
+        if (!game.mouseDown && this.draggingBook) {
+            const bk = this.draggingBook;
+            let bookColor = null;
+            if (bk.color[0] > 150) bookColor = 'red';
+            else if (bk.color[2] > 150) bookColor = 'blue';
+            else if (bk.color[1] > 150) bookColor = 'green';
+            if (bookColor && rectsOverlap(bk.rect, this.shelves[bookColor])) {
+                const shelf = this.shelves[bookColor];
+                const shelfH = shelf.h - 6;
+                const spineW = 22;
+                const spineH = shelfH;
+                let decoEndX = shelf.x + 8 + 55;
+                if (this.decoBooks && this.decoBooks[bookColor]) {
+                    for (const d of this.decoBooks[bookColor]) {
+                        decoEndX = Math.max(decoEndX, d.x + d.w + 3);
+                    }
+                }
+                const placeX = decoEndX + 5;
+                const placeY = shelf.y + 3;
+                bk.placeOnShelf(placeX, placeY, spineW, spineH);
+                this.placedBooks.push(bk);
+                game.books_sorted++;
+                game.memory_pieces[`记忆_${bk.name}`] = bk.description;
+                addLog(`整理了《${bk.name}》`, '进度');
+                audioManager.playBookPlace();
+                this.brightness = Math.min(1, this.baseBrightness + this.placedBooks.length * 0.1);
+                this.windowBrightness = Math.min(1, 0.5 + this.placedBooks.length * 0.17);
+                this.particles.emitDust(bk.rect.x + bk.rect.w/2, bk.rect.y + bk.rect.h/2, 10);
+                if (bk.memoryContent && !bk.memoryShown) {
+                    bk.memoryShown = true;
+                    this.bookMemoryVisible = true;
+                    this.currentBookMemory = bk.memoryContent;
+                    addLog(`解锁了《${bk.name}》的记忆`, '记忆');
+                    audioManager.playMemory();
+                }
+            }
+            bk.endDrag();
+            this.draggingBook = null;
+            if (this.placedBooks.length >= 3) {
+                this.workbenchVisible = true;
+                addLog('所有书籍整理完毕，工作台出现！', '进度');
+            }
+        }
+
+        this.workbenchHover = this.workbenchVisible && isMouseOver(this.workbenchRect);
+    },
+    _updateMemoryText() {
+        const stages = {
+            2: () => { const item = game.inventory.find(i => i.name === '信'); return `【第一块碎片：信件】\n\n${item ? item.memoryText : '信件已经模糊不清...'}\n\n点击继续...`; },
+            3: () => { const item = game.inventory.find(i => i.name === '日记'); return `【第二块碎片：日记】\n\n${item ? item.memoryText : '日记的纸张已经泛黄...'}\n\n点击继续...`; },
+            4: () => { const item = game.inventory.find(i => i.name === '照片'); return `【第三块碎片：照片】\n\n${item ? item.memoryText : '照片的边缘已经破损...'}\n\n点击继续...`; },
+            5: () => `【拼凑的真相】\n\n原来他们每年都相约，但从未实现。\n\n爷爷的遗憾，是『没能到来』\n守塔人的遗憾，是『没能离开』\n\n而你在整理故事的同时，也整理了自己的心情。\n\n点击关闭...`,
+        };
+        if (stages[this.memoryStage]) this.memoryText = stages[this.memoryStage]();
+        this.particles.emitSparkle(this.memoryPanelRect.x + this.memoryPanelRect.w/2, this.memoryPanelRect.y + this.memoryPanelRect.h/2, 15);
+    },
+    update(dt) {
+        this.particles.update(dt);
+        if (this.brightness > 0.8) {
+            if (Math.random() < 0.8 * dt * 10) {
+                this.particles.emitSunlight(this.windowRect.x + Math.random()*this.windowRect.w, this.windowRect.y + Math.random()*this.windowRect.h, 1);
+            }
+        } else if (this.brightness < 0.75) {
+            if (Math.random() < 0.2 * dt * 10) {
+                this.particles.emitDust(Math.random()*W, Math.random()*H, 1);
+            }
+        }
+    },
+    draw() {
+        // Upper wall area with brightness
+        const br = this.brightness;
+        const wallBottom = 150;
+        ctx.fillStyle = `rgb(${Math.floor(139*br)},${Math.floor(90*br)},${Math.floor(43*br)})`;
+        ctx.fillRect(0, 0, W, wallBottom);
+        // Wall texture
+        const wc = [Math.floor(120*br), Math.floor(75*br), Math.floor(35*br)];
+        for (let x = 0; x < W; x += 40) {
+            ctx.strokeStyle = `rgb(${wc[0]},${wc[1]},${wc[2]})`; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, wallBottom); ctx.stroke();
+            if (x % 80 === 0) {
+                ctx.strokeStyle = `rgb(${Math.floor(wc[0]*0.8)},${Math.floor(wc[1]*0.8)},${Math.floor(wc[2]*0.8)})`; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(x+20, 0); ctx.lineTo(x+20, wallBottom); ctx.stroke();
+            }
+        }
+        // Bookshelf image (lower area)
+        if (bookshelfImg.complete && bookshelfImg.naturalWidth > 0) {
+            ctx.drawImage(bookshelfImg, 0, wallBottom, W, H - wallBottom);
+        } else {
+            ctx.fillStyle = `rgb(${Math.floor(100*br)},${Math.floor(65*br)},${Math.floor(30*br)})`;
+            ctx.fillRect(0, wallBottom, W, H - wallBottom);
+        }
+        // Window
+        const wr = this.windowRect;
+        const frameC = [Math.floor(80*br), Math.floor(50*br), Math.floor(25*br)];
+        ctx.fillStyle = `rgb(${frameC[0]},${frameC[1]},${frameC[2]})`;
+        ctx.fillRect(wr.x-5, wr.y-5, wr.w+10, wr.h+10);
+        const wb = this.windowBrightness;
+        const gr = Math.floor(135*wb + 255*(1-wb)*0.3);
+        const gg = Math.floor(206*wb + 255*(1-wb)*0.4);
+        const gb = Math.floor(235*wb + 255*(1-wb)*0.5);
+        ctx.fillStyle = `rgb(${gr},${gg},${gb})`;
+        ctx.fillRect(wr.x, wr.y, wr.w, wr.h);
+        ctx.strokeStyle = `rgb(${frameC[0]},${frameC[1]},${frameC[2]})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(wr.x+wr.w/2, wr.y); ctx.lineTo(wr.x+wr.w/2, wr.y+wr.h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(wr.x, wr.y+wr.h/2); ctx.lineTo(wr.x+wr.w, wr.y+wr.h/2); ctx.stroke();
+        // Sun in window
+        const sb = wb;
+        ctx.fillStyle = `rgb(${Math.floor(255*sb+200*(1-sb))},${Math.floor(200*sb+150*(1-sb))},${Math.floor(100*sb+50*(1-sb))})`;
+        ctx.beginPath(); ctx.arc(wr.x+wr.w-20, wr.y+20, 10, 0, Math.PI*2); ctx.fill();
+        // Mountain in window
+        ctx.fillStyle = `rgb(${Math.floor(100*wb)},${Math.floor(150*wb)},${Math.floor(100*wb)})`;
+        ctx.beginPath(); ctx.moveTo(wr.x+10, wr.y+wr.h-10); ctx.lineTo(wr.x+wr.w/2, wr.y+wr.h-40); ctx.lineTo(wr.x+wr.w-10, wr.y+wr.h-10); ctx.closePath(); ctx.fill();
+        // Window glow
+        if (this.windowBrightness > 0.7) {
+            const gi = (this.windowBrightness - 0.7) / 0.3;
+            ctx.fillStyle = `rgba(255,255,200,${0.4*gi})`;
+            ctx.fillRect(wr.x-20, wr.y-20, wr.w+40, wr.h+40);
+        }
+        // Shelf row indicators (small color tags only, no overlay)
+        const shelfColors = {red:[200,80,80], blue:[80,80,200], green:[80,180,80]};
+        const shelfNames = {red:'RED', blue:'BLUE', green:'GREEN'};
+        for (const [name, rect] of Object.entries(this.shelves)) {
+            const c = shelfColors[name];
+            // Small color tag on the left edge
+            ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},0.85)`;
+            ctx.beginPath(); ctx.roundRect(rect.x + 8, rect.y + rect.h/2 - 11, 44, 22, 5); ctx.fill();
+            ctx.font = 'bold 13px "GameFont", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fff';
+            ctx.fillText(shelfNames[name], rect.x + 30, rect.y + rect.h/2);
+            // Decorative books
+            if (this.decoBooks && this.decoBooks[name]) {
+                for (const d of this.decoBooks[name]) {
+                    drawDecoBook(d.x, d.y, d.w, d.h, d.color, d.name);
+                }
+            }
+            // Decorative items
+            if (this.decoItems && this.decoItems[name]) {
+                const item = this.decoItems[name];
+                if (item.type === 'clock') drawClock(item.cx, item.cy, item.size);
+                else if (item.type === 'crane') drawCrane(item.cx, item.cy, item.size);
+                else if (item.type === 'cactus') drawCactus(item.cx, item.cy, item.size);
+            }
+        }
+        // Placed books
+        this.placedBooks.forEach(b => b.draw());
+        // Unplaced books (not dragging)
+        this.books.forEach(b => { if (!b.isPlaced && !b.isDragging) b.draw(); });
+        // Dragging book
+        if (this.draggingBook) this.draggingBook.draw();
+        // Workbench (bottom overlay)
+        if (this.workbenchVisible) {
+            const wb2 = this.workbenchRect;
+            ctx.fillStyle = this.workbenchHover ? 'rgba(180,140,100,0.92)' : 'rgba(140,100,60,0.88)';
+            ctx.beginPath(); ctx.roundRect(wb2.x, wb2.y, wb2.w, wb2.h, 10); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(wb2.x, wb2.y, wb2.w, wb2.h, 10); ctx.stroke();
+            drawText('工作台 - 点击查看记忆', 24, wb2.x+wb2.w/2, wb2.y+wb2.h/2, '#fff');
+        }
+        // Title
+        drawText('灯塔小屋', 48, W/2, 40, `rgb(${Math.floor(255*br)},${Math.floor(255*br)},${Math.floor(200*br)})`);
+        drawText(this.workbenchVisible ? '整理完成！点击工作台查看记忆' : '拖动书籍到对应颜色的书架上', 22, W/2, 100, `rgb(${Math.floor(255*br)},${Math.floor(255*br)},${Math.floor(255*br)})`);
+        drawText(`已整理: ${this.placedBooks.length} / ${this.books.length}`, 18, 900, 140, `rgb(${Math.floor(255*br)},${Math.floor(255*br)},${Math.floor(200*br)})`, 'right');
+        // Brightness bar (bottom-left corner)
+        const bbx=20, bby=H-40, bbw=140, bbh=12;
+        ctx.fillStyle = 'rgb(50,50,50)'; ctx.fillRect(bbx, bby, bbw, bbh);
+        const fillW = Math.floor(bbw * this.brightness);
+        const barC = [Math.floor(100+155*br), Math.floor(100+155*br), Math.floor(50+205*br)];
+        ctx.fillStyle = `rgb(${barC[0]},${barC[1]},${barC[2]})`; ctx.fillRect(bbx, bby, fillW, bbh);
+        ctx.strokeStyle = 'rgb(200,200,200)'; ctx.lineWidth = 2; ctx.strokeRect(bbx, bby, bbw, bbh);
+        drawText(`亮度: ${Math.floor(this.brightness*100)}%`, 14, bbx+bbw+8, bby+bbh/2, 'rgb(200,200,200)', 'left');
+        // 返回箭头（左上角）
+        drawBackArrow(this.backBtnHover);
+        // Book memory panel
+        if (this.bookMemoryVisible && this.currentBookMemory) {
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            ctx.fillRect(0, 0, W, H);
+            const pmr = this.bookMemoryRect;
+            ctx.fillStyle = 'rgb(40,35,55)';
+            ctx.fillRect(pmr.x, pmr.y, pmr.w, pmr.h);
+            ctx.strokeStyle = 'rgb(200,180,255)'; ctx.lineWidth = 4;
+            ctx.strokeRect(pmr.x, pmr.y, pmr.w, pmr.h);
+            // Corner decorations
+            const cs = 20;
+            [[pmr.x,pmr.y,1,1],[pmr.x+pmr.w,pmr.y,-1,1],[pmr.x,pmr.y+pmr.h,1,-1],[pmr.x+pmr.w,pmr.y+pmr.h,-1,-1]].forEach(([cx,cy,dx,dy]) => {
+                ctx.strokeStyle = 'rgb(255,215,0)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+dx*cs,cy+dy*cs); ctx.stroke();
+            });
+            const mem = this.currentBookMemory;
+            let titleColor = 'rgb(180,255,180)';
+            if (mem.title.includes('爷爷')) titleColor = 'rgb(255,180,150)';
+            else if (mem.title.includes('守塔人')) titleColor = 'rgb(150,200,255)';
+            drawText(mem.title, 32, pmr.x+pmr.w/2, pmr.y+50, titleColor);
+            ctx.strokeStyle = 'rgb(200,180,255)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(pmr.x+50, pmr.y+90); ctx.lineTo(pmr.x+pmr.w-50, pmr.y+90); ctx.stroke();
+            // 文字自动换行
+            ctx.font = '22px "GameFont", sans-serif';
+            ctx.fillStyle = 'rgb(240,240,240)';
+            ctx.textAlign = 'center';
+            const lines = mem.text.split('\n');
+            let yOff = 120;
+            const maxWidth = pmr.w - 80;
+            for (const line of lines) {
+                if (!line.trim()) { yOff += 20; continue; }
+                // 检查是否需要换行
+                const textWidth = ctx.measureText(line).width;
+                if (textWidth <= maxWidth) {
+                    ctx.fillText(line, pmr.x + pmr.w/2, pmr.y + yOff);
+                    yOff += 32;
+                } else {
+                    // 需要换行，按字符分割
+                    let currentLine = '';
+                    for (const char of line) {
+                        const testLine = currentLine + char;
+                        if (ctx.measureText(testLine).width > maxWidth) {
+                            ctx.fillText(currentLine, pmr.x + pmr.w/2, pmr.y + yOff);
+                            yOff += 32;
+                            currentLine = char;
+                        } else {
+                            currentLine = testLine;
+                        }
+                    }
+                    if (currentLine) {
+                        ctx.fillText(currentLine, pmr.x + pmr.w/2, pmr.y + yOff);
+                        yOff += 32;
+                    }
+                }
+            }
+            drawText('点击继续...', 18, pmr.x+pmr.w/2, pmr.y+pmr.h-35, 'rgb(150,150,150)');
+            // 小女孩在回忆面板左侧，高度与面板一致
+            if (girlImg.complete && girlImg.naturalWidth > 0) {
+                const gh = pmr.h;
+                const gw = Math.round(gh * girlImg.naturalWidth / girlImg.naturalHeight);
+                ctx.drawImage(girlImg, pmr.x - gw, pmr.y, gw, gh);
+            }
+        }
+        // Memory fragment panel
+        if (this.memoryFragmentVisible) {
+            ctx.fillStyle = 'rgba(0,0,0,0.75)';
+            ctx.fillRect(0, 0, W, H);
+            const mpr = this.memoryPanelRect;
+            ctx.fillStyle = 'rgb(50,40,60)';
+            ctx.fillRect(mpr.x, mpr.y, mpr.w, mpr.h);
+            ctx.strokeStyle = 'rgb(200,180,255)'; ctx.lineWidth = 4;
+            ctx.strokeRect(mpr.x, mpr.y, mpr.w, mpr.h);
+            const cs = 20;
+            [[mpr.x,mpr.y,1,1],[mpr.x+mpr.w,mpr.y,-1,1],[mpr.x,mpr.y+mpr.h,1,-1],[mpr.x+mpr.w,mpr.y+mpr.h,-1,-1]].forEach(([cx,cy,dx,dy]) => {
+                ctx.strokeStyle = 'rgb(255,215,0)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+dx*cs,cy+dy*cs); ctx.stroke();
+            });
+            drawText(this.memoryTitle, 36, mpr.x+mpr.w/2, mpr.y+40, 'rgb(255,255,200)');
+            ctx.strokeStyle = 'rgb(200,180,255)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(mpr.x+50, mpr.y+75); ctx.lineTo(mpr.x+mpr.w-50, mpr.y+75); ctx.stroke();
+            const lines = this.memoryText.split('\n');
+            let yOff = 110;
+            lines.forEach(line => {
+                if (line.trim()) { drawText(line, 22, mpr.x+mpr.w/2, mpr.y+yOff, 'rgb(230,230,230)'); yOff += 35; }
+                else yOff += 20;
+            });
+            if (this.memoryStage >= 2 && this.memoryStage <= 4) {
+                drawText(`第 ${this.memoryStage-1} / 3 块碎片`, 18, mpr.x+mpr.w/2, mpr.y+mpr.h-50, 'rgb(180,180,180)');
+            }
+            const hints = {1:'点击查看记忆', 2:'点击继续', 3:'点击继续', 4:'点击继续', 5:'点击关闭'};
+            drawText(hints[this.memoryStage] || '点击继续', 18, mpr.x+mpr.w/2, mpr.y+mpr.h-25, 'rgb(150,150,150)');
+            // 小女孩在回忆面板左侧，高度与面板一致
+            if (girlImg.complete && girlImg.naturalWidth > 0) {
+                const gh = mpr.h;
+                const gw = Math.round(gh * girlImg.naturalWidth / girlImg.naturalHeight);
+                ctx.drawImage(girlImg, mpr.x - gw, mpr.y, gw, gh);
+            }
+        }
+        this.particles.draw();
+        drawLogPanel();
+    }
+};
+
+// ==================== 结局场景 ====================
+const endScene = {
+    stars: [],
+    endStage: 0,
+    playerChoice: null,
+    animationTimer: 0,
+    currentBgColor: [10, 15, 40],
+    targetBgColor: [10, 15, 40],
+    letterButton: {x:0,y:450,w:280,h:70},
+    photoButton: {x:0,y:450,w:280,h:70},
+    nothingButton: {x:0,y:450,w:280,h:70},
+    restartButton: {x:(W-220)/2, y:650, w:220, h:60},
+    letterHover: false, photoHover: false, nothingHover: false, restartHover: false,
+    backBtnHover: false,
+    init() {
+        this.stars = [];
+        for (let i = 0; i < 150; i++) {
+            this.stars.push({x: Math.floor(Math.random()*W), y: Math.floor(Math.random()*H), size: 1+Math.floor(Math.random()*3), brightness: 150+Math.floor(Math.random()*105)});
+        }
+        // Calculate button positions
+        const bw = 280, bh = 70, bs = 20;
+        const tw = bw*3 + bs*2;
+        const sx = (W - tw) / 2;
+        this.letterButton = {x:sx, y:450, w:bw, h:bh};
+        this.photoButton = {x:sx+bw+bs, y:450, w:bw, h:bh};
+        this.nothingButton = {x:sx+(bw+bs)*2, y:450, w:bw, h:bh};
+    },
+    enter() {
+        this.animationTimer = 0; this.endStage = 0; this.playerChoice = null;
+        this.currentBgColor = [10,15,40]; this.targetBgColor = [10,15,40];
+        this.backBtnHover = false;
+        addLog('进入结局场景', '系统');
+    },
+    exit() {},
+    handleEvent() {
+        // 返回箭头悬停检测
+        this.backBtnHover = isMouseOver(backBtnRect);
+        
+        // 返回箭头点击 - 返回小屋场景
+        if (game.clicked && this.backBtnHover) {
+            audioManager.playClick();
+            changeScene(cottageScene);
+            return;
+        }
+        
+        if (this.endStage === 1 && game.clicked) {
+            if (isMouseOver(this.letterButton)) { this.playerChoice = 'letter'; this._makeChoice(); }
+            else if (isMouseOver(this.photoButton)) { this.playerChoice = 'photo'; this._makeChoice(); }
+            else if (isMouseOver(this.nothingButton)) { this.playerChoice = 'nothing'; this._makeChoice(); }
+        }
+        if (this.endStage === 2 && game.clicked && isMouseOver(this.restartButton)) {
+            game.inventory = []; game.memory_pieces = {}; game.books_sorted = 0;
+            game.log_entries = []; addLog('游戏日志', '系统'); addLog('记录你的冒险历程', '提示');
+            changeScene(titleScene);
+        }
+        this.letterHover = this.endStage === 1 && isMouseOver(this.letterButton);
+        this.photoHover = this.endStage === 1 && isMouseOver(this.photoButton);
+        this.nothingHover = this.endStage === 1 && isMouseOver(this.nothingButton);
+        this.restartHover = this.endStage === 2 && isMouseOver(this.restartButton);
+    },
+    _makeChoice() {
+        const choiceTexts = {letter:'玩家选择了信件 - 带着承诺前行', photo:'玩家选择了照片 - 珍藏温暖回忆', nothing:'玩家选择什么都不放 - 轻装上路'};
+        addLog(choiceTexts[this.playerChoice], '结局');
+        this.targetBgColor = this.playerChoice === 'letter' ? [40,20,20] : this.playerChoice === 'photo' ? [20,30,50] : [30,40,30];
+        this.endStage = 2;
+    },
+    update(dt) {
+        this.animationTimer += dt;
+        // Star twinkle
+        this.stars.forEach(s => {
+            const tw = Math.floor(30 * Math.abs(Math.sin(this.animationTimer * 100 * Math.PI / 180 + s.x)));
+            s.brightness = Math.max(100, Math.min(255, s.brightness + tw - 15));
+        });
+        // Background color transition
+        for (let i = 0; i < 3; i++) {
+            const diff = this.targetBgColor[i] - this.currentBgColor[i];
+            if (Math.abs(diff) > 1) this.currentBgColor[i] += Math.floor(diff * 0.05);
+            else this.currentBgColor[i] = this.targetBgColor[i];
+        }
+        if (this.endStage === 0 && this.animationTimer > 2.0) this.endStage = 1;
+    },
+
+    _drawChoiceBtn(rect, title, subtitle, hover, baseColor) {
+        const c = hover ? baseColor.map(v => Math.min(255,v+40)) : baseColor;
+        if (hover) { ctx.fillStyle = 'rgb(30,30,40)'; ctx.beginPath(); ctx.roundRect(rect.x+5,rect.y+5,rect.w,rect.h,12); ctx.fill(); }
+        ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+        ctx.beginPath(); ctx.roundRect(rect.x,rect.y,rect.w,rect.h,12); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(rect.x,rect.y,rect.w,rect.h,12); ctx.stroke();
+        drawText(title, 28, rect.x+rect.w/2, rect.y+rect.h/2-12, '#fff');
+        drawText(subtitle, 18, rect.x+rect.w/2, rect.y+rect.h/2+18, 'rgb(230,230,230)');
+    },
+    draw() {
+        ctx.fillStyle = `rgb(${this.currentBgColor[0]},${this.currentBgColor[1]},${this.currentBgColor[2]})`;
+        ctx.fillRect(0, 0, W, H);
+        // Stars
+        this.stars.forEach(s => {
+            ctx.fillStyle = `rgb(${s.brightness},${s.brightness},${Math.min(255,s.brightness+30)})`;
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill();
+        });
+        // Lighthouse beam
+        const lp = [W-100, 150];
+        for (let i = 0; i < 5; i++) {
+            ctx.fillStyle = `rgba(255,255,200,${(100-i*20)/255})`;
+            ctx.save(); ctx.translate(lp[0], lp[1]); ctx.rotate(-30 * Math.PI / 180);
+            ctx.fillRect(-10-i*15, 0, 20+i*30, 400);
+            ctx.restore();
+        }
+        // Lighthouse
+        ctx.fillStyle = 'rgb(200,200,200)';
+        ctx.beginPath(); ctx.moveTo(lp[0]-20,lp[1]); ctx.lineTo(lp[0]+20,lp[1]); ctx.lineTo(lp[0]+30,lp[1]+150); ctx.lineTo(lp[0]-30,lp[1]+150); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgb(255,255,100)';
+        ctx.beginPath(); ctx.arc(lp[0], lp[1], 20, 0, Math.PI*2); ctx.fill();
+        // Story text (stage 0)
+        if (this.endStage === 0) {
+            const lines = ["爷爷的遗憾，是'没能到来'", "守塔人的遗憾，是'没能离开'", "而你在整理故事的同时，也整理了自己的心情"];
+            const colors = ['rgb(255,200,150)','rgb(150,200,255)','rgb(200,255,200)'];
+            const sizes = [32, 32, 28];
+            lines.forEach((l,i) => drawText(l, sizes[i], W/2, 250+i*70, colors[i]));
+            ctx.strokeStyle = 'rgb(100,150,200)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(W/2-200, 250+lines.length*70-20); ctx.lineTo(W/2+200, 250+lines.length*70-20); ctx.stroke();
+            drawText('点击下方按钮，做出你的选择...', 24, W/2, 250+lines.length*70+40, 'rgb(200,200,220)');
+        }
+        // Choice interface (stage 1)
+        else if (this.endStage === 1) {
+            drawText('你要将哪件物品放入记忆盒子？', 36, W/2, 200, '#fff');
+            this._drawChoiceBtn(this.letterButton, '信件', '代表承诺', this.letterHover, [200,80,80]);
+            this._drawChoiceBtn(this.photoButton, '照片', '代表回忆', this.photoHover, [80,120,200]);
+            this._drawChoiceBtn(this.nothingButton, '什么都不放', '代表放下', this.nothingHover, [100,150,100]);
+        }
+        // Final ending (stage 2)
+        else if (this.endStage === 2) {
+            const texts = {
+                letter: ['你选择带着承诺继续前行', '那封未寄出的信，成为了你心中的灯塔', '照亮前方的路，温暖每一个寒冷的夜晚'],
+                photo: ['你选择珍藏这份温暖的回忆', '泛黄的照片里，定格了最美好的时光', '每当想起，心中便涌起无限温情'],
+                nothing: ['你选择轻装上路', '放下过去的遗憾，拥抱未来的可能', '空空的盒子，装满了对明天的期待']
+            };
+            const colors = {letter:'rgb(255,180,150)', photo:'rgb(150,200,255)', nothing:'rgb(180,255,180)'};
+            const lines = texts[this.playerChoice];
+            const color = colors[this.playerChoice];
+            lines.forEach((l,i) => drawText(l, i===0?30:26, W/2, 220+i*65, color));
+            ctx.strokeStyle = color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(W/2-200, 220+lines.length*65); ctx.lineTo(W/2+200, 220+lines.length*65); ctx.stroke();
+            drawText('感谢你完成了这段旅程', 22, W/2, 220+lines.length*65+40, 'rgb(180,180,200)');
+            // Restart button
+            const btn = this.restartButton;
+            if (this.restartHover) {
+                ctx.fillStyle = 'rgba(30,30,60,0.5)';
+                ctx.beginPath(); ctx.roundRect(btn.x+5, btn.y+5, btn.w, btn.h, 10); ctx.fill();
+            }
+            ctx.fillStyle = this.restartHover ? 'rgb(80,150,220)' : 'rgb(50,100,180)';
+            ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 10); ctx.fill();
+            ctx.strokeStyle = 'rgb(200,220,255)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 10); ctx.stroke();
+            drawText('重新开始', 32, btn.x+btn.w/2, btn.y+btn.h/2, '#fff');
+        }
+        // 返回箭头（左上角）
+        drawBackArrow(this.backBtnHover);
+    }
+};
+endScene.init();
+
+// ==================== 输入处理 ====================
+canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    game.mouseX = (e.clientX - rect.left) * (W / rect.width);
+    game.mouseY = (e.clientY - rect.top) * (H / rect.height);
+});
+canvas.addEventListener('mousedown', e => {
+    game.mouseDown = true; game.clicked = true;
+});
+canvas.addEventListener('mouseup', e => {
+    game.mouseDown = false;
+});
+// Log toggle button
+canvas.addEventListener('click', e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
+    if (pointInRect(mx, my, {x:10,y:80,w:50,h:50})) {
+        game.log_visible = !game.log_visible;
+    }
+});
+
+// ==================== 游戏主循环 ====================
+addLog('📖 游戏日志', '系统');
+addLog('记录你的冒险历程', '提示');
+changeScene(titleScene);
+
+function gameLoop(timestamp) {
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+    
+    if (game.current_scene) {
+        game.current_scene.handleEvent();
+        game.current_scene.update(dt);
+        ctx.clearRect(0, 0, W, H);
+        game.current_scene.draw();
+    }
+    
+    game.clicked = false;
+    requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
+</script>
+
+<script src="../back-bar.js" data-group="第 7 组" defer></script>
+</body>
+</html>
+
+
+
+

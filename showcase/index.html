@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026春期末项目作品展厅 | 汕头大学《基础编程》</title>
+  <meta name="description" content="汕头大学长江新闻与传播学院《基础编程（AI编程与Python基础）》2026春季学期 20 组期末项目在线交互展厅">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../index.css">
+  <style>
+    .sc-hero {
+      position: relative;
+      z-index: 1;
+      padding: 112px 24px 44px;
+      text-align: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .sc-hero h1 {
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+    .sc-hero .accent {
+      background: var(--grad-accent);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .sc-hero-desc {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      color: var(--text2);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+    .sc-stats {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 28px;
+      padding: 16px 30px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(12px);
+    }
+    .sc-stat-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--emerald);
+      line-height: 1.2;
+    }
+    .sc-stat-lbl {
+      font-size: .8rem;
+      color: var(--text2);
+      margin-top: 2px;
+    }
+
+    .sc-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 24px 84px;
+    }
+    .sc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(10px);
+    }
+    .sc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sc-pill {
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text2);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font: inherit;
+      font-size: .86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .sc-pill:hover {
+      border-color: var(--emerald);
+      color: var(--text);
+    }
+    .sc-pill.active {
+      background: var(--grad-accent);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, .28);
+    }
+    .sc-search-wrap {
+      position: relative;
+      min-width: 240px;
+      flex: 0 1 300px;
+    }
+    .sc-search {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      color: var(--text);
+      font: inherit;
+      font-size: .88rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .sc-search:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: var(--focus-ring);
+    }
+    .sc-search-ico {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .9rem;
+      opacity: .65;
+      pointer-events: none;
+    }
+    .sc-count-hint {
+      font-size: .86rem;
+      color: var(--text2);
+      margin-bottom: 16px;
+    }
+
+    .sc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .sc-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(10px);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .sc-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--emerald);
+      box-shadow: 0 14px 36px rgba(16, 185, 129, .14);
+    }
+    .sc-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sc-group-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, .14);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, .3);
+    }
+    .sc-cat-badge {
+      font-size: .74rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, .12);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, .25);
+    }
+    .sc-title {
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .sc-desc {
+      font-size: .89rem;
+      color: var(--text2);
+      line-height: 1.65;
+    }
+    .sc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .sc-tag {
+      font-size: .74rem;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--text2);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .sc-launch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--grad-accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: .92rem;
+      text-decoration: none;
+      box-shadow: var(--btn-shadow);
+      transition: transform .18s, box-shadow .18s, color .18s;
+    }
+    .sc-launch:hover {
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: var(--btn-shadow-h);
+    }
+    .sc-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px dashed var(--border2);
+      color: var(--text2);
+    }
+    @media (max-width: 640px) {
+      .sc-hero { padding: 94px 16px 28px; }
+      .sc-main { padding: 8px 16px 64px; }
+      .sc-stats { gap: 18px; padding: 14px 18px; }
+      .sc-controls { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">跳转到作品列表</a>
+
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+<div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+<div class="bg-glow bg-glow-3" aria-hidden="true"></div>
+
+<nav class="navbar" id="navbar" role="navigation" aria-label="主导航">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <a href="../index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px">
+        <div class="nav-logo" aria-hidden="true">🐍</div>
+        <span>基础编程</span>
+      </a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="../index.html">← 返回主页</a>
+      <a href="../knowledge-graph.html">知识图谱</a>
+      <a href="../multilayer-graph.html">多元图谱</a>
+      <a href="../snippet-gallery.html">代码片段</a>
+      <a href="./index.html" class="active">作品展厅</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换明亮/暗黑模式" title="切换主题">
+        <div class="theme-toggle-knob" id="themeIcon" aria-hidden="true">🌙</div>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="sc-hero">
+  <div class="section-label">🏆 2026 Spring Final Showcase</div>
+  <h1>期末项目 <span class="accent">在线作品展厅</span></h1>
+  <p class="sc-hero-desc">
+    集中展示汕头大学长江新闻与传播学院《基础编程（AI 编程与 Python 基础）》2026 春季学期全部 20 组同学的期末作品。
+    所有作品已完成静态化打包与隐私脱敏处理，点击任意卡片即可直接在浏览器中在线交互体验。
+  </p>
+  <div class="sc-stats">
+    <div><div class="sc-stat-val">20</div><div class="sc-stat-lbl">参展小组作品</div></div>
+    <div><div class="sc-stat-val">100%</div><div class="sc-stat-lbl">浏览器在线交互</div></div>
+    <div><div class="sc-stat-val">4</div><div class="sc-stat-lbl">应用探索方向</div></div>
+    <div><div class="sc-stat-val">JOU2155B</div><div class="sc-stat-lbl">AI 辅助编程实践</div></div>
+  </div>
+</header>
+
+<main id="main-content" class="sc-main">
+  <div class="sc-controls">
+    <div class="sc-pills" id="categoryPills" role="tablist" aria-label="按类别筛选作品"></div>
+    <div class="sc-search-wrap">
+      <span class="sc-search-ico" aria-hidden="true">🔍</span>
+      <input type="search" id="searchInput" class="sc-search" placeholder="搜索项目名、组号或技术标签..." aria-label="搜索作品">
+    </div>
+  </div>
+
+  <div class="sc-count-hint" id="resultHint">正在显示全部 20 组作品</div>
+  <div class="sc-grid" id="projectGrid"></div>
+</main>
+
+<footer class="footer">
+  <p>本展厅为汕头大学《基础编程》课程学生期末项目展示平台，已按匿名组号脱敏发布。</p>
+  <div class="footer-links">
+    <a href="../index.html">课程主页</a>
+    <a href="../knowledge-graph.html">概念图谱</a>
+    <a href="../multilayer-graph.html">多元图谱</a>
+    <a href="../snippet-gallery.html">实战代码片段</a>
+    <a href="../prompt-engineering.html">AI 防伪指南</a>
+  </div>
+  <p style="margin-top:12px;opacity:.5">&copy; <span data-year>2026</span> 汕头大学 · 长江新闻与传播学院 · CSS Lab</p>
+</footer>
+
+<button class="scroll-top" id="scrollTop" aria-label="回到顶部">↑</button>
+
+<script src="../nav.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const PROJECTS = [
+    {
+      slug: 'group-01',
+      group: '第 01 组',
+      title: '春节档电影口碑分析系统',
+      category: '数据分析与舆情',
+      desc: '采集 2021–2026 年 36 部春节档电影及 14,000+ 条豆瓣短评，提供多年度对比、LDA 负面主题建模与单片口碑检索看板。',
+      tags: ['Pandas', 'ECharts', 'LDA主题建模', 'Static API']
+    },
+    {
+      slug: 'group-02',
+      group: '第 02 组',
+      title: '电影数据分析与可视化平台',
+      category: '数据分析与舆情',
+      desc: '围绕豆瓣高分片单构建的多维度影评分析平台，支持按类型与年份筛选、数据总览仪表板与单部影片详情页浏览。',
+      tags: ['Python', 'Bootstrap', '数据可视化']
+    },
+    {
+      slug: 'group-03',
+      group: '第 03 组',
+      title: '潮食热榜：小红书潮汕美食热度分析',
+      category: '数据分析与舆情',
+      desc: '抓取小红书潮汕美食专题笔记与互动数据，对牛肉火锅、生腌海鲜、粿品等品类进行热度排行与消费趋势可视化呈现。',
+      tags: ['小红书采集', 'ECharts', '内容热度']
+    },
+    {
+      slug: 'group-04',
+      group: '第 04 组',
+      title: '新华社多平台传播效果对比分析',
+      category: '数据分析与舆情',
+      desc: '对比分析新华社微博与微信公众号的发稿频率、文本特征与互动表现，提供综合对比看板及双平台独立数据面板。',
+      tags: ['Chart.js', '微博/微信', '传播矩阵']
+    },
+    {
+      slug: 'group-05',
+      group: '第 05 组',
+      title: '大学生记账统计工具',
+      category: '校园与生活工具',
+      desc: '面向高校学生的轻量化消费管理看板，支持每日签到、五套动态主题皮肤、分类预算预警、成就徽章解锁与数据导出。',
+      tags: ['ECharts', '预算管理', 'LocalStorage']
+    },
+    {
+      slug: 'group-06',
+      group: '第 06 组',
+      title: '广州日报舆情监测与分析面板',
+      category: '数据分析与舆情',
+      desc: '整合 2025.11–2026.06 期间 8,154 篇真实新闻报道，提供情感倾向分布、高频词云、分版面检索与趋势研判视图。',
+      tags: ['ECharts', 'WordCloud', '情感分析']
+    },
+    {
+      slug: 'group-07',
+      group: '第 07 组',
+      title: '拾光灯塔：治愈系交互小游戏',
+      category: '治愈交互与游戏',
+      desc: '从 Pygame 原型完整移植至 HTML5 Canvas 与 Web Audio 的叙事解谜游戏，包含海滩拾物、书架整理与记忆碎片收集。',
+      tags: ['HTML5 Canvas', 'Web Audio', '交互叙事']
+    },
+    {
+      slug: 'group-08',
+      group: '第 08 组',
+      title: '东海岸觅食助手',
+      category: '校园与生活工具',
+      desc: '专为校园三餐选择困难打造的随机觅食抽签器，支持按食堂地点、价格区间筛选与历史记录追踪（含本地持久化存储）。',
+      tags: ['Canvas粒子', '校园工具', 'LocalStorage']
+    },
+    {
+      slug: 'group-09',
+      group: '第 09 组',
+      title: '中国影视圣地巡礼',
+      category: '文化与影视图鉴',
+      desc: '聚合全国经典影视取景地的交互式地图平台，结合 Leaflet 地图点位聚合与统计图表，直观探索电影拍摄地与旅行攻略。',
+      tags: ['Leaflet地图', 'Chart.js', '文化地理']
+    },
+    {
+      slug: 'group-10',
+      group: '第 10 组',
+      title: '追星追剧信息聚合小站',
+      category: '文化与影视图鉴',
+      desc: '面向追剧与演艺资讯爱好者的专题资料库，汇集热门剧集与演员档案图文卡片，支持分类浏览与信息快速检索。',
+      tags: ['HTML5', 'CSS Grid', '资讯聚合']
+    },
+    {
+      slug: 'group-11',
+      group: '第 11 组',
+      title: '南瓜贝贝：小游戏与心理测试大厅',
+      category: '治愈交互与游戏',
+      desc: '集成多款轻量解压小游戏（记忆翻牌、跑酷、消消乐、地牢探险）与趣味人格/依恋心理测试的治愈系交互大厅。',
+      tags: ['12页交互', '小游戏集合', '心理测评']
+    },
+    {
+      slug: 'group-12',
+      group: '第 12 组',
+      title: '喵愈：治愈系情绪记录本',
+      category: '治愈交互与游戏',
+      desc: '以猫咪陪伴为主题的情绪日记本应用，提供情绪日历回溯、纯音乐伴读、多本手账管理与游客模式本地离线记录。',
+      tags: ['情绪日历', '手账交互', 'Web Audio']
+    },
+    {
+      slug: 'group-13',
+      group: '第 13 组',
+      title: 'DDL 倒计时提醒小程序',
+      category: '校园与生活工具',
+      desc: '原作品为微信小程序，展厅版提供高保真 Web 交互模拟器与实机演示视频，支持标题关键词智能分类与四级紧迫度倒计时。',
+      tags: ['微信小程序', '智能分类', 'Web模拟器']
+    },
+    {
+      slug: 'group-14',
+      group: '第 14 组',
+      title: '文案换装助手',
+      category: '校园与生活工具',
+      desc: '围绕多平台传播语境差异设计的文案风格转换与分析工具，协助创作者快速适配社交媒体、新闻通稿与日常交流语体。',
+      tags: ['文本处理', '传播语体', '单页应用']
+    },
+    {
+      slug: 'group-15',
+      group: '第 15 组',
+      title: '闲流焕新：校园闲置撮合与碳排放分析',
+      category: '校园与生活工具',
+      desc: '融合校园二手流转与碳减排测算的 Vue 单页应用，内置物品分类浏览、流转估值、碳足迹计算器与减碳可视化报告。',
+      tags: ['Vue 3', 'Chart.js', '碳足迹估算']
+    },
+    {
+      slug: 'group-16',
+      group: '第 16 组',
+      title: '中小学推荐阅读书目资源库',
+      category: '校园与生活工具',
+      desc: '收录广东初高中必读与拓展推荐书目，支持按年级筛选、关键词检索、详情考点查阅与个人收藏/已读进度标记。',
+      tags: ['书目检索', '详情图鉴', 'LocalStorage']
+    },
+    {
+      slug: 'group-17',
+      group: '第 17 组',
+      title: '宿舍抉择玄学小工具',
+      category: '校园与生活工具',
+      desc: '集干饭抉择、宿舍值日抽签、周末行程摇号、小组随机分工与每日宿舍运势签于一体的趣味工具，配套桌面端演示录像。',
+      tags: ['随机算法', '宿舍生活', 'Web交互版']
+    },
+    {
+      slug: 'group-18',
+      group: '第 18 组',
+      title: '单词记忆器',
+      category: '校园与生活工具',
+      desc: '简洁专注的英语单词记忆与测试单页工具，支持词卡翻阅、拼写检测与学习进度本地追踪，轻量化辅助日常备考。',
+      tags: ['HTML/JS', '学习辅助', '轻量单页']
+    },
+    {
+      slug: 'group-19',
+      group: '第 19 组',
+      title: '轻量级数学函数图像生成器',
+      category: '治愈交互与游戏',
+      desc: '支持实时解析常见初等函数与参数方程的交互式绘图画板，可自定义坐标系缩放、拖拽漫游与多条函数曲线叠加比对。',
+      tags: ['Canvas绘图', '表达式解析', '教学交互']
+    },
+    {
+      slug: 'group-20',
+      group: '第 20 组',
+      title: 'WISH 偶像团体互动图鉴',
+      category: '文化与影视图鉴',
+      desc: '七页面沉浸式粉丝文化数字专题站，包含成员档案、舞台海报墙、MV 与粉丝二创视频导览、周边图鉴与应援留言板。',
+      tags: ['粉丝文化', '多页面站', '视觉交互']
+    }
+  ];
+
+  const CAT_ICONS = {
+    '全部': '✨',
+    '数据分析与舆情': '📊',
+    '校园与生活工具': '🛠️',
+    '治愈交互与游戏': '🎮',
+    '文化与影视图鉴': '🎬'
+  };
+
+  let activeCat = '全部';
+  let searchQuery = '';
+
+  const pillsEl = document.getElementById('categoryPills');
+  const gridEl = document.getElementById('projectGrid');
+  const hintEl = document.getElementById('resultHint');
+  const searchEl = document.getElementById('searchInput');
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderPills() {
+    const counts = { '全部': PROJECTS.length };
+    PROJECTS.forEach(p => {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    });
+    const order = ['全部', '数据分析与舆情', '校园与生活工具', '治愈交互与游戏', '文化与影视图鉴'];
+    pillsEl.innerHTML = order.map(cat => {
+      const icon = CAT_ICONS[cat] || '';
+      const isAct = activeCat === cat ? ' active' : '';
+      return `<button type="button" class="sc-pill${isAct}" data-cat="${esc(cat)}">${icon} ${esc(cat)} (${counts[cat] || 0})</button>`;
+    }).join('');
+    pillsEl.querySelectorAll('.sc-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat;
+        renderPills();
+        renderCards();
+      });
+    });
+  }
+
+  function renderCards() {
+    const q = searchQuery.trim().toLowerCase();
+    const list = PROJECTS.filter(p => {
+      if (activeCat !== '全部' && p.category !== activeCat) return false;
+      if (!q) return true;
+      return (
+        p.group.toLowerCase().includes(q) ||
+        p.title.toLowerCase().includes(q) ||
+        p.desc.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.tags.some(t => t.toLowerCase().includes(q))
+      );
+    });
+
+    hintEl.textContent = (activeCat === '全部' && !q)
+      ? `正在显示全部 ${list.length} 组作品`
+      : `筛选结果：共 ${list.length} 组作品（总计 ${PROJECTS.length} 组）`;
+
+    if (!list.length) {
+      gridEl.innerHTML = '<div class="sc-empty">未找到匹配的作品，请尝试调整分类或搜索关键词。</div>';
+      return;
+    }
+
+    gridEl.innerHTML = list.map(p => `
+      <article class="sc-card">
+        <div>
+          <div class="sc-card-top">
+            <span class="sc-group-badge">${esc(p.group)}</span>
+            <span class="sc-cat-badge">${CAT_ICONS[p.category] || ''} ${esc(p.category)}</span>
+          </div>
+          <h2 class="sc-title">${esc(p.title)}</h2>
+          <p class="sc-desc">${esc(p.desc)}</p>
+          <div class="sc-tags">
+            ${p.tags.map(t => `<span class="sc-tag">${esc(t)}</span>`).join('')}
+          </div>
+        </div>
+        <a class="sc-launch" href="./${esc(p.slug)}/index.html">🚀 在线体验作品 →</a>
+      </article>
+    `).join('');
+  }
+
+  searchEl.addEventListener('input', () => {
+    searchQuery = searchEl.value;
+    renderCards();
+  });
+
+  renderPills();
+  renderCards();
+})();
+</script>
+
+<!-- 51.la Analytics -->
+<script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3PvxZ0x46g8M8f5V",ck:"3PvxZ0x46g8M8f5V",autoTrack:true,hashMode:true})</script>
+</body>
+</html>

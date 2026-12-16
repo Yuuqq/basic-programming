@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文案换装助手 - 多平台文案一键适配器</title>
+    <style>
+        /* ==================== CSS变量定义 ==================== */
+        :root {
+            --primary: #1677ff;
+            --primary-hover: #0958d9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition: all 0.2s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        /* ==================== 头部导航 ==================== */
+        .header {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.6875rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        /* ==================== 按钮样式 ==================== */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .btn:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-lg {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9375rem;
+        }
+
+        /* ==================== 头部横幅 ==================== */
+        .hero-section {
+            background: var(--bg-primary);
+            padding: 3rem 2rem 4rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ==================== 主容器 ==================== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            padding-top: 3rem;
+        }
+
+        /* ==================== 三栏布局 ==================== */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px 1fr;
+            gap: 1.5rem;
+            min-height: calc(100vh - 140px);
+        }
+
+        /* ==================== 面板样式 ==================== */
+        .panel {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-tertiary);
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-body {
+            padding: 2rem 1.25rem 1.25rem 1.25rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* ==================== 输入区域 ==================== */
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.8125rem;
+            color: var(--text-primary);
+        }
+
+        .btn-link {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.75rem;
+            padding: 0;
+            text-decoration: underline;
+            transition: var(--transition);
+        }
+
+        .btn-link:hover {
+            opacity: 0.8;
+        }
+
+        .action-buttons-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.625rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: var(--bg-primary);
+        }
+
+        textarea.input-field {
+            resize: vertical;
+            min-height: 180px;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+
+        .char-count {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ==================== 平台选择器 ==================== */
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .platform-btn {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+            font-size: 0.8125rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.375rem;
+            color: var(--text-primary);
+        }
+
+        /* 深色模式下平台按钮文字为白色 */
+        [data-theme="dark"] .platform-btn {
+            color: #f1f5f9;
+        }
+
+        .platform-btn:hover {
+            border-color: var(--primary);
+            background: var(--bg-primary);
+        }
+
+        .platform-btn.active {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .platform-btn .icon {
+            font-size: 1.5rem;
+        }
+
+        /* ==================== 设置区域 ==================== */
+        .setting-section {
+            margin-bottom: 1.25rem;
+        }
+
+        .setting-title {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        /* 滑块样式 */
+        .slider-group {
+            margin-bottom: 1rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .slider-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .slider-value {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--border);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 按钮组样式 */
+        .button-group {
+            display: flex;
+            gap: 0.375rem;
+        }
+
+        .group-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .group-btn:hover {
+            border-color: var(--primary);
+            color: var(--text-primary);
+        }
+
+        .group-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ==================== 操作按钮区 ==================== */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.25rem;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+
+        /* ==================== 预览区域 ==================== */
+        .preview-tabs {
+            display: flex;
+            gap: 0.375rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.375rem;
+        }
+
+        .preview-tab {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8125rem;
+            white-space: nowrap;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* 深色模式下预览标签文字为白色 */
+        [data-theme="dark"] .preview-tab {
+            color: #f1f5f9;
+        }
+
+        .preview-tab:hover {
+            border-color: var(--primary);
+        }
+
+        .preview-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .preview-container {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        /* 对比模式开关 */
+        .compare-mode-toggle {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            z-index: 5;
+        }
+
+        /* 对比视图工具栏 */
+        .compare-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+            margin-bottom: -1px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .action-buttons-inline {
+            display: flex;
+            gap: 0.375rem;
+        }
+
+        /* 对比面板容器 */
+        .compare-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-switch input {
+            display: none;
+        }
+
+        .toggle-slider {
+            width: 40px;
+            height: 20px;
+            background: var(--border);
+            border-radius: 10px;
+            position: relative;
+            transition: var(--transition);
+            margin-right: 0.5rem;
+        }
+
+        .toggle-slider::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--primary);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::after {
+            transform: translateX(20px);
+        }
+
+        .toggle-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* 对比视图容器 */
+        .compare-view {
+            min-height: 300px;
+        }
+
+        .compare-view.hidden {
+            display: none;
+        }
+
+        .compare-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .compare-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .compare-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .compare-platform {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .compare-content {
+            flex: 1;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.875rem;
+            line-height: 1.7;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        /* 高亮样式 */
+        .highlight-added {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .highlight-removed {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            text-decoration: line-through;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .slider-marks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.25rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .preview-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0;
+            min-height: 300px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.875rem;
+            line-height: 1.7;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 预览工具栏 */
+        .preview-toolbar {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-secondary);
+            flex-shrink: 0;
+        }
+
+        .copy-btn {
+            padding: 0.25rem 0.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 500;
+            opacity: 0.9;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .action-buttons {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            display: flex;
+            gap: 0.375rem;
+            z-index: 100;
+        }
+
+        .export-btn {
+            padding: 0.25rem 0.5rem;
+            background: var(--secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 500;
+            opacity: 0.9;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .export-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .copy-btn:hover {
+            opacity: 1;
+        }
+
+        .word-count-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.625rem 0.875rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            font-size: 0.8125rem;
+        }
+
+        .word-count-bar.warning {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .word-count-bar.danger {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        /* ==================== 空状态提示 ==================== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+            text-align: center;
+            flex: 1;
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state .text {
+            font-size: 0.875rem;
+        }
+
+        /* ==================== 历史记录 ==================== */
+        .history-section {
+            margin-top: 1.5rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-history-btn {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid #d9d9d9;
+            border-radius: var(--radius-sm);
+            background: #ffffff;
+            color: #595959;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-left: 20px;
+        }
+
+        .clear-history-btn:hover {
+            border-color: #f5222d;
+            color: #f5222d;
+            background: #fff1f0;
+        }
+
+        [data-theme="dark"] .clear-history-btn {
+            background: #1e293b;
+            border-color: #4b5563;
+            color: #9ca3af;
+        }
+
+        [data-theme="dark"] .clear-history-btn:hover {
+            border-color: #f5222d;
+            color: #f5222d;
+            background: rgba(245, 34, 45, 0.1);
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 0.75rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-card {
+            padding: 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .history-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .history-card-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 0.375rem;
+            font-size: 0.8125rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-meta {
+            font-size: 0.6875rem;
+            color: var(--text-muted);
+        }
+
+        .history-delete-btn {
+            padding: 0.25rem 0.625rem;
+            border: 1px solid var(--danger);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--danger);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.6875rem;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .history-delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* ==================== 通知提示 ==================== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 0.875rem 1.25rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ==================== 模态框 ==================== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .example-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .example-item {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-secondary);
+        }
+
+        .example-item:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .example-category {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .example-title {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .modal-logo {
+            width: 180px;
+            height: 180px;
+            margin: 0 0 24px 0;
+            display: block;
+            border-radius: var(--radius-md);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* ==================== 页脚 ==================== */
+        .page-footer {
+            text-align: center;
+            padding: 1.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.8125rem;
+        }
+
+        .page-footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .page-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr 280px 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            .platform-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* ==================== 工具类 ==================== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <img src="logo.png" alt="Logo">
+                </div>
+                <span>文案换装助手</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="app.toggleTheme()" title="切换主题">
+                    <span id="theme-icon"></span>
+                    <span id="theme-text">深色</span>
+                </button>
+                <button class="btn btn-secondary" onclick="app.showAbout()">
+                    关于
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 头部横幅区域 -->
+    <section class="hero-section">
+        <div class="hero-badge">✨ 纯前端离线文案转换工具</div>
+        <h1 class="hero-title">文案跨平台，一键搞定</h1>
+        <p class="hero-subtitle">输入你的文案，一键适配小红书、公众号、抖音、微博、朋友圈等5大主流平台</p>
+    </section>
+
+    <!-- 主容器 -->
+    <main class="container">
+        <div class="main-layout">
+            <!-- 左栏：输入区 -->
+            <section class="panel">
+                <div class="panel-header">
+                    <span>原始文案输入</span>
+                    <span class="char-count" id="input-char-count">0字</span>
+                </div>
+                <div class="panel-body">
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span>标题（可选）</span>
+                        </label>
+                        <input type="text" id="input-title" class="input-field" placeholder="输入文案标题...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span>正文内容</span>
+                            <button class="btn-link" onclick="app.showExamples()">📝 加载示例</button>
+                        </label>
+                        <textarea id="input-content" class="input-field" placeholder="在此输入或粘贴您的原始文案内容..."></textarea>
+                    </div>
+
+                    <!-- 操作按钮组 -->
+                    <div class="action-buttons-row">
+                        <button class="btn btn-primary btn-lg" onclick="app.generateAll()">
+                            一键转换
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.clearInput()">
+                            清空
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.saveToHistory()">
+                            保存
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 中栏：设置区 -->
+            <section class="panel">
+                <div class="panel-header">
+                    <span>转换设置</span>
+                </div>
+                <div class="panel-body">
+                    <!-- 平台选择 -->
+                    <div class="setting-section">
+                        <div class="setting-title">选择目标平台</div>
+                        <div class="platform-grid" id="platform-grid">
+                            <button class="platform-btn" data-platform="xiaohongshu" onclick="app.togglePlatform('xiaohongshu')">
+                                <span class="icon">📕</span>
+                                <span>小红书</span>
+                            </button>
+                            <button class="platform-btn" data-platform="wechat" onclick="app.togglePlatform('wechat')">
+                                <span class="icon">📰</span>
+                                <span>公众号</span>
+                            </button>
+                            <button class="platform-btn" data-platform="douyin" onclick="app.togglePlatform('douyin')">
+                                <span class="icon">🎵</span>
+                                <span>抖音</span>
+                            </button>
+                            <button class="platform-btn" data-platform="weibo" onclick="app.togglePlatform('weibo')">
+                                <span class="icon">🐦</span>
+                                <span>微博</span>
+                            </button>
+                            <button class="platform-btn" data-platform="moments" onclick="app.togglePlatform('moments')">
+                                <span class="icon">💬</span>
+                                <span>朋友圈</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 自定义规则 -->
+                    <div class="setting-section">
+                        <div class="setting-title">自定义规则</div>
+                        
+                        <!-- Emoji密度 -->
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span class="slider-label">Emoji密度</span>
+                                <span class="slider-value" id="emoji-value">5个</span>
+                            </div>
+                            <input type="range" id="emoji-density" min="0" max="10" value="5" oninput="app.updateSetting('emojiDensity', this.value)">
+                        </div>
+
+                        <!-- 标签数量 -->
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span class="slider-label">标签数量</span>
+                                <span class="slider-value" id="tag-value">3个</span>
+                            </div>
+                            <input type="range" id="tag-count" min="0" max="10" value="3" oninput="app.updateSetting('tagCount', this.value)">
+                        </div>
+
+                        <!-- 语气调节 -->
+                        <div class="setting-title" style="margin-top: 1rem;">语气调节</div>
+                        <div class="button-group">
+                            <button class="group-btn" data-tone="formal" onclick="app.setTone('formal')">正式</button>
+                            <button class="group-btn active" data-tone="neutral" onclick="app.setTone('neutral')">中性</button>
+                            <button class="group-btn" data-tone="casual" onclick="app.setTone('casual')">活泼</button>
+                        </div>
+
+                        <!-- 换行频率 -->
+                        <div class="setting-title" style="margin-top: 1rem;">换行频率</div>
+                        <div class="button-group">
+                            <button class="group-btn" data-breaks="low" onclick="app.setBreakFrequency('low')">少</button>
+                            <button class="group-btn active" data-breaks="medium" onclick="app.setBreakFrequency('medium')">中</button>
+                            <button class="group-btn" data-breaks="high" onclick="app.setBreakFrequency('high')">多</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右栏：预览区 -->
+            <section class="panel">
+                <div class="panel-header">
+                    <span>转换预览</span>
+                    <span class="char-count" id="preview-status">请先选择平台并点击转换</span>
+                </div>
+                <div class="panel-body">
+                    <div class="preview-tabs" id="preview-tabs">
+                        <!-- 动态生成 -->
+                    </div>
+
+                    <div class="preview-container">
+                        <!-- 普通预览模式 -->
+                        <div id="preview-content" class="preview-content">
+                            <!-- 预览工具栏 -->
+                            <div class="preview-toolbar">
+                                <button class="copy-btn" onclick="app.copyCurrentPreview()">
+                                    📋 复制
+                                </button>
+                                <button class="export-btn" onclick="app.exportCurrentPlatform()" title="导出当前平台文案为.txt">
+                                    📄 导出.txt
+                                </button>
+                                <button class="export-btn" onclick="app.exportAllPlatforms()" title="导出全部平台文案为.md">
+                                    📦 导出全部.md
+                                </button>
+                            </div>
+                            
+                            <div class="empty-state">
+                                <div class="icon">📋</div>
+                                <div class="text">选择目标平台，点击「一键转换」<br>或「批量转换」查看所有平台效果</div>
+                            </div>
+                        </div>
+
+                        <!-- 对比模式容器 -->
+                        <div id="compare-view" class="compare-view hidden">
+                            <!-- 对比模式工具栏 -->
+                            <div class="compare-toolbar">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="compare-mode" onchange="app.toggleCompareMode()">
+                                    <span class="toggle-slider"></span>
+                                    <span class="toggle-label">对比模式</span>
+                                </label>
+                                <div class="action-buttons-inline">
+                                    <button class="copy-btn" onclick="app.copyCurrentPreview()">
+                                        复制
+                                    </button>
+                                    <button class="export-btn" onclick="app.exportCurrentPlatform()" title="导出当前平台文案为.txt">
+                                        导出.txt
+                                    </button>
+                                    <button class="export-btn" onclick="app.exportAllPlatforms()" title="导出全部平台文案为.md">
+                                        导出全部.md
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- 对比内容区 -->
+                            <div class="compare-panels">
+                                <div class="compare-panel original">
+                                    <div class="compare-header">
+                                        <span class="compare-title">原文</span>
+                                    </div>
+                                    <div class="compare-content" id="original-text"></div>
+                                </div>
+                                <div class="compare-panel converted">
+                                    <div class="compare-header">
+                                        <span class="compare-title">转换后</span>
+                                        <span class="compare-platform" id="compare-platform-name"></span>
+                                    </div>
+                                    <div class="compare-content" id="converted-text"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="word-count-bar" id="word-count">
+                        <span>字数统计</span>
+                        <span id="char-count">0 / 1000</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 历史记录 -->
+        <section class="panel history-section">
+            <div class="panel-header">
+                <div class="history-header">
+                    <span>历史记录</span>
+                    <button class="clear-history-btn" onclick="app.clearAllHistory()">清空全部</button>
+                </div>
+                <span class="char-count" id="history-count">0条</span>
+            </div>
+            <div class="panel-body">
+                <div class="history-grid" id="history-list">
+                    <div class="text-center" style="color: var(--text-muted); padding: 2rem; grid-column: 1/-1;">
+                        暂无历史记录
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="page-footer">
+            <div>© 2025 文案换装助手 - 纯前端本地运行，保护您的隐私</div>
+        </footer>
+    </main>
+
+    <!-- 关于模态框 -->
+    <div id="about-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>关于文案换装助手</h3>
+                <button class="close-btn" onclick="app.hideAbout()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img src="logo.png" alt="Logo" class="modal-logo">
+                
+                <h4 style="margin-bottom: 1rem; font-size: 1rem;">项目介绍</h4>
+                <p style="margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.875rem;">这是一个纯前端的多平台文案适配工具，帮助内容创作者快速将同一份文案适配到不同社交平台。</p>
+                
+                <h4 style="margin-bottom: 1rem; font-size: 1rem;">支持平台</h4>
+                <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-secondary); font-size: 0.875rem;">
+                    <li>小红书：种草笔记风格</li>
+                    <li>公众号：深度阅读风格</li>
+                    <li>抖音：短视频口播风格</li>
+                    <li>微博：碎片化传播风格</li>
+                    <li>朋友圈：社交分享风格</li>
+                </ul>
+                
+                <h4 style="margin-bottom: 1rem; font-size: 1rem;">隐私政策</h4>
+                <p style="margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.875rem;"><strong>所有数据都存储在您的浏览器本地（localStorage）中，绝不会上传到任何服务器。</strong></p>
+                
+                <h4 style="margin-bottom: 1rem; font-size: 1rem;">快捷键</h4>
+                <ul style="padding-left: 1.5rem; color: var(--text-secondary); font-size: 0.875rem;">
+                    <li>Ctrl + S：保存到历史记录</li>
+                    <li>Ctrl + Z：撤销编辑</li>
+                    <li>Ctrl + C：复制选中内容</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 文案换装助手 - 主应用程序类
+         * 功能：多平台文案一键适配，支持自定义转换规则
+         */
+        class CopywritingAdapter {
+            constructor() {
+                // 应用状态
+                this.state = {
+                    selectedPlatforms: [],
+                    currentPlatform: null,
+                    tone: 'neutral',
+                    emojiDensity: 5,  // 修改为5（0-10档）
+                    tagCount: 3,
+                    breakFrequency: 'medium',
+                    convertedResults: {},
+                    history: [],
+                    theme: 'light'
+                };
+
+                // 平台配置
+                this.platforms = {
+                    xiaohongshu: { name: '小红书', icon: '📕', limit: 1000 },
+                    wechat: { name: '公众号', icon: '', limit: 2000 },
+                    douyin: { name: '抖音', icon: '🎵', limit: 150 },
+                    weibo: { name: '微博', icon: '🐦', limit: 140 },
+                    moments: { name: '朋友圈', icon: '💬', limit: 100 }
+                };
+
+                this.init();
+            }
+
+            /**
+             * 初始化应用
+             */
+            init() {
+                this.loadState();
+                this.renderHistory();
+                this.setupEventListeners();
+                this.applyTheme();
+                this.loadDraft();
+                
+                // 【第1步修复】刷新后恢复预览状态
+                if (this.state.selectedPlatforms.length > 0 && Object.keys(this.state.convertedResults).length > 0) {
+                    // 如果currentPlatform为空或不在选中平台中，设置为第一个
+                    if (!this.state.currentPlatform || !this.state.selectedPlatforms.includes(this.state.currentPlatform)) {
+                        this.state.currentPlatform = this.state.selectedPlatforms[0];
+                    }
+                    // 渲染预览标签和内容
+                    this.renderPreviewTabs();
+                    this.updatePreview();
+                }
+            }
+
+            /**
+             * 加载保存的状态（添加异常保护）
+             */
+            loadState() {
+                const saved = localStorage.getItem('copywritingAdapter');
+                if (saved) {
+                    try {
+                        this.state = { ...this.state, ...JSON.parse(saved) };
+                        this.updateUIFromState();
+                    } catch (e) {
+                        console.error('状态数据损坏，已重置', e);
+                        localStorage.removeItem('copywritingAdapter');
+                    }
+                }
+            }
+
+            /**
+             * 保存当前状态
+             */
+            saveState() {
+                localStorage.setItem('copywritingAdapter', JSON.stringify(this.state));
+            }
+
+            /**
+             * 从状态更新UI
+             */
+            updateUIFromState() {
+                // 更新平台选择
+                document.querySelectorAll('.platform-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (this.state.selectedPlatforms.includes(btn.dataset.platform)) {
+                        btn.classList.add('active');
+                    }
+                });
+
+                // 更新语气
+                document.querySelectorAll('[data-tone]').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.tone === this.state.tone) {
+                        btn.classList.add('active');
+                    }
+                });
+
+                // 更新换行频率
+                document.querySelectorAll('[data-breaks]').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.breaks === this.state.breakFrequency) {
+                        btn.classList.add('active');
+                    }
+                });
+
+                // 更新滑块
+                document.getElementById('emoji-density').value = this.state.emojiDensity;
+                document.getElementById('tag-count').value = this.state.tagCount;
+                this.updateSliderLabels();
+            }
+
+            /**
+             * 更新滑块显示标签
+             */
+            updateSliderLabels() {
+                // Emoji密度：直接显示数字+"个"
+                document.getElementById('emoji-value').textContent = this.state.emojiDensity + '个';
+                // 标签数量：显示数字+"个"
+                document.getElementById('tag-value').textContent = this.state.tagCount + '个';
+            }
+
+            /**
+             * 设置事件监听器
+             */
+            setupEventListeners() {
+                // 键盘快捷键
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                        switch (e.key.toLowerCase()) {
+                            case 's':
+                                e.preventDefault();
+                                this.saveToHistory();
+                                break;
+                            case 'z':
+                                // 撤销功能（浏览器默认）
+                                break;
+                            case 'c':
+                                if (document.activeElement.tagName !== 'INPUT' && 
+                                    document.activeElement.tagName !== 'TEXTAREA') {
+                                    e.preventDefault();
+                                    this.copyCurrentPreview();
+                                }
+                                break;
+                        }
+                    }
+                });
+
+                // 【第2步修复】自动保存草稿 + 自动重新生成
+                ['input-title', 'input-content'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', () => {
+                        this.autoSave();
+                        this.updateInputCharCount();
+                        // 如果已经有选中的平台且有转换结果，则自动重新生成
+                        if (this.state.selectedPlatforms.length > 0 && Object.keys(this.state.convertedResults).length > 0) {
+                            this.autoRegenerate();
+                        }
+                    });
+                });
+            }
+
+            /**
+             * 自动保存草稿
+             */
+            autoSave() {
+                const title = document.getElementById('input-title').value;
+                const content = document.getElementById('input-content').value;
+                localStorage.setItem('draft', JSON.stringify({ title, content }));
+            }
+
+            /**
+             * 加载草稿（添加异常保护）
+             */
+            loadDraft() {
+                const draft = localStorage.getItem('draft');
+                if (draft) {
+                    try {
+                        const { title, content } = JSON.parse(draft);
+                        document.getElementById('input-title').value = title || '';
+                        document.getElementById('input-content').value = content || '';
+                        this.updateInputCharCount();
+                    } catch (e) {
+                        console.error('草稿数据损坏，已清除', e);
+                        localStorage.removeItem('draft');
+                    }
+                }
+            }
+
+            /**
+             * 更新输入区字数统计
+             */
+            updateInputCharCount() {
+                const content = document.getElementById('input-content').value;
+                document.getElementById('input-char-count').textContent = content.length + '字';
+            }
+
+            /**
+             * 切换平台选择
+             */
+            togglePlatform(platform) {
+                const index = this.state.selectedPlatforms.indexOf(platform);
+                if (index > -1) {
+                    // 【第4步修复】取消平台时，如果被取消的是当前预览平台，需要切换到其他平台
+                    if (this.state.currentPlatform === platform) {
+                        // 如果还有其他选中平台，切换到第一个
+                        if (this.state.selectedPlatforms.length > 1) {
+                            const remaining = this.state.selectedPlatforms.filter(p => p !== platform);
+                            this.state.currentPlatform = remaining[0];
+                        } else {
+                            // 如果没有剩余平台，清空当前平台
+                            this.state.currentPlatform = null;
+                        }
+                    }
+                    this.state.selectedPlatforms.splice(index, 1);
+                } else {
+                    this.state.selectedPlatforms.push(platform);
+                    // 如果是第一个选中的平台，自动设置为当前预览平台
+                    if (this.state.selectedPlatforms.length === 1) {
+                        this.state.currentPlatform = platform;
+                    }
+                }
+                
+                // 更新UI
+                document.querySelectorAll('.platform-btn').forEach(btn => {
+                    btn.classList.toggle('active', this.state.selectedPlatforms.includes(btn.dataset.platform));
+                });
+                
+                // 【第4步修复】重新渲染预览标签和内容
+                this.renderPreviewTabs();
+                this.updatePreview();
+                this.saveState();
+            }
+
+            /**
+             * 选择预览平台标签
+             */
+            selectPlatform(platform) {
+                this.state.currentPlatform = platform;
+                
+                document.querySelectorAll('.preview-tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.platform === platform);
+                });
+                
+                this.updatePreview();
+                this.saveState();
+            }
+
+            /**
+             * 设置语气风格
+             */
+            setTone(tone) {
+                this.state.tone = tone;
+                document.querySelectorAll('[data-tone]').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.tone === tone);
+                });
+                this.saveState();
+                this.autoRegenerate();
+            }
+
+            /**
+             * 设置换行频率
+             */
+            setBreakFrequency(frequency) {
+                this.state.breakFrequency = frequency;
+                document.querySelectorAll('[data-breaks]').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.breaks === frequency);
+                });
+                this.saveState();
+                this.autoRegenerate();
+            }
+
+            /**
+             * 更新设置项
+             */
+            updateSetting(key, value) {
+                this.state[key] = parseInt(value);
+                this.updateSliderLabels();
+                this.saveState();
+                this.autoRegenerate();
+            }
+
+            /**
+             * 自动重新生成当前选中的平台
+             */
+            autoRegenerate() {
+                if (this.state.selectedPlatforms.length === 0) return;
+                
+                const title = document.getElementById('input-title').value;
+                const content = document.getElementById('input-content').value;
+                
+                if (!content.trim()) return;
+
+                // 重新生成所有选中的平台
+                this.state.selectedPlatforms.forEach(platform => {
+                    this.state.convertedResults[platform] = this.convertText(
+                        content, 
+                        title, 
+                        platform
+                    );
+                });
+
+                this.renderPreviewTabs();
+                this.updatePreview();
+                // 【第3步修复】生成完成后保存状态，确保刷新后能看到最新结果
+                this.saveState();
+            }
+
+            /**
+             * 核心转换逻辑 - 根据平台和设置生成文案
+             */
+            convertText(text, title, platform) {
+                let result = '';
+                const { tone, emojiDensity, tagCount, breakFrequency } = this.state;
+
+                // 根据平台特性进行转换
+                switch (platform) {
+                    case 'xiaohongshu':
+                        result = this.convertForXiaohongshu(text, title, { tone, emojiDensity, tagCount, breakFrequency });
+                        break;
+                    case 'wechat':
+                        result = this.convertForWechat(text, title, { tone, emojiDensity, tagCount, breakFrequency });
+                        break;
+                    case 'douyin':
+                        result = this.convertForDouyin(text, title, { tone, emojiDensity, tagCount, breakFrequency });
+                        break;
+                    case 'weibo':
+                        result = this.convertForWeibo(text, title, { tone, emojiDensity, tagCount, breakFrequency });
+                        break;
+                    case 'moments':
+                        result = this.convertForMoments(text, title, { tone, emojiDensity, tagCount, breakFrequency });
+                        break;
+                }
+
+                return result;
+            }
+
+            /**
+             * 小红书转换 - 种草笔记风格
+             * 核心特性：瀑布流排版、emoji丰富、话题标签
+             */
+            convertForXiaohongshu(text, title, settings) {
+                let result = '';
+                const { tone, emojiDensity, tagCount, breakFrequency } = settings;
+                
+                // 1. 语气转换（核心：差异极大化）
+                let processedText = this.applyTone(text, tone);
+                let processedTitle = title ? this.applyTone(title, tone) : '';
+                
+                // 2. 标题处理
+                if (processedTitle) {
+                    result += processedTitle + '\n\n';
+                }
+                
+                // 3. 根据换行频率处理段落（先不加emoji）
+                const sentences = processedText.match(/[^。！？.!?\n]+[。！？.!?]?/g) || [];
+                let lineCount = 0;
+                
+                sentences.forEach((sentence, index) => {
+                    if (sentence.trim().length === 0) return;
+                    
+                    // 根据换行频率决定排版
+                    if (breakFrequency === 'high') {
+                        // 多换行：每1-2句话强制换行（瀑布流效果）
+                        result += sentence.trim() + '\n\n';
+                    } else if (breakFrequency === 'medium') {
+                        // 中换行：每2-4行一个段落
+                        if (lineCount % 3 === 0 && lineCount > 0) {
+                            result += '\n' + sentence.trim() + '\n\n';
+                        } else {
+                            result += sentence.trim() + '\n';
+                        }
+                    } else {
+                        // 少换行：每5-8行合并为一个段落
+                        if (lineCount % 6 === 0 && lineCount > 0) {
+                            result += '\n' + sentence.trim() + ' ';
+                        } else {
+                            result += sentence.trim() + ' ';
+                        }
+                    }
+                    
+                    lineCount++;
+                });
+                
+                // 4. 精确控制emoji总数
+                result = this.addEmojisPrecisely(result, emojiDensity);
+                
+                // 5. 添加话题标签（精确数量控制）
+                if (tagCount > 0) {
+                    result += '\n\n';
+                    const tags = this.extractKeywords(text, tagCount);
+                    result += tags.map(tag => `#${tag}`).join(' ');
+                }
+                
+                return result.trim();
+            }
+
+            /**
+             * 公众号转换 - 深度阅读风格
+             * 核心特性：段落完整、书面化、无emoji无标签
+             */
+            convertForWechat(text, title, settings) {
+                let result = '';
+                const { tone, emojiDensity, tagCount, breakFrequency } = settings;
+                
+                // 1. 标题处理（公众号始终使用正式语气）
+                if (title) {
+                    let processedTitle = this.applyTone(title, 'formal');
+                    // 去掉所有emoji和特殊符号
+                    processedTitle = processedTitle.replace(/[^\w\s\u4e00-\u9fff。！？.!?]/g, '');
+                    if (processedTitle.length > 25) {
+                        processedTitle = processedTitle.substring(0, 25) + '...';
+                    }
+                    result += processedTitle + '\n\n';
+                }
+                
+                // 2. 正文处理
+                let processedText = this.applyTone(text, tone);
+                // 公众号去掉所有emoji
+                processedText = processedText.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
+                
+                const paragraphs = processedText.split(/\n+/).filter(p => p.trim());
+                
+                paragraphs.forEach((paragraph) => {
+                    if (paragraph.trim().length === 0) return;
+                    
+                    // 根据换行频率处理
+                    if (breakFrequency === 'low') {
+                        // 少换行：合并成长段落（每5-8行）
+                        const sentences = paragraph.match(/[^。！？.!?]+[。！？.!?]?/g) || [];
+                        let mergedParagraph = '';
+                        let currentLength = 0;
+                        
+                        sentences.forEach(sentence => {
+                            if (currentLength + sentence.length > 150 && mergedParagraph) {
+                                result += mergedParagraph.trim() + '\n\n';
+                                mergedParagraph = sentence;
+                                currentLength = sentence.length;
+                            } else {
+                                mergedParagraph += sentence;
+                                currentLength += sentence.length;
+                            }
+                        });
+                        
+                        if (mergedParagraph) {
+                            result += mergedParagraph.trim() + '\n\n';
+                        }
+                    } else if (breakFrequency === 'medium') {
+                        // 中换行：正常段落
+                        result += paragraph.trim() + '\n\n';
+                    } else {
+                        // 多换行：按句子分割
+                        const sentences = paragraph.match(/[^。！？.!?]+[。！？.!?]?/g) || [];
+                        sentences.forEach(sentence => {
+                            if (sentence.trim()) {
+                                result += sentence.trim() + '\n\n';
+                            }
+                        });
+                    }
+                });
+                
+                // 公众号始终不添加标签
+                return result.trim();
+            }
+
+            /**
+             * 抖音转换 - 短视频口播风格
+             * 核心特性：极度精简、口语化、强节奏
+             */
+            convertForDouyin(text, title, settings) {
+                let result = '';
+                const { tone, emojiDensity, tagCount, breakFrequency } = settings;
+                
+                // 1. 标题处理（抖音统一使用活泼语气开头）
+                if (title) {
+                    let shortTitle = title.replace(/[^\w\s\u4e00-\u9fff]/g, '');
+                    if (shortTitle.length > 12) {
+                        shortTitle = shortTitle.substring(0, 12);
+                    }
+                    
+                    // 根据语气选择开头语
+                    let opener = '';
+                    if (tone === 'formal') {
+                        opener = '';
+                    } else if (tone === 'casual') {
+                        const openers = ['谁懂啊！', '一定要看！', '太绝了！', '救命！'];
+                        opener = openers[Math.floor(Math.random() * openers.length)];
+                    } else {
+                        opener = '快看！';
+                    }
+                    
+                    result += opener + shortTitle + '\n\n';
+                }
+                
+                // 2. 正文处理（极度精简，控制在150字内）
+                let processedText = this.applyTone(text, tone);
+                processedText = processedText.replace(/[^\w\s\u4e00-\u9fff。！？.!?]/g, '');
+                
+                const sentences = processedText.match(/[^。！？.!?]+[。！？.!?]?/g) || [];
+                let charCount = result.length;
+                
+                sentences.forEach((sentence, index) => {
+                    if (charCount >= 145) return;
+                    
+                    if (sentence.trim().length === 0) return;
+                    
+                    // 抖音统一使用多换行（短句节奏），先不加emoji
+                    result += sentence.trim() + '\n';
+                    charCount += sentence.trim().length + 2;
+                });
+                
+                // 3. 精确控制emoji总数
+                result = this.addEmojisPrecisely(result, emojiDensity);
+                
+                // 4. 添加话题标签（精确数量控制）
+                if (tagCount > 0 && result.length < 145) {
+                    const remaining = 145 - result.length;
+                    const tags = this.extractKeywords(text, Math.min(tagCount, 3));
+                    const tagsStr = tags.map(tag => `#${tag}`).join(' ');
+                    if (tagsStr.length < remaining) {
+                        result += '\n' + tagsStr;
+                    }
+                }
+                
+                // 【第6步修复】确保最终输出不超过150字
+                return this.fitToLimit(result.trim(), 150);
+            }
+
+            /**
+             * 微博转换 - 碎片化传播风格
+             * 核心特性：@话题、140字限制、碎片化
+             */
+            convertForWeibo(text, title, settings) {
+                let result = '';
+                const { tone, emojiDensity, tagCount, breakFrequency } = settings;
+                
+                // 1. 标题处理
+                if (title) {
+                    let processedTitle = this.applyTone(title, tone);
+                    let shortTitle = processedTitle.replace(/[^\w\s\u4e00-\u9fff@#]/g, '');
+                    if (shortTitle.length > 8) {
+                        shortTitle = shortTitle.substring(0, 8);
+                    }
+                    result += shortTitle + '\n\n';
+                }
+                
+                // 2. 正文处理
+                let processedText = this.applyTone(text, tone);
+                
+                // 保留@和#格式
+                const mentions = text.match(/@\w+/g) || [];
+                const hashtags = text.match(/#[^#]+#/g) || [];
+                
+                processedText = processedText.replace(/[^\w\s\u4e00-\u9fff@#。！？.!?]/g, '');
+                
+                if (processedText.length > 120) {
+                    processedText = processedText.substring(0, 117) + '...';
+                }
+                
+                const sentences = processedText.match(/[^。！？.!?]{15,30}[。！？.!?]?/g) || [processedText];
+                
+                sentences.forEach((sentence, index) => {
+                    if (sentence.trim().length === 0) return;
+                    
+                    // 先不加emoji
+                    result += sentence.trim() + '\n';
+                });
+                
+                // 3. 精确控制emoji总数
+                result = this.addEmojisPrecisely(result, emojiDensity);
+                
+                // 4. 添加@和#
+                if (mentions.length > 0) {
+                    result += '\n' + mentions.slice(0, 2).join(' ');
+                }
+                if (hashtags.length > 0) {
+                    result += '\n' + hashtags.slice(0, 2).join(' ');
+                }
+                
+                // 5. 添加话题标签（精确数量控制）
+                if (tagCount > 0) {
+                    const tags = this.extractKeywords(text, Math.min(tagCount, 2));
+                    result += '\n' + tags.map(tag => `#${tag}`).join(' ');
+                }
+                
+                // 【第6步修复】确保最终输出不超过140字
+                return this.fitToLimit(result.trim(), 140);
+            }
+
+            /**
+             * 朋友圈转换 - 社交分享风格
+             * 核心特性：简短亲切、无标签、个人化
+             */
+            convertForMoments(text, title, settings) {
+                let result = '';
+                const { tone, emojiDensity, tagCount, breakFrequency } = settings;
+                
+                // 朋友圈不使用标题，直接以正文开头
+                let processedText = this.applyTone(text, tone);
+                processedText = processedText.replace(/[^\w\s\u4e00-\u9fff。！？.!?]/g, '');
+                
+                if (processedText.length > 90) {
+                    processedText = processedText.substring(0, 87) + '...';
+                }
+                
+                const sentences = processedText.match(/[^。！？.!?]{10,25}[。！？.!?]?/g) || [processedText];
+                
+                sentences.forEach((sentence, index) => {
+                    if (sentence.trim().length === 0) return;
+                    
+                    // 先不加emoji
+                    result += sentence.trim() + '\n';
+                });
+                
+                // 精确控制emoji总数
+                result = this.addEmojisPrecisely(result, emojiDensity);
+                
+                // 添加简短感悟
+                const reflections = ['值得记录～', '分享给你～', '希望你喜欢～', '一起加油～'];
+                const reflection = reflections[Math.floor(Math.random() * reflections.length)];
+                result += '\n' + reflection;
+                
+                // 朋友圈始终不添加标签
+                // 【第6步修复】确保最终输出不超过100字
+                return this.fitToLimit(result.trim(), 100);
+            }
+
+            /**
+             * 应用语气转换（核心：差异极大化）
+             * 正式：书面化、客观、无语气词、句号结尾
+             * 中性：保持原文、平衡
+             * 活泼：口语化、网络热词、语气词、感叹号
+             */
+            applyTone(text, tone) {
+                let result = text;
+                
+                switch (tone) {
+                    case 'formal':
+                        // 正式语气：书面化表达，去掉所有口语化词汇
+                        result = result
+                            // 删除所有口语化词汇
+                            .replace(/哇/g, '')
+                            .replace(/呀/g, '')
+                            .replace(/啦/g, '')
+                            .replace(/啊/g, '')
+                            .replace(/谁懂啊/g, '')
+                            .replace(/绝了/g, '出色')
+                            .replace(/绝绝子/g, '出色')
+                            .replace(/太/g, '非常')
+                            .replace(/超/g, '十分')
+                            .replace(/真的/g, '确实')
+                            .replace(/好好看/g, '美丽')
+                            .replace(/太棒了/g, '优秀')
+                            // 感叹号改为句号
+                            .replace(/！/g, '。')
+                            .replace(/~/g, '')
+                            .replace(/\.\.\./g, '。');
+                        break;
+                        
+                    case 'casual':
+                        // 活泼语气：大量网络热词和语气词
+                        result = result
+                            // 替换为口语化表达
+                            .replace(/很/g, '超')
+                            .replace(/非常/g, '超')
+                            .replace(/十分/g, '超')
+                            .replace(/出色/g, '绝了')
+                            .replace(/不错/g, '绝绝子')
+                            .replace(/美丽/g, '好好看')
+                            .replace(/优秀/g, '太棒了')
+                            .replace(/确实/g, '真的')
+                            // 在句尾添加语气词
+                            .replace(/([。！？])/g, (match) => {
+                                const particles = ['呀', '啦', '呢', '哦'];
+                                const particle = particles[Math.floor(Math.random() * particles.length)];
+                                return particle + match;
+                            })
+                            // 句号改为感叹号
+                            .replace(/。/g, '！');
+                        break;
+                        
+                    case 'neutral':
+                    default:
+                        // 中性语气：保持原文，不做修改
+                        break;
+                }
+                
+                return result;
+            }
+
+            /**
+             * 精确控制emoji总数
+             * @param {string} text - 原始文本
+             * @param {number} targetCount - 目标emoji数量（0-10）
+             * @returns {string} 添加了emoji的文本
+             */
+            addEmojisPrecisely(text, targetCount) {
+                if (targetCount === 0) return text;
+                
+                // 将文本按换行符分割成段落/句子
+                const lines = text.split('\n').filter(line => line.trim().length > 0);
+                
+                if (lines.length === 0) return text;
+                
+                let emojiCount = 0;
+                const result = [];
+                
+                // 计算需要添加emoji的位置
+                const positionsToAdd = [];
+                if (lines.length >= targetCount) {
+                    // 如果行数 >= 目标数，均匀分布
+                    const step = Math.floor(lines.length / targetCount);
+                    for (let i = 0; i < targetCount; i++) {
+                        positionsToAdd.push(i * step);
+                    }
+                } else {
+                    // 如果行数 < 目标数，前几行都加
+                    for (let i = 0; i < lines.length; i++) {
+                        positionsToAdd.push(i);
+                    }
+                    // 剩余的emoji添加到最后一行
+                    const remaining = targetCount - lines.length;
+                    for (let i = 0; i < remaining; i++) {
+                        positionsToAdd.push(lines.length - 1);
+                    }
+                }
+                
+                // 遍历每一行，在指定位置添加emoji
+                lines.forEach((line, index) => {
+                    // 统计这一行需要添加几个emoji
+                    const countForThisLine = positionsToAdd.filter(p => p === index).length;
+                    
+                    if (countForThisLine > 0) {
+                        let newLine = line.trim();
+                        for (let i = 0; i < countForThisLine; i++) {
+                            const emoji = this.getEmojiForPosition(emojiCount, targetCount);
+                            newLine = emoji + ' ' + newLine;
+                            emojiCount++;
+                        }
+                        result.push(newLine);
+                    } else {
+                        result.push(line.trim());
+                    }
+                });
+                
+                return result.join('\n');
+            }
+
+            /**
+             * 根据emoji密度获取emoji
+             * 0档：完全无emoji
+             * 1-3档：少量emoji，只在关键位置
+             * 4-7档：中等密度，标题和段落开头
+             * 8-10档：高密度，每段至少1个
+             */
+            shouldAddEmoji(index, density) {
+                if (density === 0) return false;
+                if (density <= 3) {
+                    // 1-3档：每5-8句添加1个
+                    return index % 7 === 0;
+                } else if (density <= 7) {
+                    // 4-7档：每3-4句添加1个
+                    return index % 3 === 0;
+                } else {
+                    // 8-10档：每1-2句添加1个
+                    return index % 2 === 0;
+                }
+            }
+
+            /**
+             * 获取emoji符号
+             */
+            getEmojiForPosition(index, density) {
+                const commonEmojis = ['✨', '', '🌟', '💫', '🔥', '👍', '❤️', '💯', '😄', '😊'];
+                return commonEmojis[index % commonEmojis.length];
+            }
+
+            /**
+             * 提取关键词（用于生成话题标签）
+             */
+            extractKeywords(text, count) {
+                // 去除所有标点符号和空格
+                const cleaned = text.replace(/[^\u4e00-\u9fff\w]/g, '');
+                const words = cleaned.match(/[\u4e00-\u9fff]{2,4}/g) || [];
+                
+                const wordFreq = {};
+                words.forEach(word => {
+                    // 过滤掉常见停用词
+                    const stopWords = ['一个', '一些', '这个', '那个', '什么', '怎么', '这样', '那么'];
+                    if (!stopWords.includes(word)) {
+                        wordFreq[word] = (wordFreq[word] || 0) + 1;
+                    }
+                });
+                
+                const sortedWords = Object.entries(wordFreq)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, count)
+                    .map(item => item[0]);
+                
+                return sortedWords;
+            }
+
+            /**
+             * 【第6步新增】统一处理平台字数限制
+             * 确保最终输出不超过平台限制
+             */
+            fitToLimit(text, limit) {
+                if (text.length <= limit) return text;
+                return text.substring(0, Math.max(0, limit - 3)) + '...';
+            }
+
+            /**
+             * 生成全部选中平台的文案
+             */
+            generateAll() {
+                const title = document.getElementById('input-title').value;
+                const content = document.getElementById('input-content').value;
+                
+                if (!content.trim()) {
+                    this.showNotification('请先输入文案内容！', 'warning');
+                    return;
+                }
+
+                if (this.state.selectedPlatforms.length === 0) {
+                    this.showNotification('请至少选择一个平台！', 'warning');
+                    return;
+                }
+
+                // 生成所有选中的平台
+                this.state.selectedPlatforms.forEach(platform => {
+                    this.state.convertedResults[platform] = this.convertText(
+                        content, 
+                        title, 
+                        platform
+                    );
+                });
+
+                // 如果没有当前选中的预览平台，选择第一个
+                if (!this.state.currentPlatform || !this.state.selectedPlatforms.includes(this.state.currentPlatform)) {
+                    this.state.currentPlatform = this.state.selectedPlatforms[0];
+                }
+
+                this.renderPreviewTabs();
+                this.updatePreview();
+                
+                // 如果对比模式开启，更新对比视图
+                if (document.getElementById('compare-mode').checked) {
+                    this.updateCompareView();
+                }
+                
+                this.saveState();
+                this.showNotification('已生成' + this.state.selectedPlatforms.length + '个平台的文案！');
+            }
+
+            /**
+             * 渲染预览标签页
+             */
+            renderPreviewTabs() {
+                const tabsContainer = document.getElementById('preview-tabs');
+                tabsContainer.innerHTML = '';
+
+                this.state.selectedPlatforms.forEach(platform => {
+                    const tab = document.createElement('button');
+                    tab.className = `preview-tab ${this.state.currentPlatform === platform ? 'active' : ''}`;
+                    tab.dataset.platform = platform;
+                    tab.textContent = this.platforms[platform].icon + ' ' + this.platforms[platform].name;
+                    tab.onclick = () => this.selectPlatform(platform);
+                    tabsContainer.appendChild(tab);
+                });
+            }
+
+            /**
+             * 更新预览内容
+             */
+            updatePreview() {
+                const previewContent = document.getElementById('preview-content');
+                const result = this.state.convertedResults[this.state.currentPlatform];
+                
+                if (result && this.state.currentPlatform) {
+                    previewContent.textContent = result;
+                    this.updateWordCount(result);
+                    document.getElementById('preview-status').textContent = '已转换';
+                } else {
+                    previewContent.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">📋</div>
+                            <div class="text">选择目标平台，点击「一键转换」<br>或「批量转换」查看所有平台效果</div>
+                        </div>
+                    `;
+                    this.resetWordCount();
+                    document.getElementById('preview-status').textContent = '请先选择平台并点击转换';
+                }
+            }
+
+            /**
+             * 更新字数统计
+             */
+            updateWordCount(text) {
+                const charCount = text.length;
+                const limit = this.platforms[this.state.currentPlatform].limit;
+                const wordCountEl = document.getElementById('word-count');
+                const charCountEl = document.getElementById('char-count');
+                
+                charCountEl.textContent = `${charCount} / ${limit}`;
+                
+                wordCountEl.classList.remove('warning', 'danger');
+                
+                if (charCount > limit * 0.9) {
+                    wordCountEl.classList.add('warning');
+                }
+                if (charCount > limit) {
+                    wordCountEl.classList.add('danger');
+                    charCountEl.textContent += ` (超出${charCount - limit}字)`;
+                }
+            }
+
+            /**
+             * 重置字数统计
+             */
+            resetWordCount() {
+                const wordCountEl = document.getElementById('word-count');
+                const charCountEl = document.getElementById('char-count');
+                
+                wordCountEl.classList.remove('warning', 'danger');
+                charCountEl.textContent = '0 / 1000';
+            }
+
+            /**
+             * 复制当前预览文案
+             */
+            copyCurrentPreview() {
+                const result = this.state.convertedResults[this.state.currentPlatform];
+                if (!result) {
+                    this.showNotification('没有可复制的内容！', 'warning');
+                    return;
+                }
+
+                navigator.clipboard.writeText(result).then(() => {
+                    this.showNotification('已复制到剪贴板！');
+                }).catch(() => {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = result;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    this.showNotification('已复制到剪贴板！');
+                });
+            }
+
+            /**
+             * 导出当前平台文案为.txt文件
+             */
+            exportCurrentPlatform() {
+                const platform = this.state.currentPlatform;
+                if (!platform || !this.state.convertedResults[platform]) {
+                    this.showNotification('请先选择平台并生成文案！', 'warning');
+                    return;
+                }
+
+                const title = document.getElementById('input-title').value || '未命名文案';
+                const content = this.state.convertedResults[platform];
+                const timestamp = new Date().toLocaleString('zh-CN');
+                
+                // 构建导出内容
+                const exportContent = `标题：${title}\n平台：${this.getPlatformName(platform)}\n生成时间：${timestamp}\n\n---\n\n${content}`;
+                
+                // 创建Blob并下载
+                const blob = new Blob([exportContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${title}_${platform}_${Date.now()}.txt`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                this.showNotification(`已导出${this.getPlatformName(platform)}文案！`);
+            }
+
+            /**
+             * 导出全部平台文案为.md文件
+             */
+            exportAllPlatforms() {
+                if (Object.keys(this.state.convertedResults).length === 0) {
+                    this.showNotification('请先生成至少一个平台的文案！', 'warning');
+                    return;
+                }
+
+                const title = document.getElementById('input-title').value || '未命名文案';
+                const timestamp = new Date().toLocaleString('zh-CN');
+                
+                // 构建Markdown内容
+                let markdown = `# ${title}\n\n`;
+                markdown += `**生成时间：** ${timestamp}\n\n`;
+                markdown += `**使用设置：**\n`;
+                markdown += `- 语气：${this.getToneName(this.state.tone)}\n`;
+                markdown += `- Emoji密度：${this.state.emojiDensity}个\n`;
+                markdown += `- 标签数量：${this.state.tagCount}个\n`;
+                markdown += `- 换行频率：${this.getBreakFrequencyName(this.state.breakFrequency)}\n\n`;
+                markdown += `---\n\n`;
+                
+                // 添加每个平台的文案
+                Object.entries(this.state.convertedResults).forEach(([platform, content]) => {
+                    markdown += `## ${this.getPlatformName(platform)}\n\n`;
+                    markdown += '\```\n';
+                    markdown += content + '\n';
+                    markdown += '\```\n\n';
+                    markdown += `---\n\n`;
+                });
+                
+                // 创建Blob并下载
+                const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${title}_全部平台_${Date.now()}.md`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                this.showNotification('已导出全部平台文案！');
+            }
+
+            /**
+             * 获取平台中文名
+             */
+            getPlatformName(platform) {
+                const names = {
+                    'xiaohongshu': '小红书',
+                    'wechat': '公众号',
+                    'douyin': '抖音',
+                    'weibo': '微博',
+                    'moments': '朋友圈'
+                };
+                return names[platform] || platform;
+            }
+
+            /**
+             * 获取语气中文名
+             */
+            getToneName(tone) {
+                const names = {
+                    'formal': '正式',
+                    'neutral': '中性',
+                    'casual': '活泼'
+                };
+                return names[tone] || tone;
+            }
+
+            /**
+             * 获取换行频率中文名
+             */
+            getBreakFrequencyName(frequency) {
+                const names = {
+                    'low': '少',
+                    'medium': '中',
+                    'high': '多'
+                };
+                return names[frequency] || frequency;
+            }
+
+            /**
+             * 显示示例文案选择对话框
+             */
+            showExamples() {
+                const examples = [
+                    {
+                        category: '产品推荐',
+                        title: '新品上市 | 这款智能手表太香了！',
+                        content: '最近入手了一款超棒的智能手表，功能强大颜值高！心率监测、睡眠追踪、运动模式一应俱全，续航还能用7天。表带舒适透气，戴着睡觉也不硌手。价格也很亲民，性价比超高！强烈推荐给想要入手智能手表的朋友们～'
+                    },
+                    {
+                        category: '活动通知',
+                        title: '周末线下读书会报名开始啦！',
+                        content: '本周六下午2点，我们将在市图书馆举办读书分享会。本期主题：《如何阅读一本书》。欢迎爱读书的你来参加，一起交流阅读心得，认识志同道合的朋友。名额有限，先到先得！报名请私信或评论留言哦～'
+                    },
+                    {
+                        category: '学习总结',
+                        title: '30天Python学习笔记分享',
+                        content: '坚持学习了30天Python，从零基础到能写小项目，收获满满！每天花2小时看教程+敲代码，整理了详细的学习路线和资源清单。变量、循环、函数、类都掌握了，还做了几个小练习。编程真的没有想象中那么难，只要肯坚持就能学会！'
+                    },
+                    {
+                        category: '生活分享',
+                        title: '今天的夕阳好美啊～',
+                        content: '下班路上看到了绝美的晚霞，天空被染成了橙红色，云朵像棉花糖一样柔软。忍不住停下脚步拍了几张照片，感觉一天的疲惫都被治愈了。生活中的小美好总是藏在不经意间，要记得抬头看看天空呀！'
+                    },
+                    {
+                        category: '美食探店',
+                        title: '这家火锅店的毛肚绝了！',
+                        content: '今天和朋友去了一家新开的火锅店，味道真的惊艳！毛肚脆嫩爽口，牛肉新鲜多汁，锅底香辣浓郁但不燥。环境也很舒适，服务员态度超级好。人均才80块，性价比超高！已经约好下周再来吃了，吃货们冲鸭！'
+                    }
+                ];
+
+                // 创建模态框
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.innerHTML = `
+                    <div class="modal-content" style="max-width: 700px;">
+                        <div class="modal-header">
+                            <h3>📝 加载示例文案</h3>
+                            <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <p style="margin-bottom: 1rem; color: var(--text-muted);">选择一个示例文案，自动填充到输入框并生成转换结果：</p>
+                            <div class="example-list">
+                                ${examples.map((example, index) => `
+                                    <div class="example-item" onclick="app.loadExample(${index})">
+                                        <div class="example-category">${example.category}</div>
+                                        <div class="example-title">${example.title}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.body.appendChild(modal);
+
+                // 存储示例数据供后续使用
+                this.currentExamples = examples;
+            }
+
+            /**
+             * 加载选中的示例文案
+             */
+            loadExample(index) {
+                if (!this.currentExamples || !this.currentExamples[index]) return;
+
+                const example = this.currentExamples[index];
+                
+                // 填充标题和正文
+                document.getElementById('input-title').value = example.title;
+                document.getElementById('input-content').value = example.content;
+                
+                // 更新字数统计
+                this.updateInputCharCount();
+                
+                // 自动选择小红书平台并生成
+                if (!this.state.selectedPlatforms.includes('xiaohongshu')) {
+                    this.togglePlatform('xiaohongshu');
+                }
+                
+                // 关闭模态框
+                document.querySelector('.modal').remove();
+                
+                // 自动生成
+                setTimeout(() => {
+                    this.generateAll();
+                    this.showNotification(`已加载「${example.category}」示例并生成！`);
+                }, 100);
+            }
+
+            /**
+             * 保存到历史记录
+             */
+            saveToHistory() {
+                const title = document.getElementById('input-title').value;
+                const content = document.getElementById('input-content').value;
+                
+                if (!content.trim()) {
+                    this.showNotification('请先输入文案内容！', 'warning');
+                    return;
+                }
+
+                // 【第7步修复】检查是否有转换结果，避免保存无效记录
+                if (Object.keys(this.state.convertedResults).length === 0) {
+                    this.showNotification('请先点击「一键转换」生成文案后再保存！', 'warning');
+                    return;
+                }
+
+                const record = {
+                    title: title || '未命名文案',
+                    content: content,
+                    results: { ...this.state.convertedResults },
+                    timestamp: Date.now(),
+                    settings: {
+                        tone: this.state.tone,
+                        emojiDensity: this.state.emojiDensity,
+                        tagCount: this.state.tagCount,
+                        breakFrequency: this.state.breakFrequency
+                    }
+                };
+
+                this.state.history.push(record);
+                
+                if (this.state.history.length > 20) {
+                    this.state.history.shift();
+                }
+
+                this.renderHistory();
+                this.saveState();
+                this.showNotification('已保存到历史记录！');
+            }
+
+            /**
+             * 渲染历史记录列表
+             */
+            renderHistory() {
+                const list = document.getElementById('history-list');
+                const count = document.getElementById('history-count');
+                count.textContent = this.state.history.length + '条';
+                
+                list.innerHTML = '';
+
+                if (this.state.history.length === 0) {
+                    list.innerHTML = '<div class="text-center" style="color: var(--text-muted); padding: 2rem; grid-column: 1/-1;">暂无历史记录</div>';
+                    return;
+                }
+
+                // 反向渲染（最新的在最前面）
+                this.state.history.slice().reverse().forEach((item, index) => {
+                    const reversedIndex = this.state.history.length - 1 - index;
+                    const div = document.createElement('div');
+                    div.className = 'history-card';
+                    
+                    // 【第5步修复】创建内容区域，使用textContent防止XSS
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'history-card-content';
+                    
+                    // 使用textContent而不是innerHTML，防止XSS攻击
+                    const titleEl = document.createElement('div');
+                    titleEl.className = 'history-title';
+                    titleEl.textContent = item.title; // 安全地设置文本
+                    
+                    const metaEl = document.createElement('div');
+                    metaEl.className = 'history-meta';
+                    metaEl.textContent = `${new Date(item.timestamp).toLocaleString()} | ${Object.keys(item.results).length}个平台`;
+                    
+                    contentDiv.appendChild(titleEl);
+                    contentDiv.appendChild(metaEl);
+                    
+                    // 创建删除按钮
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'history-delete-btn';
+                    deleteBtn.textContent = '删除';
+                    deleteBtn.onclick = (e) => {
+                        e.stopPropagation(); // 阻止事件冒泡，避免触发加载功能
+                        this.deleteHistoryItem(reversedIndex);
+                    };
+                    
+                    // 组装卡片
+                    div.appendChild(contentDiv);
+                    div.appendChild(deleteBtn);
+                    
+                    // 点击卡片加载历史记录
+                    div.onclick = () => this.loadFromHistory(index);
+                    
+                    list.appendChild(div);
+                });
+            }
+
+            /**
+             * 删除单条历史记录
+             */
+            deleteHistoryItem(index) {
+                if (index >= 0 && index < this.state.history.length) {
+                    this.state.history.splice(index, 1);
+                    this.renderHistory();
+                    this.saveState();
+                    this.showNotification('已删除该条历史记录！');
+                }
+            }
+
+            /**
+             * 清空全部历史记录
+             */
+            clearAllHistory() {
+                if (this.state.history.length === 0) {
+                    this.showNotification('历史记录已经为空！', 'warning');
+                    return;
+                }
+                
+                if (confirm('确定要清空全部历史记录吗？此操作不可恢复。')) {
+                    this.state.history = [];
+                    this.renderHistory();
+                    this.saveState();
+                    this.showNotification('已清空全部历史记录！');
+                }
+            }
+
+            /**
+             * 从历史记录加载
+             */
+            loadFromHistory(index) {
+                const reversedIndex = this.state.history.length - 1 - index;
+                const record = this.state.history[reversedIndex];
+                
+                if (record) {
+                    document.getElementById('input-title').value = record.title || '';
+                    document.getElementById('input-content').value = record.content || '';
+                    
+                    if (record.settings) {
+                        this.state.tone = record.settings.tone;
+                        this.state.emojiDensity = record.settings.emojiDensity;
+                        this.state.tagCount = record.settings.tagCount;
+                        this.state.breakFrequency = record.settings.breakFrequency;
+                        
+                        // 更新UI
+                        document.querySelectorAll('[data-tone]').forEach(btn => {
+                            btn.classList.toggle('active', btn.dataset.tone === this.state.tone);
+                        });
+                        document.querySelectorAll('[data-breaks]').forEach(btn => {
+                            btn.classList.toggle('active', btn.dataset.breaks === this.state.breakFrequency);
+                        });
+                        document.getElementById('emoji-density').value = this.state.emojiDensity;
+                        document.getElementById('tag-count').value = this.state.tagCount;
+                        this.updateSliderLabels();
+                    }
+                    
+                    if (record.results) {
+                        this.state.convertedResults = record.results;
+                        this.state.selectedPlatforms = Object.keys(record.results);
+                        
+                        // 更新平台按钮状态
+                        document.querySelectorAll('.platform-btn').forEach(btn => {
+                            btn.classList.toggle('active', this.state.selectedPlatforms.includes(btn.dataset.platform));
+                        });
+                        
+                        if (this.state.selectedPlatforms.length > 0) {
+                            this.state.currentPlatform = this.state.selectedPlatforms[0];
+                        }
+                        
+                        this.renderPreviewTabs();
+                        this.updatePreview();
+                    }
+                    
+                    this.updateInputCharCount();
+                    this.saveState();
+                    this.showNotification('已从历史记录加载！');
+                }
+            }
+
+            /**
+             * 清空输入
+             */
+            clearInput() {
+                if (confirm('确定要清空所有内容吗？')) {
+                    document.getElementById('input-title').value = '';
+                    document.getElementById('input-content').value = '';
+                    this.state.convertedResults = {};
+                    this.updatePreview();
+                    this.saveState();
+                    localStorage.removeItem('draft');
+                    this.updateInputCharCount();
+                    this.showNotification('已清空！');
+                }
+            }
+
+            /**
+             * 切换主题
+             */
+            toggleTheme() {
+                this.state.theme = this.state.theme === 'light' ? 'dark' : 'light';
+                this.applyTheme();
+                this.saveState();
+            }
+
+            /**
+             * 应用主题
+             */
+            applyTheme() {
+                document.documentElement.setAttribute('data-theme', this.state.theme);
+                const themeIcon = document.getElementById('theme-icon');
+                const themeText = document.getElementById('theme-text');
+                
+                if (this.state.theme === 'dark') {
+                    themeIcon.textContent = '☀️';
+                    themeText.textContent = '浅色';
+                } else {
+                    themeIcon.textContent = '🌙';
+                    themeText.textContent = '深色';
+                }
+            }
+
+            /**
+             * 显示关于页面
+             */
+            showAbout() {
+                document.getElementById('about-modal').classList.remove('hidden');
+            }
+
+            /**
+             * 隐藏关于页面
+             */
+            hideAbout() {
+                document.getElementById('about-modal').classList.add('hidden');
+            }
+
+            /**
+             * 显示通知
+             */
+            showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.textContent = message;
+                
+                if (type === 'warning') {
+                    notification.style.background = 'var(--warning)';
+                }
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+
+            /**
+             * 切换对比模式
+             */
+            toggleCompareMode() {
+                const compareMode = document.getElementById('compare-mode').checked;
+                const previewContent = document.getElementById('preview-content');
+                const compareView = document.getElementById('compare-view');
+                
+                if (compareMode) {
+                    // 开启对比模式
+                    previewContent.classList.add('hidden');
+                    compareView.classList.remove('hidden');
+                    this.updateCompareView();
+                } else {
+                    // 关闭对比模式
+                    previewContent.classList.remove('hidden');
+                    compareView.classList.add('hidden');
+                }
+            }
+
+            /**
+             * 更新对比视图
+             */
+            updateCompareView() {
+                const originalText = document.getElementById('input-content').value;
+                const convertedText = this.state.currentPlatform ? this.state.convertedResults[this.state.currentPlatform] : '';
+                
+                document.getElementById('original-text').textContent = originalText || '暂无原文';
+                document.getElementById('converted-text').textContent = convertedText || '请先选择平台并生成文案';
+                
+                if (this.state.currentPlatform) {
+                    document.getElementById('compare-platform-name').textContent = this.getPlatformName(this.state.currentPlatform);
+                }
+            }
+        }
+
+        // ==================== 初始化应用 ====================
+        const app = new CopywritingAdapter();
+
+        // 点击模态框外部关闭
+        document.getElementById('about-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'about-modal') {
+                app.hideAbout();
+            }
+        });
+    </script>
+
+<script src="../back-bar.js" data-group="第 14 组" defer></script>
+</body>
+</html>

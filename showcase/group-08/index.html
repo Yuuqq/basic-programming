@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-api-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天吃什么？</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <main class="app-container">
+
+        <!-- HEADER -->
+        <header class="app-header">
+            <h1 class="app-title">今天吃什么</h1>
+            <p class="app-subtitle" id="subtitle-text">让命运决定你的下一顿</p>
+        </header>
+
+        <!-- DRAW AREA -->
+        <section class="draw-section" aria-label="抽签区">
+
+            <!-- Main Draw Button -->
+            <div class="draw-center">
+                <button id="spin-btn" class="draw-btn" aria-label="开始抽签">
+                    <span class="draw-btn-text">抽</span>
+                    <span class="draw-btn-ring"></span>
+                    <span class="draw-btn-glow"></span>
+                </button>
+                <p class="draw-hint" id="draw-hint">点击下方抽签按钮</p>
+            </div>
+
+            <!-- Empty state -->
+            <div class="empty-state" id="empty-state">
+                <svg class="empty-bowl" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+                    <ellipse cx="60" cy="72" rx="46" ry="28" fill="none" stroke="#c9b99a" stroke-width="2.5" stroke-linecap="round"/>
+                    <ellipse cx="60" cy="68" rx="38" ry="20" fill="none" stroke="#c9b99a" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Chopsticks -->
+                    <line x1="28" y1="52" x2="48" y2="62" stroke="#c9b99a" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="32" y1="48" x2="52" y2="58" stroke="#c9b99a" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Steam -->
+                    <path d="M48 44 Q50 38 48 32" fill="none" stroke="#c9b99a" stroke-width="1.5" stroke-linecap="round" opacity="0.5">
+                        <animate attributeName="d" values="M48 44 Q50 38 48 32;M48 44 Q46 38 48 32;M48 44 Q50 38 48 32" dur="3s" repeatCount="indefinite"/>
+                    </path>
+                    <path d="M60 42 Q62 36 60 30" fill="none" stroke="#c9b99a" stroke-width="1.5" stroke-linecap="round" opacity="0.4">
+                        <animate attributeName="d" values="M60 42 Q62 36 60 30;M60 42 Q58 36 60 30;M60 42 Q62 36 60 30" dur="3.5s" repeatCount="indefinite"/>
+                    </path>
+                    <path d="M72 44 Q74 38 72 32" fill="none" stroke="#c9b99a" stroke-width="1.5" stroke-linecap="round" opacity="0.5">
+                        <animate attributeName="d" values="M72 44 Q74 38 72 32;M72 44 Q70 38 72 32;M72 44 Q74 38 72 32" dur="2.8s" repeatCount="indefinite"/>
+                    </path>
+                    <!-- Rice grains -->
+                    <ellipse cx="52" cy="64" rx="2" ry="3" fill="#c9b99a" opacity="0.3"/>
+                    <ellipse cx="60" cy="62" rx="1.5" ry="2.5" fill="#c9b99a" opacity="0.25"/>
+                    <ellipse cx="68" cy="65" rx="2" ry="2.5" fill="#c9b99a" opacity="0.3"/>
+                </svg>
+                <p class="empty-text">还没有食物，先去「管理」里添加吧~</p>
+                <p class="empty-hint">让运气决定你的下一顿</p>
+            </div>
+
+            <!-- Quick mode selector -->
+            <div class="mode-bar">
+                <button class="mode-pill active" data-mode="all">全部</button>
+                <button class="mode-pill" data-mode="location">按地点</button>
+                <button class="mode-pill" data-mode="price">按价格</button>
+                <button class="mode-pill" data-mode="exclude">排除法</button>
+            </div>
+
+            <!-- Filter panels -->
+            <div class="filter-panels">
+                <div id="panel-location" class="filter-panel hidden">
+                    <label class="filter-label">选择地点</label>
+                    <select id="random-location"></select>
+                </div>
+                <div id="panel-price" class="filter-panel hidden">
+                    <label class="filter-label">价格范围（元）</label>
+                    <div class="input-row">
+                        <input type="number" id="price-min" placeholder="最低价" min="0" inputmode="numeric">
+                        <span class="input-sep">/</span>
+                        <input type="number" id="price-max" placeholder="最高价" min="0" inputmode="numeric">
+                    </div>
+                </div>
+                <div id="panel-exclude" class="filter-panel hidden">
+                    <label class="filter-label">不想吃这些？点掉它</label>
+                    <div id="exclude-list" class="exclude-list"></div>
+                    <button id="clear-exclude" class="clear-exclude-btn">清空排除</button>
+                </div>
+            </div>
+
+            <!-- Winner food card -->
+            <div class="winner-area hidden" id="winner-area">
+                <div class="winner-card" id="winner-card">
+                    <div class="winner-card-img" id="winner-card-img">🍜</div>
+                    <div class="winner-card-body">
+                        <h3 class="winner-card-name" id="winner-card-name"></h3>
+                        <div class="winner-card-tags" id="winner-card-tags"></div>
+                    </div>
+                </div>
+                <button id="spin-again" class="btn-again">再来一次</button>
+            </div>
+
+        </section>
+
+        <!-- FOOD GRID (manage mode) -->
+        <section class="food-section hidden" id="tab-manage">
+            <h2 class="section-title">管理菜单</h2>
+            <div class="manage-grid">
+
+                <!-- Collapsible: Add Location -->
+                <details class="manage-panel" id="panel-add-location">
+                    <summary class="panel-summary">
+                        <span class="panel-summary-text">添加地点</span>
+                        <svg class="panel-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </summary>
+                    <form id="add-location-form" class="manage-form">
+                        <input type="text" id="location-name" placeholder="地点名称，如：学校食堂" required>
+                        <button type="submit" class="btn-add">添加</button>
+                    </form>
+                </details>
+
+                <!-- Collapsible: Add Food -->
+                <details class="manage-panel" id="panel-add-food">
+                    <summary class="panel-summary">
+                        <span class="panel-summary-text">添加食物</span>
+                        <svg class="panel-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </summary>
+                    <form id="add-food-form" class="manage-form manage-form--food">
+                        <select id="food-location" required>
+                            <option value="">选择地点</option>
+                        </select>
+                        <input type="text" id="food-name" placeholder="食物名称" required>
+                        <input type="number" id="food-price" placeholder="价格（元）" min="0" step="0.1" required inputmode="decimal">
+                        <button type="submit" class="btn-add">添加</button>
+                    </form>
+                </details>
+
+                <!-- Location list -->
+                <div class="manage-card">
+                    <h3>地点列表</h3>
+                    <div id="location-list" class="data-list"></div>
+                </div>
+
+                <!-- Food list -->
+                <div class="manage-card">
+                    <h3>食物列表</h3>
+                    <div id="food-list" class="data-list"></div>
+                </div>
+
+                <div class="backup-actions">
+                    <button id="export-data" class="btn-outline">导出 JSON</button>
+                    <button id="import-data" class="btn-outline">导入 JSON</button>
+                    <input type="file" id="import-file" accept=".json" class="hidden">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- HISTORY SLIDER -->
+        <section class="history-section hidden" id="tab-history">
+            <div class="history-header">
+                <h2 class="section-title">最近选择</h2>
+                <button id="clear-history" class="clear-history-btn">清空</button>
+            </div>
+            <div class="history-slider" id="history-slider">
+                <div class="history-empty" id="history-empty">暂无记录</div>
+            </div>
+        </section>
+
+        <!-- DECORATIVE FOOTER -->
+        <div class="page-footer">
+            <p class="footer-tagline">吃得好，才能做得好</p>
+            <p class="footer-sub">每一餐都是新开始</p>
+        </div>
+
+        <!-- BOTTOM TAB NAV -->
+        <nav class="bottom-nav">
+            <button class="nav-tab active" data-tab="random" aria-label="抽签">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
+                <span>抽签</span>
+            </button>
+            <button class="nav-tab" data-tab="manage" aria-label="管理">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                <span>管理</span>
+            </button>
+            <button class="nav-tab" data-tab="history" aria-label="历史">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>历史</span>
+            </button>
+        </nav>
+    </main>
+
+    <script src="app.js"></script>
+
+<script src="../back-bar.js" data-group="第 8 组" defer></script>
+</body>
+</html>

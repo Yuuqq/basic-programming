@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💭 南瓜心理测试中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #FFE5B4 0%, #FFDAB9 50%, #FFCBA4 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background: linear-gradient(135deg, #FFB347, #FF9F1C);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 159, 28, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .home-btn {
+            background: white;
+            color: #FF9F1C;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .home-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .coins-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #FF9F1C;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .coin-icon {
+            font-size: 22px;
+            animation: coinSpin 2s infinite ease-in-out;
+        }
+
+        @keyframes coinSpin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+
+        /* 主内容区 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .page-title h1 {
+            font-size: clamp(32px, 6vw, 48px);
+            color: #FF9F1C;
+            margin-bottom: 15px;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .page-title p {
+            font-size: 18px;
+            color: #888;
+        }
+
+        /* 测试卡片网格 */
+        .tests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* 测试卡片 */
+        .test-card {
+            background: white;
+            border-radius: 25px;
+            padding: 35px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 159, 28, 0.15);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .test-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 179, 71, 0.05), rgba(255, 159, 28, 0.05));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .test-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(255, 159, 28, 0.3);
+            border-color: #FFB347;
+        }
+
+        .test-card:hover::before {
+            opacity: 1;
+        }
+
+        .test-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            display: block;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .test-card:hover .test-icon {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .test-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #5A4A6A;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .test-description {
+            font-size: 15px;
+            color: #888;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .test-tags {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #FFE5B4, #FFDAB9);
+            color: #FF9F1C;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .start-test-btn {
+            padding: 12px 35px;
+            background: linear-gradient(135deg, #FFB347, #FF9F1C);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 12px rgba(255, 159, 28, 0.3);
+        }
+
+        .start-test-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 18px rgba(255, 159, 28, 0.5);
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: fixed;
+            font-size: 50px;
+            opacity: 0.1;
+            pointer-events: none;
+            animation: floatDecoration 8s infinite ease-in-out;
+        }
+
+        .decoration:nth-child(1) { top: 15%; left: 5%; animation-delay: 0s; }
+        .decoration:nth-child(2) { top: 40%; right: 8%; animation-delay: 2s; }
+        .decoration:nth-child(3) { bottom: 25%; left: 10%; animation-delay: 4s; }
+        .decoration:nth-child(4) { bottom: 15%; right: 5%; animation-delay: 6s; }
+
+        @keyframes floatDecoration {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(15deg); }
+        }
+
+        /* 底部信息 */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #888;
+            font-size: 14px;
+            margin-top: 50px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .tests-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .test-card {
+                padding: 25px;
+            }
+
+            .test-icon {
+                font-size: 60px;
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .coins-display {
+                font-size: 16px;
+                padding: 8px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰元素 -->
+    <div class="decoration">💭</div>
+    <div class="decoration">✨</div>
+    <div class="decoration">🎃</div>
+    <div class="decoration">💖</div>
+
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <button class="home-btn" onclick="goToHome()">返回上一页</button>
+        <div class="coins-display">
+            <span class="coin-icon">🎃</span>
+            <span>南瓜币：<span id="pumpkinCoins">0</span></span>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        <div class="page-title">
+            <h1>💭 南瓜心理测试专区</h1>
+            <p>探索内心世界，发现真实的自己</p>
+        </div>
+
+        <!-- 测试卡片网格 -->
+        <div class="tests-grid">
+            <!-- 三丽鸥依恋类型测试 -->
+            <div class="test-card" onclick="startTest('sanrio-attachment')">
+                <span class="test-icon">🎀</span>
+                <div class="test-title">三丽鸥依恋类型</div>
+                <div class="test-description">
+                    基于心理学依恋理论，探索你的恋爱依恋风格。<br>
+                    找到最适合你的爱情模式！
+                </div>
+                <div class="test-tags">
+                    <span class="tag">心理学</span>
+                    <span class="tag">依恋类型</span>
+                    <span class="tag">15题</span>
+                </div>
+                <button class="start-test-btn">开始测试</button>
+            </div>
+
+            <!-- Chiikawa CP测试 -->
+            <div class="test-card" onclick="startTest('chiikawa-couple')">
+                <span class="test-icon">🐭</span>
+                <div class="test-title">Chiikawa CP配对</div>
+                <div class="test-description">
+                    可爱爆表的Chiikawa角色配对测试！<br>
+                    看看你和哪个小可爱最配~
+                </div>
+                <div class="test-tags">
+                    <span class="tag">Chiikawa</span>
+                    <span class="tag">CP配对</span>
+                    <span class="tag">趣味</span>
+                </div>
+                <button class="start-test-btn">开始测试</button>
+            </div>
+
+            <!-- 情侣契合度测试 -->
+            <div class="test-card" onclick="startTest('couple')">
+                <span class="test-icon">💑</span>
+                <div class="test-title">情侣契合度测试</div>
+                <div class="test-description">
+                    15道精心设计的默契问题，两人各自独立作答。<br>
+                    多维度分析你们的恋爱契合度！
+                </div>
+                <div class="test-tags">
+                    <span class="tag">情侣测试</span>
+                    <span class="tag">双人参与</span>
+                    <span class="tag">15题</span>
+                </div>
+                <button class="start-test-btn">开始测试</button>
+            </div>
+
+            <!-- 灵魂动物人格测试 -->
+            <div class="test-card" onclick="startTest('personality')">
+                <span class="test-icon">🦊</span>
+                <div class="test-title">灵魂动物人格测试</div>
+                <div class="test-description">
+                    10个有趣的场景问题，揭示你内心深处的灵魂动物。<br>
+                    看看你的隐藏人格是什么可爱动物~
+                </div>
+                <div class="test-tags">
+                    <span class="tag">人格测试</span>
+                    <span class="tag">趣味心理</span>
+                    <span class="tag">10题</span>
+                </div>
+                <button class="start-test-btn">开始测试</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部信息 -->
+    <div class="footer">
+        <p>💭 南瓜心理测试专区 | 用温暖治愈每一天</p>
+        <p style="margin-top: 10px;">
+            完成测试可获得南瓜币奖励哦！🎃 |
+            <a href="#" onclick="clearPsychologyData(); return false;" style="color: #FF6B6B; text-decoration: underline;">🗑️ 清空测试记录</a>
+        </p>
+    </div>
+
+    <script>
+        // ========== 存储隔离模块 ==========
+        const Storage = {
+            _prefix: '',
+            init() {
+                const isGuest = localStorage.getItem('is_guest');
+                const userInfo = localStorage.getItem('user_info');
+                if (isGuest === 'true') { this._prefix = 'guest_'; }
+                else if (userInfo) {
+                    try { const u = JSON.parse(userInfo); this._prefix = 'user_' + u.id + '_'; }
+                    catch(e) { this._prefix = 'guest_'; }
+                } else { this._prefix = 'guest_'; }
+                this._migrate();
+            },
+            _k(key) { return this._prefix + key; },
+            get(key) { return localStorage.getItem(this._k(key)); },
+            set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+            remove(key) { localStorage.removeItem(this._k(key)); },
+            getInt(key, def) { const v = this.get(key); return v ? parseInt(v, 10) : (def || 0); },
+            getJSON(key) { const v = this.get(key); if (!v) return null; try { return JSON.parse(v); } catch(e) { return null; } },
+            setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+            _migrate() {
+                const keys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 'psychology_test_data', 'last_checkin_date', 'has_checked_in_before', 'sanrio_attachment_test_result', 'chiikawa_couple_test_result', 'couple_test_result', 'personality_test_result'];
+                keys.forEach(key => {
+                    const old = localStorage.getItem(key);
+                    if (old !== null && localStorage.getItem(this._k(key)) === null) {
+                        localStorage.setItem(this._k(key), old);
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+        };
+
+        // 从存储读取南瓜币数量
+        function loadPumpkinCoins() {
+            const coins = Storage.getInt('pumpkin_coins', 0);
+            document.getElementById('pumpkinCoins').textContent = coins;
+        }
+
+        // 跳转到游戏大厅
+        function goToHome() {
+            history.back();
+        }
+
+        // 清空心理测试记录
+        function clearPsychologyData() {
+            if (confirm('⚠️ 警告：此操作将清空所有心理测试记录！\n\n包括：\n- 三丽鸥依恋类型测试记录\n- Chiikawa CP配对测试记录\n- 情侣契合度测试记录\n- 灵魂动物人格测试记录\n\n注意：不会清空南瓜币\n\n确定要继续吗？')) {
+                Storage.remove('sanrio_attachment_test_result');
+                Storage.remove('chiikawa_couple_test_result');
+                Storage.remove('couple_test_result');
+                Storage.remove('personality_test_result');
+                
+                alert('✅ 心理测试记录已清空！');
+            }
+        }
+
+        // 开始测试
+        function startTest(testType) {
+            event.currentTarget.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                event.currentTarget.style.transform = '';
+            }, 150);
+
+            switch(testType) {
+                case 'sanrio-attachment':
+                    window.location.href = 'sanrio-attachment-test.html';
+                    break;
+                case 'chiikawa-couple':
+                    window.location.href = 'chiikawa-couple-test.html';
+                    break;
+                case 'couple':
+                    window.location.href = 'couple-test.html';
+                    break;
+                case 'personality':
+                    window.location.href = 'personality-test.html';
+                    break;
+                default:
+                    console.log('未知测试类型:', testType);
+            }
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            Storage.init();
+            loadPumpkinCoins();
+        });
+
+        // 监听 storage 事件，当其他页面修改南瓜币时同步更新
+        window.addEventListener('storage', function(e) {
+            if (e.key === Storage._k('pumpkin_coins')) {
+                loadPumpkinCoins();
+            }
+        });
+    </script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

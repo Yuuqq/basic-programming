@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 5 组 · 大学生日常记账本</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #e0f7fa 0%, #f5f5f5 100%);
+      --primary: #0288d1; --secondary: #01579b; --accent: #4fc3f7;
+      --text: #01579b; --sidebar: #ffffff; --card: #ffffff; --border: #b3e5fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background .3s; }
+    .layout { display: grid; grid-template-columns: 320px 1fr; min-height: 100vh; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .sidebar { background: var(--sidebar); border-right: 3px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .main { padding: 24px 28px 60px; overflow-x: hidden; }
+    h1 { font-size: 1.75rem; font-weight: 800; color: var(--secondary); border-bottom: 4px solid var(--primary); padding-bottom: 12px; margin-bottom: 18px; text-align: center; }
+    .tip-banner { background: var(--card); border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); font-size: .92rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .s-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: var(--primary); display: flex; align-items: center; justify-content: space-between; }
+    .btn { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: .9rem; transition: .2s; }
+    .btn:hover { background: var(--secondary); transform: translateY(-1px); }
+    .btn-sm { padding: 5px 10px; font-size: .78rem; }
+    .btn-danger { background: #ef4444; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    label { display: block; font-size: .82rem; font-weight: 600; margin: 8px 0 4px; }
+    input, select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: .9rem; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi-label { font-size: .82rem; opacity: .8; }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
+    .budget-item { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; }
+    .bar-bg { height: 14px; background: rgba(128,128,128,0.18); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .bar-fill { height: 100%; background: var(--primary); transition: width .3s; }
+    .charts-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-top: 18px; }
+    @media (max-width: 860px) { .charts-row { grid-template-columns: 1fr; } }
+    .chart-box { height: 320px; width: 100%; }
+    .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+    .badge-card { border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+    .badge-card.locked { background: rgba(148,163,184,0.2); opacity: .65; }
+    .badge-card.unlocked-basic { background: linear-gradient(135deg, #ffd700, #ffed4e); color: #333; }
+    .badge-card.unlocked-fun { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: .9rem; }
+    th { background: rgba(2,136,209,0.12); }
+    .todo-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: .88rem; }
+    .todo-done { text-decoration: line-through; opacity: .55; }
+    .hidden { display: none; }
+    .divider { height: 1px; background: var(--border); margin: 4px 0; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="card">
+      <div class="s-title"><span>📅 每日签到</span><span id="streak-pill" style="font-size:.8rem"></span></div>
+      <button class="btn" id="checkin-btn" style="width:100%">✅ 今日签到</button>
+      <div id="checkin-status" style="font-size:.82rem;margin-top:8px;opacity:.85"></div>
+    </div>
+
+    <div class="card">
+      <div class="s-title"><span>🎨 主题皮肤</span></div>
+      <select id="theme-select">
+        <option value="自动">🤖 自动（随预算状态切换）</option>
+        <option value="蓝天白云">☁️ 蓝天白云</option>
+        <option value="清新薄荷">🌿 清新薄荷</option>
+        <option value="温暖橙光">🌅 温暖橙光</option>
+        <option value="梦幻紫霞">✨ 梦幻紫霞</option>
+        <option value="月光深色">🌙 月光深色</option>
+      </select>
+      <div id="theme-hint" style="font-size:.78rem;margin-top:6px;opacity:.8"></div>
+    </div>
+
+    <div class="card">
+      <div class="s-title"><span>✏️ 添加一笔新支出</span></div>
+      <form id="expense-form">
+        <label>支出类别</label>
+        <select id="exp-cat">
+          <option value="餐饮">🍚 餐饮</option>
+          <option value="零食奶茶">🧋 零食奶茶</option>
+          <option value="网购购物">🛍️ 网购购物</option>
+          <option value="出行交通">🚌 出行交通</option>
+          <option value="生活用品">🧴 生活用品</option>
+        </select>
+        <label>金额（元）</label>
+        <input type="number" id="exp-amt" min="0.01" step="0.01" placeholder="18.50" required>
+        <label>日期</label>
+        <input type="date" id="exp-date" required>
+        <label>备注（可选）</label>
+        <input type="text" id="exp-note" placeholder="如：食堂套餐">
+        <button class="btn" type="submit" style="width:100%;margin-top:10px">添加支出</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="s-title"><span>💰 月度预算设置</span></div>
+      <div id="budget-inputs"></div>
+    </div>
+
+    <div class="card">
+      <div class="s-title"><span>📝 我的记事本</span></div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input type="text" id="todo-input" placeholder="添加待办事项...">
+        <button class="btn btn-sm" id="add-todo-btn" type="button">添加</button>
+      </div>
+      <div id="todo-list"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <h1>📊 大学生日常记账本</h1>
+    <div class="tip-banner" id="daily-tip"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="stats">📈 消费统计</button>
+      <button class="tab-btn" data-tab="badges">🏆 徽章收藏</button>
+      <button class="tab-btn" data-tab="details">📝 支出明细</button>
+    </div>
+
+    <section id="tab-stats">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">本月总支出</div><div class="kpi-val" id="kpi-spent">¥0.00</div></div>
+        <div class="kpi"><div class="kpi-label">总预算额度</div><div class="kpi-val" id="kpi-budget">¥0.00</div></div>
+        <div class="kpi"><div class="kpi-label">剩余可用预算</div><div class="kpi-val" id="kpi-remain">¥0.00</div></div>
+        <div class="kpi"><div class="kpi-label">累计记账笔数</div><div class="kpi-val" id="kpi-count">0 笔</div></div>
+      </div>
+      <div class="card">
+        <div class="s-title"><span>📌 预算执行情况</span></div>
+        <div id="budget-bars"></div>
+      </div>
+      <div class="charts-row">
+        <div class="card"><div class="s-title"><span>各类别支出对比</span></div><div id="bar-chart" class="chart-box"></div></div>
+        <div class="card"><div class="s-title"><span>支出结构占比</span></div><div id="pie-chart" class="chart-box"></div></div>
+      </div>
+    </section>
+
+    <section id="tab-badges" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">已收集成就徽章</div><div class="kpi-val" id="badge-score">0 / 7</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="s-title"><span>🌟 基础徽章</span></div>
+        <div class="badge-grid" id="basic-badges"></div>
+      </div>
+      <div class="card">
+        <div class="s-title"><span>🎯 趣味徽章</span></div>
+        <div class="badge-grid" id="fun-badges"></div>
+      </div>
+    </section>
+
+    <section id="tab-details" class="hidden">
+      <div class="card">
+        <div class="s-title">
+          <span>📋 支出明细记录</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" id="export-csv-btn">导出 CSV</button>
+            <button class="btn btn-sm btn-outline" id="export-json-btn">导出 JSON</button>
+            <button class="btn btn-sm btn-danger" id="reset-demo-btn">恢复示例数据</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>日期</th><th>类别</th><th>金额（元）</th><th>备注</th><th>操作</th></tr></thead>
+            <tbody id="expense-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const LS_KEY = 'stu_group05_accounting';
+const SEED_DATA = {"expenses": [{"日期": "2026-06-12", "类别": "餐饮", "金额": 20.0}, {"日期": "2026-06-13", "类别": "餐饮", "金额": 18.5, "备注": "东海岸二饭黄焖鸡"}, {"日期": "2026-06-14", "类别": "零食奶茶", "金额": 16.0, "备注": "课间冰美式"}, {"日期": "2026-06-15", "类别": "出行交通", "金额": 12.0, "备注": "校园公交与共享单车"}, {"日期": "2026-06-16", "类别": "生活用品", "金额": 45.0, "备注": "洗衣液与纸巾"}, {"日期": "2026-06-18", "类别": "网购购物", "金额": 78.0, "备注": "课程参考书与笔记本"}, {"日期": "2026-06-20", "类别": "餐饮", "金额": 32.0, "备注": "周末宿舍聚餐"}, {"日期": "2026-06-23", "类别": "零食奶茶", "金额": 22.0, "备注": "水果切盒"}, {"日期": "2026-06-26", "类别": "餐饮", "金额": 24.0, "备注": "食堂砂锅米线"}], "budgets": {"餐饮": 1000, "零食奶茶": 150, "网购购物": 300, "出行交通": 150, "生活用品": 300}, "theme": "自动", "last_checkin": "2026-06-28", "checkin_streak": 1, "checkin_days": ["2026-06-28", "2026-06-12"], "todos": [{"日期": "2026-06-12", "事项": "英语口语", "完成": true}]};
+const CATEGORIES = ["餐饮", "零食奶茶", "网购购物", "出行交通", "生活用品"];
+const TIPS = [
+  "💡 买菜小技巧：傍晚去菜市场，很多摊主会打折处理当天未售完的蔬菜",
+  "💡 会员管理：定期检查自动续费订阅，关闭不常用的会员服务",
+  "💡 学生优惠：充分利用学生证，很多软件、电影票、餐厅都有学生折扣",
+  "💡 自带水杯：每天少买一瓶饮料，一个月能省下不少钱",
+  "💡 延迟满足：想买非必需品时等待48小时，冷静后再决定是否购买",
+  "💡 记账习惯：坚持记账能让你清楚知道钱花在哪里，避免冲动消费"
+];
+const THEMES = {
+  "蓝天白云": { bg:"linear-gradient(135deg,#e0f7fa 0%,#f5f5f5 100%)", primary:"#0288d1", secondary:"#01579b", text:"#01579b", sidebar:"#ffffff", card:"#ffffff", border:"#b3e5fc" },
+  "月光深色": { bg:"linear-gradient(135deg,#2c3e50 0%,#34495e 100%)", primary:"#5dade2", secondary:"#85c1e9", text:"#ecf0f1", sidebar:"#34495e", card:"#2c3e50", border:"#5dade2" },
+  "清新薄荷": { bg:"linear-gradient(135deg,#e8f5e9 0%,#f1f8e9 100%)", primary:"#43a047", secondary:"#2e7d32", text:"#1b5e20", sidebar:"#ffffff", card:"#ffffff", border:"#c8e6c9" },
+  "温暖橙光": { bg:"linear-gradient(135deg,#fff3e0 0%,#ffe0b2 100%)", primary:"#fb8c00", secondary:"#ef6c00", text:"#e65100", sidebar:"#ffffff", card:"#ffffff", border:"#ffe0b2" },
+  "梦幻紫霞": { bg:"linear-gradient(135deg,#f3e5f5 0%,#e1bee7 100%)", primary:"#8e24aa", secondary:"#6a1b9a", text:"#4a148c", sidebar:"#ffffff", card:"#ffffff", border:"#e1bee7" }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(SEED_DATA));
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+const todayStr = new Date().toISOString().slice(0,10);
+document.getElementById('exp-date').value = todayStr;
+document.getElementById('daily-tip').textContent = TIPS[new Date().getDate() % TIPS.length];
+
+let barChart = echarts.init(document.getElementById('bar-chart'));
+let pieChart = echarts.init(document.getElementById('pie-chart'));
+window.addEventListener('resize', () => { barChart.resize(); pieChart.resize(); });
+
+function applyTheme() {
+  const totalBudget = Object.values(state.budgets).reduce((a,b)=>a+Number(b||0), 0);
+  const totalSpent = state.expenses.reduce((a,e)=>a+Number(e.金额||0), 0);
+  const ratio = totalBudget > 0 ? (totalBudget - totalSpent) / totalBudget : 1;
+  const autoName = ratio > 0.5 ? "蓝天白云" : (ratio > 0.2 ? "清新薄荷" : "月光深色");
+  const mode = state.theme || "自动";
+  const t = THEMES[mode === "自动" ? autoName : mode] || THEMES["蓝天白云"];
+  const r = document.documentElement.style;
+  r.setProperty('--bg', t.bg); r.setProperty('--primary', t.primary); r.setProperty('--secondary', t.secondary);
+  r.setProperty('--text', t.text); r.setProperty('--sidebar', t.sidebar); r.setProperty('--card', t.card); r.setProperty('--border', t.border);
+  document.getElementById('theme-select').value = mode;
+  document.getElementById('theme-hint').textContent = mode === "自动" ? `自动匹配：${autoName}（剩余预算 ${(ratio*100).toFixed(0)}%）` : `当前皮肤：${mode}`;
+}
+
+function computeBadges(totalBudget, totalSpent) {
+  const sumCat = c => state.expenses.filter(e=>e.类别===c).reduce((a,e)=>a+Number(e.金额||0), 0);
+  const remain = totalBudget - totalSpent;
+  const ratio = totalBudget > 0 ? remain / totalBudget : 1;
+  const nExp = state.expenses.length;
+  const days = (state.checkin_days || []).length;
+  return {
+    basic: [
+      { name:"连续记账7天", icon:"📅", desc:"累计签到记账7天", ok: days >= 7 },
+      { name:"一月无超支", icon:"💰", desc:"月度预算未超支", ok: remain > 0 && totalSpent > 0 },
+      { name:"坚持存钱30天", icon:"🎯", desc:"累计签到30天", ok: days >= 30 }
+    ],
+    fun: [
+      { name:"奶茶克制者", icon:"🧋", desc:"零食奶茶支出 < 50元", ok: nExp > 0 && sumCat("零食奶茶") < 50 },
+      { name:"做饭省钱大师", icon:"👨‍🍳", desc:"餐饮支出 < 200元", ok: nExp > 0 && sumCat("餐饮") < 200 },
+      { name:"年度存钱王者", icon:"👑", desc:"预算剩余 > 50%", ok: totalSpent > 0 && ratio > 0.5 },
+      { name:"理性购物达人", icon:"🛍️", desc:"网购支出 < 100元", ok: nExp > 0 && sumCat("网购购物") < 100 }
+    ]
+  };
+}
+
+function render() {
+  applyTheme();
+  const totalBudget = Object.values(state.budgets).reduce((a,b)=>a+Number(b||0), 0);
+  const totalSpent = state.expenses.reduce((a,e)=>a+Number(e.金额||0), 0);
+  const remain = totalBudget - totalSpent;
+
+  document.getElementById('kpi-spent').textContent = '¥' + totalSpent.toFixed(2);
+  document.getElementById('kpi-budget').textContent = '¥' + totalBudget.toFixed(2);
+  document.getElementById('kpi-remain').textContent = '¥' + remain.toFixed(2);
+  document.getElementById('kpi-count').textContent = state.expenses.length + ' 笔';
+
+  // Checkin
+  const checkedToday = state.last_checkin === todayStr;
+  const cBtn = document.getElementById('checkin-btn');
+  cBtn.disabled = checkedToday;
+  cBtn.textContent = checkedToday ? '✅ 今日已签到' : '✅ 立即签到领徽章进度';
+  document.getElementById('streak-pill').textContent = `连续 ${state.checkin_streak || 0} 天`;
+  document.getElementById('checkin-status').textContent = `已累计签到 ${(state.checkin_days || []).length} 天`;
+
+  // Budget inputs
+  const bInEl = document.getElementById('budget-inputs');
+  bInEl.innerHTML = CATEGORIES.map(c => `<label>${c}预算（元）</label><input type="number" min="0" step="50" data-bcat="${c}" value="${state.budgets[c]||0}">`).join('');
+  bInEl.querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => { state.budgets[inp.dataset.bcat] = Number(inp.value)||0; saveState(); render(); };
+  });
+
+  // Budget bars & category sums
+  const catTotals = {};
+  CATEGORIES.forEach(c => catTotals[c] = 0);
+  state.expenses.forEach(e => { catTotals[e.类别] = (catTotals[e.类别]||0) + Number(e.金额||0); });
+  document.getElementById('budget-bars').innerHTML = CATEGORIES.map(c => {
+    const b = Number(state.budgets[c]||0), s = catTotals[c]||0;
+    const pct = b > 0 ? Math.min(100, s / b * 100) : 0;
+    const tag = pct < 50 ? '🟢 充足' : (pct < 80 ? '🟠 适中' : '🔴 紧张');
+    return `<div class="budget-item">
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span>${c}</span><span>${tag}</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;opacity:.85">
+        <span>已用 ¥${s.toFixed(2)}</span><span>预算 ¥${b.toFixed(2)}</span><span>剩余 ¥${(b-s).toFixed(2)}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Charts
+  const colors = ['#ff9999','#66b3ff','#99ff99','#ffcc99','#c2c2f0'];
+  barChart.setOption({
+    tooltip: { trigger: 'axis' },
+    grid: { left: 50, right: 20, top: 30, bottom: 35 },
+    xAxis: { type: 'category', data: CATEGORIES },
+    yAxis: { type: 'value', name: '元' },
+    series: [{ type: 'bar', barWidth: '48%', data: CATEGORIES.map((c,i)=>({ value: Number(catTotals[c].toFixed(2)), itemStyle:{ color: colors[i] } })), label: { show: true, position: 'top' } }]
+  });
+  pieChart.setOption({
+    tooltip: { trigger: 'item', formatter: '{b}: ¥{c} ({d}%)' },
+    legend: { bottom: 0 },
+    series: [{ type: 'pie', radius: ['40%','68%'], center: ['50%','44%'], data: CATEGORIES.map((c,i)=>({ name:c, value:Number(catTotals[c].toFixed(2)), itemStyle:{color:colors[i]} })) }]
+  });
+
+  // Badges
+  const bg = computeBadges(totalBudget, totalSpent);
+  const unlocked = [...bg.basic, ...bg.fun].filter(x=>x.ok).length;
+  document.getElementById('badge-score').textContent = `${unlocked} / 7`;
+  document.getElementById('basic-badges').innerHTML = bg.basic.map(b => `<div class="badge-card ${b.ok?'unlocked-basic':'locked'}"><div style="font-size:2.4rem">${b.ok?b.icon:'🔒'}</div><h3 style="margin:8px 0">${b.name}</h3><p style="font-size:.82rem">${b.desc}</p></div>`).join('');
+  document.getElementById('fun-badges').innerHTML = bg.fun.map(b => `<div class="badge-card ${b.ok?'unlocked-fun':'locked'}"><div style="font-size:2.4rem">${b.ok?b.icon:'🔒'}</div><h3 style="margin:8px 0">${b.name}</h3><p style="font-size:.82rem">${b.desc}</p></div>`).join('');
+
+  // Table
+  const sorted = state.expenses.map((e,idx)=>({...e, idx})).sort((a,b)=>String(b.日期).localeCompare(String(a.日期)));
+  document.getElementById('expense-tbody').innerHTML = sorted.map(e => `<tr><td>${e.日期}</td><td>${e.类别}</td><td>¥${Number(e.金额).toFixed(2)}</td><td>${e.备注||'-'}</td><td><button class="btn btn-sm btn-danger" onclick="delExpense(${e.idx})">删除</button></td></tr>`).join('');
+
+  // Todos
+  document.getElementById('todo-list').innerHTML = (state.todos||[]).map((t,i) => `<div class="todo-item"><span class="${t.完成?'todo-done':''}" style="cursor:pointer" onclick="toggleTodo(${i})">${t.完成?'✅':'⬜'} ${t.事项}</span><button class="btn btn-sm btn-danger" onclick="delTodo(${i})">删</button></div>`).join('') || '<div style="font-size:.82rem;opacity:.6">暂无待办</div>';
+}
+
+window.delExpense = i => { state.expenses.splice(i,1); saveState(); render(); };
+window.toggleTodo = i => { state.todos[i].完成 = !state.todos[i].完成; saveState(); render(); };
+window.delTodo = i => { state.todos.splice(i,1); saveState(); render(); };
+
+document.getElementById('expense-form').onsubmit = e => {
+  e.preventDefault();
+  const amt = parseFloat(document.getElementById('exp-amt').value);
+  if (isNaN(amt) || amt <= 0) return;
+  state.expenses.push({
+    日期: document.getElementById('exp-date').value || todayStr,
+    类别: document.getElementById('exp-cat').value,
+    金额: amt,
+    备注: document.getElementById('exp-note').value.trim()
+  });
+  document.getElementById('exp-amt').value = '';
+  document.getElementById('exp-note').value = '';
+  saveState(); render();
+};
+document.getElementById('checkin-btn').onclick = () => {
+  if (state.last_checkin === todayStr) return;
+  state.last_checkin = todayStr;
+  state.checkin_streak = (state.checkin_streak || 0) + 1;
+  state.checkin_days = Array.from(new Set([...(state.checkin_days||[]), todayStr]));
+  saveState(); render();
+};
+document.getElementById('theme-select').onchange = e => { state.theme = e.target.value; saveState(); render(); };
+document.getElementById('add-todo-btn').onclick = () => {
+  const v = document.getElementById('todo-input').value.trim();
+  if (!v) return;
+  state.todos.push({ 日期: todayStr, 事项: v, 完成: false });
+  document.getElementById('todo-input').value = '';
+  saveState(); render();
+};
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['stats','badges','details'].forEach(t => document.getElementById('tab-'+t).classList.toggle('hidden', btn.dataset.tab !== t));
+    if (btn.dataset.tab === 'stats') setTimeout(()=>{ barChart.resize(); pieChart.resize(); }, 50);
+  };
+});
+document.getElementById('export-csv-btn').onclick = () => {
+  const rows = [['日期','类别','金额','备注'], ...state.expenses.map(e=>[e.日期,e.类别,e.金额,e.备注||''])];
+  const blob = new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '记账数据_'+todayStr+'.csv'; a.click();
+};
+document.getElementById('export-json-btn').onclick = () => {
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '记账备份_'+todayStr+'.json'; a.click();
+};
+document.getElementById('reset-demo-btn').onclick = () => {
+  state = JSON.parse(JSON.stringify(SEED_DATA)); saveState(); render();
+};
+
+render();
+</script>
+
+<script src="../back-bar.js" data-group="第 5 组" defer></script>
+</body>
+</html>

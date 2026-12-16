@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>追星追剧信息聚合小站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary-color: #ec4899;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            padding: 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            list-style: none;
+        }
+
+        .nav-item a {
+            display: block;
+            padding: 1.2rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-item a:hover {
+            color: var(--primary-color);
+            background: var(--bg-color);
+        }
+
+        .nav-item.active a {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Header Banner */
+        .header-banner {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .header-banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-banner p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        /* Random Quote Card */
+        .quote-card {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, #fff5f7 0%, #f0f9ff 100%);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .quote-content {
+            flex: 1;
+        }
+
+        .quote-text {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .quote-source {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            font-style: normal;
+        }
+
+        .quote-refresh-btn {
+            padding: 0.6rem 1.2rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .quote-refresh-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: var(--bg-color);
+        }
+
+        .quote-icon {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Main Content Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Section Styles */
+        .section {
+            margin-bottom: 3rem;
+            scroll-margin-top: 80px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+        }
+
+        /* Breadcrumb Navigation */
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .breadcrumb-item {
+            cursor: pointer;
+            color: var(--primary-color);
+            transition: color 0.2s ease;
+        }
+
+        .breadcrumb-item:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        .breadcrumb-separator {
+            color: var(--text-secondary);
+        }
+
+        .breadcrumb-current {
+            color: var(--text-secondary);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+            min-width: 240px;
+            max-width: 420px;
+            width: 40%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.6rem 0.9rem;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+            background: var(--card-bg);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.08);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .drama-status-filters {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .birthday-widget {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .birthday-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .birthday-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .birthday-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        .birthday-item strong {
+            color: var(--text-primary);
+        }
+
+        .birthday-meta {
+            color: var(--text-secondary);
+            text-align: right;
+        }
+
+        .birthday-empty {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-image-container {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .card-content {
+            padding: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .card-intro {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .tag-aired {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .tag-upcoming {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .tag-airing {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .tag-type {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .favorite-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .favorite-btn:hover {
+            color: var(--secondary-color);
+        }
+
+        .favorite-btn.favorited {
+            color: var(--secondary-color);
+        }
+
+        .favorite-btn .heart {
+            font-size: 1.2rem;
+        }
+
+        /* Detail View */
+        .detail-view {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+
+        .detail-header {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .detail-image {
+            width: 200px;
+            height: 280px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .detail-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-image .card-placeholder {
+            width: 100%;
+            height: 100%;
+        }
+
+        .detail-info {
+            flex: 1;
+        }
+
+        .detail-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .detail-meta {
+            margin-bottom: 1rem;
+        }
+
+        .detail-meta-item {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .detail-meta-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .detail-meta-value {
+            color: var(--text-primary);
+        }
+
+        .detail-description {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .detail-section {
+            margin-top: 2rem;
+        }
+
+        .detail-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        /* Calendar Section */
+        .calendar-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .calendar-left {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .calendar-right {
+            width: 320px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 100px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .calendar-nav button {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-nav button:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .calendar-day:hover {
+            background: var(--bg-color);
+        }
+
+        .calendar-day.other-month {
+            color: var(--border-color);
+        }
+
+        .calendar-day.today {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .calendar-day.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+        }
+
+        .calendar-day.today.has-event::after {
+            background: white;
+        }
+
+        .calendar-day.selected {
+            border: 2px solid var(--primary-color);
+        }
+
+        /* Event Management */
+        .event-management {
+            padding: 1.5rem;
+            background: var(--bg-color);
+            border-radius: var(--radius-sm);
+        }
+
+        .event-management h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .event-input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .event-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+        }
+
+        .event-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .event-add-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+        }
+
+        .event-add-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .event-list {
+            list-style: none;
+        }
+
+        .event-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .event-delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem;
+        }
+
+        .event-delete-btn:hover {
+            color: #dc2626;
+        }
+
+        /* Date Events Display */
+        .date-events-display {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-color);
+            border-radius: var(--radius-sm);
+        }
+
+        .date-events-display h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .date-events-list {
+            list-style: none;
+        }
+
+        .date-event-item {
+            padding: 0.75rem;
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .date-event-empty {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 1.5rem 0;
+            font-size: 0.9rem;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-sm);
+        }
+
+        /* Favorites Section */
+        .favorites-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .favorites-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .favorites-filter-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .favorites-filter-btn {
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+        }
+
+        .favorites-filter-btn.active,
+        .favorites-filter-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .favorites-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .favorites-summary {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .clear-favorites-btn {
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+        }
+
+        .clear-favorites-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .empty-favorites {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 3rem 0;
+        }
+
+        .empty-favorites-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-favorites p {
+            font-size: 1rem;
+        }
+
+        /* Episode Schedule */
+        .episode-schedule {
+            margin-top: 1rem;
+        }
+
+        .episode-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: var(--bg-color);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .episode-date {
+            color: var(--text-secondary);
+        }
+
+        .episode-info {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 1rem;
+            }
+
+            .nav-brand {
+                font-size: 1.2rem;
+            }
+
+            .nav-item a {
+                padding: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .header-banner {
+                padding: 2rem 1rem;
+            }
+
+            .header-banner h1 {
+                font-size: 1.8rem;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .cards-grid, .favorites-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+
+            .detail-header {
+                flex-direction: column;
+            }
+
+            .detail-image {
+                width: 100%;
+                height: 300px;
+            }
+
+            .calendar-section {
+                flex-direction: column;
+            }
+
+            .calendar-right {
+                width: 100%;
+                position: static;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cards-grid, .favorites-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="nav-brand">🌟 追星追剧小站</a>
+            <ul class="nav-menu">
+                <li class="nav-item active"><a href="#home">首页</a></li>
+                <li class="nav-item"><a href="#calendar">日历</a></li>
+                <li class="nav-item"><a href="#favorites">我的收藏</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Header Banner -->
+    <header class="header-banner">
+        <h1>追星追剧信息聚合小站</h1>
+        <p>一站式追踪你喜爱的明星和剧集动态</p>
+    </header>
+
+    <!-- Random Quote Card -->
+    <div class="quote-card" id="quoteCard">
+        <div class="quote-content">
+            <div class="quote-text">
+                <span class="quote-icon">💬</span>
+                <span id="quoteText">加载中...</span>
+            </div>
+            <div class="quote-source" id="quoteSource"></div>
+        </div>
+        <button class="quote-refresh-btn" onclick="refreshQuote()">🔄 换一句</button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Home Section - Cards -->
+        <section id="home" class="section">
+            <!-- Breadcrumb Navigation -->
+            <nav class="breadcrumb" id="breadcrumb">
+                <span class="breadcrumb-current">首页</span>
+            </nav>
+
+            <!-- Filter Section -->
+            <div class="filter-section" id="filterSection">
+                <div class="filter-controls">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">全部</button>
+                        <button class="filter-btn" data-filter="star">明星</button>
+                        <button class="filter-btn" data-filter="drama">剧集</button>
+                    </div>
+                    <div class="search-container">
+                        <input id="searchInput" class="search-input" type="search" placeholder="搜索：剧集或演员名字..." aria-label="搜索剧集或演员" />
+                    </div>
+                </div>
+                <div class="drama-status-filters" id="dramaStatusFilters" style="display: none;">
+                    <button class="filter-btn status-filter-btn active" data-status="all">全部剧集</button>
+                    <button class="filter-btn status-filter-btn" data-status="aired">已播</button>
+                    <button class="filter-btn status-filter-btn" data-status="airing">在播</button>
+                    <button class="filter-btn status-filter-btn" data-status="upcoming">待播</button>
+                </div>
+            </div>
+
+            <!-- Cards Grid or Detail View -->
+            <div id="contentArea">
+                <div class="cards-grid" id="cardsGrid">
+                    <!-- Cards will be generated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Calendar Section -->
+        <section id="calendar" class="section">
+            <h2 class="section-title">
+                <span class="section-icon">📅</span>
+                活动日历
+            </h2>
+            <div class="calendar-section">
+                <div class="calendar-left">
+                    <div class="calendar-header">
+                        <h3 class="calendar-title" id="calendarTitle">2026年6月</h3>
+                        <div class="calendar-nav">
+                            <button onclick="changeMonth(-1)">◀</button>
+                            <button onclick="changeMonth(1)">▶</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be generated here -->
+                    </div>
+                </div>
+
+                <div class="calendar-right">
+                    <!-- Selected Date Events Display -->
+                    <div class="date-events-display" id="dateEventsDisplay">
+                        <h4>📅 当日活动</h4>
+                        <p class="date-event-empty">点击日历日期查看活动安排</p>
+                    </div>
+
+                    <!-- Birthday Countdown Widget -->
+                    <div class="birthday-widget">
+                        <h4>🎂 明星生日倒计时</h4>
+                        <div id="birthdayList" class="birthday-list">
+                            <!-- Upcoming birthdays will render here -->
+                        </div>
+                    </div>
+
+                    <!-- Event Management for Selected Date -->
+                    <div class="event-management" id="eventManagement" style="display: none;">
+                        <h4 id="selectedDateTitle">管理活动</h4>
+                        <div class="event-input-group">
+                            <input type="text" class="event-input" id="eventInput" placeholder="输入活动内容...">
+                            <button class="event-add-btn" onclick="addEvent()">添加</button>
+                        </div>
+                        <ul class="event-list" id="eventList"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Favorites Section -->
+        <section id="favorites" class="section">
+            <h2 class="section-title">
+                <span class="section-icon">❤️</span>
+                我的收藏
+            </h2>
+            <div class="favorites-section">
+                <div class="favorites-controls">
+                    <div class="favorites-filter-buttons">
+                        <button class="favorites-filter-btn active" data-favorite-filter="all">全部</button>
+                        <button class="favorites-filter-btn" data-favorite-filter="star">明星</button>
+                        <button class="favorites-filter-btn" data-favorite-filter="drama">剧集</button>
+                    </div>
+                    <div class="favorites-header">
+                        <div id="favoritesSummary" class="favorites-summary">共收藏 0 个明星 · 0 个剧集</div>
+                        <button id="clearFavoritesBtn" class="clear-favorites-btn" onclick="clearAllFavorites()">清空全部</button>
+                    </div>
+                </div>
+                <div class="favorites-grid" id="favoritesGrid">
+                    <!-- Favorites will be displayed here -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // ===== 数据结构 =====
+        // 明星数据（23位演员）- ID范围: 1-23
+        const starsData = [
+            {
+                id: 1,
+                title: "田曦薇",
+                intro: "中国内地女演员，甜美可爱，代表作《卿卿日常》《田耕纪》《如此可爱的我们》。",
+                type: "star",
+                status: "active",
+                image: "tianxiwei.jpg",
+                dramas: [101, 105, 118, 127, 128]
+            },
+            {
+                id: 2,
+                title: "王安宇",
+                intro: "中国内地男演员，阳光帅气，代表作《梦回大清》《百岁之好一言为定》《神隐》。",
+                type: "star",
+                status: "active",
+                image: "wanganyu.jpg",
+                dramas: [129]
+            },
+            {
+                id: 3,
+                title: "刘浩存",
+                intro: "中国内地女演员，清新自然，代表作《送你一朵小红花》《悬崖之上》《龙马精神》。",
+                type: "star",
+                status: "active",
+                image: "liuhaocun.jpg",
+                dramas: [120, 130]
+            },
+            {
+                id: 4,
+                title: "张凌赫",
+                intro: "中国内地男演员，新生代实力派，代表作《苍兰诀》《宁安如梦》《云之羽》。",
+                type: "star",
+                status: "active",
+                image: "zhanglinghe.jpg",
+                dramas: [102, 107, 131, 132]
+            },
+            {
+                id: 5,
+                title: "白鹿",
+                intro: "中国内地女演员，演技出众，代表作《周生如故》《一生一世》《长月烬明》。",
+                type: "star",
+                status: "active",
+                image: "bailu.jpg",
+                dramas: [103, 104, 123]
+            },
+            {
+                id: 6,
+                title: "迪丽热巴",
+                intro: "中国内地知名女演员，维吾尔族，代表作《三生三世十里桃花》《你是我的荣耀》。",
+                type: "star",
+                status: "active",
+                image: "dilireba.jpg",
+                dramas: [108, 133]
+            },
+            {
+                id: 7,
+                title: "鞠婧祎",
+                intro: "中国内地女演员、歌手，古风美人，代表作《芸汐传》《新白娘子传奇》《如意芳霏》。",
+                type: "star",
+                status: "active",
+                image: "jujingyi.jpg",
+                dramas: [134, 135]
+            },
+            {
+                id: 8,
+                title: "陈都灵",
+                intro: "中国内地女演员，气质优雅，代表作《左耳》《长月烬明》《莲花楼》。",
+                type: "star",
+                status: "active",
+                image: "chenduling.jpg",
+                dramas: [104, 119, 136]
+            },
+            {
+                id: 9,
+                title: "赵今麦",
+                intro: "中国内地女演员，童星出身，代表作《少年派》《开端》《初恋那件小事》。",
+                type: "star",
+                status: "active",
+                image: "zhaojinmai.jpg",
+                dramas: [106, 137]
+            },
+            {
+                id: 10,
+                title: "宋威龙",
+                intro: "中国内地男演员，颜值担当，代表作《下一站是幸福》《以家人之名》《漂亮书生》。",
+                type: "star",
+                status: "active",
+                image: "songweilong.jpg",
+                dramas: [109, 124, 134]
+            },
+            {
+                id: 11,
+                title: "敖瑞鹏",
+                intro: "中国内地男演员，新生代演员，代表作《少年歌行》《花轿喜事》。",
+                type: "star",
+                status: "active",
+                image: "aoruipeng.jpg",
+                dramas: [110, 138, 139]
+            },
+            {
+                id: 12,
+                title: "杨紫",
+                intro: "中国内地女演员，童星出身，代表作《香蜜沉沉烬如霜》《亲爱的热爱的》《长相思》。",
+                type: "star",
+                status: "active",
+                image: "yangzi.jpg",
+                dramas: [111, 112, 122]
+            },
+            {
+                id: 13,
+                title: "李现",
+                intro: "中国内地男演员，阳光硬朗，代表作《亲爱的热爱的》《河神》《去有风的地方》。",
+                type: "star",
+                status: "active",
+                image: "lixian.jpg",
+                dramas: [112, 125]
+            },
+            {
+                id: 14,
+                title: "张婧仪",
+                intro: "中国内地女演员，青春活力，代表作《风犬少年的天空》《点燃我温暖你》。",
+                type: "star",
+                status: "active",
+                image: "zhangjingyi.jpg",
+                dramas: [113, 124, 125]
+            },
+            {
+                id: 15,
+                title: "宋祖儿",
+                intro: "中国内地女演员，童星出身，代表作《宝莲灯前传》《乔家的儿女》《艰难的制造》。",
+                type: "star",
+                status: "active",
+                image: "songzuer.jpg",
+                dramas: [140, 141]
+            },
+            {
+                id: 16,
+                title: "任嘉伦",
+                intro: "中国内地男演员，古装男神，代表作《锦衣之下》《周生如故》《与君初相识》。",
+                type: "star",
+                status: "active",
+                image: "renjialun.jpg",
+                dramas: [114, 148]
+            },
+            {
+                id: 17,
+                title: "卢昱晓",
+                intro: "中国内地女演员，新生代演员，代表作《玉骨遥》《七时吉祥》。",
+                type: "star",
+                status: "active",
+                image: "luyuxiao.jpg",
+                dramas: [144, 145]
+            },
+            {
+                id: 18,
+                title: "孟子义",
+                intro: "中国内地女演员，清新甜美，代表作《陈情令》《说英雄谁是英雄》《沉香如屑》。",
+                type: "star",
+                status: "active",
+                image: "mengziyi.jpg",
+                dramas: [142, 143]
+            },
+            {
+                id: 19,
+                title: "虞书欣",
+                intro: "中国内地女演员、歌手，活泼可爱，代表作《苍兰诀》《下一站是幸福》《两个人的小森林》。",
+                type: "star",
+                status: "active",
+                image: "yushuxin.jpg",
+                dramas: [102, 126]
+            },
+            {
+                id: 20,
+                title: "李昀锐",
+                intro: "中国内地男演员，新生代演员，代表作《星汉灿烂》《神隐》。",
+                type: "star",
+                status: "active",
+                image: "liyunrui.jpg",
+                dramas: [121, 142]
+            },
+            {
+                id: 21,
+                title: "王鹤棣",
+                intro: "中国内地男演员，阳光帅气，代表作《流星花园》《苍兰诀》《浮图缘》。",
+                type: "star",
+                status: "active",
+                image: "wanghedi.jpg",
+                dramas: [102, 143]
+            },
+            {
+                id: 22,
+                title: "许凯",
+                intro: "中国内地男演员，古装美男，代表作《延禧攻略》《招摇》《你微笑时很美》。",
+                type: "star",
+                status: "active",
+                image: "xukai.jpg",
+                dramas: [115, 146, 147]
+            },
+            {
+                id: 23,
+                title: "赵露思",
+                intro: "中国内地女演员，甜美可人，代表作《传闻中的陈芊芊》《星汉灿烂》《偷偷藏不住》。",
+                type: "star",
+                status: "active",
+                image: "zhaolusi.jpg",
+                dramas: [116, 117]
+            }
+        ];
+
+        // 剧集数据（17部热门剧集）- ID范围: 101-117
+        const dramasData = [
+            {
+                id: 101,
+                title: "卿卿日常",
+                intro: "古装轻喜剧，田曦薇、白敬亭主演，讲述新川少主与新川女子的温馨故事。",
+                type: "drama",
+                status: "aired",
+                image: "qingqing.jpg",
+                platform: "爱奇艺",
+                startDate: "2022-11-10",
+                endDate: "2022-12-15",
+                totalEpisodes: 40,
+                schedule: []
+            },
+            {
+                id: 102,
+                title: "苍兰诀",
+                intro: "古装仙侠剧，虞书欣、王鹤棣主演，讲述小兰花与东方青苍的爱情故事。",
+                type: "drama",
+                status: "aired",
+                image: "canglanjue.jpg",
+                platform: "爱奇艺",
+                startDate: "2022-08-07",
+                endDate: "2022-09-06",
+                totalEpisodes: 36,
+                schedule: []
+            },
+            {
+                id: 103,
+                title: "周生如故",
+                intro: "古装爱情剧，白鹿、任嘉伦主演，讲述周生辰与崔时宜的虐心爱情故事。",
+                type: "drama",
+                status: "aired",
+                image: "zhoushengrugu.jpg",
+                platform: "爱奇艺",
+                startDate: "2021-08-18",
+                endDate: "2021-09-06",
+                totalEpisodes: 24,
+                schedule: []
+            },
+            {
+                id: 104,
+                title: "长月烬明",
+                intro: "古装仙侠剧，白鹿、罗云熙主演，讲述黎苏苏与澹台烬三生三世的爱情故事。",
+                type: "drama",
+                status: "aired",
+                image: "changyue.jpg",
+                platform: "优酷",
+                startDate: "2023-04-06",
+                endDate: "2023-05-09",
+                totalEpisodes: 40,
+                schedule: []
+            },
+            {
+                id: 105,
+                title: "田耕纪",
+                intro: "古装种田剧，田曦薇、曾舜晞主演，讲述现代女性穿越古代种田的故事。",
+                type: "drama",
+                status: "aired",
+                image: "tiangengji.jpg",
+                platform: "爱奇艺",
+                startDate: "2023-10-14",
+                endDate: "2023-11-10",
+                totalEpisodes: 38,
+                schedule: []
+            },
+            {
+                id: 106,
+                title: "开端",
+                intro: "时间循环悬疑剧，赵今麦、白敬亭主演，讲述公交车爆炸案的循环解谜故事。",
+                type: "drama",
+                status: "aired",
+                image: "kaiduan.jpg",
+                platform: "腾讯视频",
+                startDate: "2022-01-11",
+                endDate: "2022-01-25",
+                totalEpisodes: 15,
+                schedule: []
+            },
+            {
+                id: 107,
+                title: "宁安如梦",
+                intro: "古装重生剧，白鹿、张凌赫主演，讲述姜雪宁重生后改变命运的故事。",
+                type: "drama",
+                status: "aired",
+                image: "ninganrumeng.jpg",
+                platform: "爱奇艺",
+                startDate: "2023-11-07",
+                endDate: "2023-12-05",
+                totalEpisodes: 38,
+                schedule: []
+            },
+            {
+                id: 108,
+                title: "你是我的荣耀",
+                intro: "都市爱情剧，迪丽热巴、杨洋主演，讲述航天工程师与女明星的爱情故事。",
+                type: "drama",
+                status: "aired",
+                image: "nswdry.jpg",
+                platform: "腾讯视频",
+                startDate: "2021-07-26",
+                endDate: "2021-08-17",
+                totalEpisodes: 32,
+                schedule: []
+            },
+            {
+                id: 109,
+                title: "以家人之名",
+                intro: "家庭成长剧，宋威龙、谭松韵主演，讲述三个非血缘关系孩子的亲情故事。",
+                type: "drama",
+                status: "aired",
+                image: "yjrzm.jpg",
+                platform: "湖南卫视 / 芒果TV",
+                startDate: "2020-08-10",
+                endDate: "2020-09-04",
+                totalEpisodes: 40,
+                schedule: []
+            },
+            {
+                id: 110,
+                title: "少年歌行",
+                intro: "古装武侠剧，敖瑞鹏、李宏毅主演，讲述少年侠客闯荡江湖的故事。",
+                type: "drama",
+                status: "aired",
+                image: "shaoniangexing.jpg",
+                platform: "优酷",
+                startDate: "2022-12-26",
+                endDate: "2023-01-19",
+                totalEpisodes: 40,
+                schedule: []
+            },
+            {
+                id: 111,
+                title: "长相思",
+                intro: "古装神话爱情剧，杨紫、张晚意、邓为、檀健次主演，讲述小夭的爱情故事。",
+                type: "drama",
+                status: "aired",
+                image: "changxiangsi.jpg",
+                platform: "腾讯视频",
+                startDate: "2023-07-24",
+                endDate: "2023-09-01",
+                totalEpisodes: 39,
+                schedule: []
+            },
+            {
+                id: 112,
+                title: "亲爱的热爱的",
+                intro: "励志爱情剧，杨紫、李现主演，讲述电竞选手与学霸女生的爱情故事。",
+                type: "drama",
+                status: "aired",
+                image: "qadrad.jpg",
+                platform: "浙江卫视 / 东方卫视",
+                startDate: "2019-07-09",
+                endDate: "2019-07-31",
+                totalEpisodes: 41,
+                schedule: []
+            },
+            {
+                id: 113,
+                title: "点燃我温暖你",
+                intro: "青春爱情剧，陈飞宇、张婧仪主演，讲述大学生创业与爱情的故事。",
+                type: "drama",
+                status: "aired",
+                image: "drwwnn.jpg",
+                platform: "优酷",
+                startDate: "2022-11-03",
+                endDate: "2022-11-28",
+                totalEpisodes: 36,
+                schedule: []
+            },
+            {
+                id: 114,
+                title: "锦衣之下",
+                intro: "古装探案剧，任嘉伦、谭松韵主演，讲述锦衣卫与六扇门女捕快的故事。",
+                type: "drama",
+                status: "aired",
+                image: "jinyizhixia.jpg",
+                platform: "芒果TV / 爱奇艺",
+                startDate: "2019-12-28",
+                endDate: "2020-02-13",
+                totalEpisodes: 55,
+                schedule: []
+            },
+            {
+                id: 115,
+                title: "延禧攻略",
+                intro: "清宫宫斗剧，许凯、吴谨言主演，讲述魏璎珞在宫中逆袭成长的故事。",
+                type: "drama",
+                status: "aired",
+                image: "yanxigonglue.jpg",
+                platform: "爱奇艺",
+                startDate: "2018-07-19",
+                endDate: "2018-08-26",
+                totalEpisodes: 70,
+                schedule: []
+            },
+            {
+                id: 116,
+                title: "星汉灿烂",
+                intro: "古装爱情剧，吴磊、赵露思主演，讲述程少商与凌不疑的爱情故事。",
+                type: "drama",
+                status: "aired",
+                image: "xinghancanlan.jpg",
+                platform: "腾讯视频",
+                startDate: "2022-07-05",
+                endDate: "2022-08-30",
+                totalEpisodes: 56,
+                schedule: []
+            },
+            {
+                id: 117,
+                title: "传闻中的陈芊芊",
+                intro: "古装甜宠剧，赵露思、丁禹兮主演，讲述编剧穿越到自己写的剧本中的故事。",
+                type: "drama",
+                status: "aired",
+                image: "cwzdcqq.jpg",
+                platform: "腾讯视频",
+                startDate: "2020-05-18",
+                endDate: "2020-06-04",
+                totalEpisodes: 24,
+                schedule: []
+            },
+            {
+                id: 118,
+                title: "低智商犯罪",
+                intro: "悬疑喜剧，田曦薇主演，讲述一群看似低智商的罪犯引发的爆笑故事。",
+                type: "drama",
+                status: "airing",
+                image: "dizhishangfanzui.jpg",
+                platform: "爱奇艺",
+                startDate: "2026-05-04",
+                endDate: "2026-05-18",
+                totalEpisodes: 24,
+                schedule: []
+            },
+            {
+                id: 119,
+                title: "翘楚",
+                intro: "陈都灵主演，讲述讲述将门嫡女楚朝惨死重生后弃情爱、谋权复仇，携手谢燕来平定朝堂祸乱、护国安民的逆袭故事。",
+                type: "drama",
+                status: "airing",
+                image: "qiaochu.jpg",
+                platform: "优酷",
+                startDate: "2026-06-02",
+                endDate: "2026-06-17",
+                totalEpisodes: 24,
+                schedule: []
+            },
+            {
+                id: 120,
+                title: "主角",
+                intro: "现实题材剧，刘浩存主演，讲述山村少女忆秦娥历经半生坎坷，从放羊打杂的学徒苦修成秦腔名角，在时代浮沉里坚守戏曲初心、活成人生主角，借一人命运映照秦腔行业与社会数十年变迁。",
+                type: "drama",
+                status: "airing",
+                image: "zhujue.jpg",
+                platform: "CCTV-1 / 腾讯视频",
+                startDate: "2026-05-10",
+                endDate: "2026-06-15",
+                totalEpisodes: 48,
+                schedule: []
+            },
+            {
+                id: 121,
+                title: "耀眼",
+                intro: "青春爱情剧，李昀锐主演，讲述年轻人追逐梦想、绽放光芒的故事。",
+                type: "drama",
+                status: "airing",
+                image: "yaoyan.jpg",
+                platform: "湖南卫视 / 芒果TV",
+                startDate: "2026-05-27",
+                endDate: "2026-06-29",
+                totalEpisodes: 30,
+                schedule: []
+            },
+            {
+                id: 122,
+                title: "家业",
+                intro: "古装徽墨世家励志剧，由杨紫主演，讲述明朝女子闯荡制墨业逆袭振兴家族。",
+                type: "drama",
+                status: "airing",
+                image: "jiaye.jpg",
+                platform: "央视八套 / 爱奇艺",
+                startDate: "2026-05-25",
+                endDate: "2026-06-06",
+                totalEpisodes: 42,
+                schedule: []
+            },
+            {
+                id: 123,
+                title: "莫离",
+                intro: "古装爱情剧，白鹿主演，讲述讲述身负家仇的女主与隐忍王爷因一纸婚约捆绑，在朝堂纷争中结伴破局、探寻真相的故事。",
+                type: "drama",
+                status: "airing",
+                image: "moli.jpg",
+                platform: "央视八套 / 腾讯视频",
+                startDate: "2026-06-09",
+                endDate: "2026-07-08",
+                totalEpisodes: 40,
+                schedule: []
+            }
+        ];
+
+        // 待播剧集数据 - ID范围: 124-148
+        const upcomingDramasData = [
+            {
+                id: 124,
+                title: "野狗骨头",
+                intro: "宋威龙、张婧仪主演的年代情感悬疑剧，讲述 90 年代 “伪骨科” 少年少女陈异与苗靖在家庭变故后相依为命、久别重逢并携手破局的双向救赎故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "yegougutou.jpg",
+                platform: "芒果TV/湖南卫视",
+                startDate: "2026-07-05",
+                endDate: "",
+                totalEpisodes: 32,
+                schedule: []
+            },
+            {
+                id: 125,
+                title: "雾里青",
+                intro: "张婧仪、李现主演，都市情感剧，讲述陶艺师陈清雾与暗恋她多年的科技新贵孟弗渊冲破世俗、双向奔赴的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "wuliqing.jpg",
+                platform: "爱奇艺",
+                startDate: "预计 2026 年底 —2027 年初上线",
+                endDate: "",
+                totalEpisodes: 36,
+                schedule: []
+            },
+            {
+                id: 126,
+                title: "云初令",
+                intro: "虞书欣、张云龙主演的古装重生复仇剧，讲述将门嫡女云初遭养子毒杀、满门被灭后重生，与腹黑王爷楚翊联手复仇、平定叛乱的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "yunchuling.jpg",
+                platform: "爱奇艺",
+                startDate: "预计 2026 年 11 月上线",
+                endDate: "",
+                totalEpisodes: 24,
+                schedule: []
+            },
+            {
+                id: 127,
+                title: "嫁金钗",
+                intro: "田曦薇、闫桉主演的古装宅斗权谋剧，讲被掉包的真千金魏娆替嫁昏迷国公世子陆濯，一边求生逆袭、一边揭开身世并与他从试探到携手相守的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "jiajinchai.jpg",
+                platform: "优酷",
+                startDate: "预计2026年10-12月上线",
+                endDate: "",
+                totalEpisodes: 30,
+                schedule: []
+            },
+            {
+                id: 128,
+                title: "天才女友",
+                intro: "田曦薇、胡一天主演，讲述智商 174 的天才少女林知夏与学霸江逾白从童年同桌、校园相伴到成年科研重逢，历经波折从青梅竹马走到彼此成就的青春成长甜宠故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "tiancainvyou.jpg",
+                platform: "爱奇艺",
+                startDate: "预计2026年7-8月暑期上线",
+                endDate: "",
+                totalEpisodes: 28,
+                schedule: []
+            },
+            {
+                id: 129,
+                title: "想把你和时间藏起来",
+                intro: "王安宇、章若楠主演，都市治愈爱情剧，讲述快节奏女制片人与清冷非遗钟表修复师，因小说版权重逢、跨越五年双向奔赴的慢热爱恋。",
+                type: "drama",
+                status: "upcoming",
+                image: "xbnhsjcql.jpg",
+                platform: "爱奇艺",
+                startDate: "预计2026年10-12月上线",
+                endDate: "",
+                totalEpisodes: 36,
+                schedule: []
+            },
+            {
+                id: 130,
+                title: "美顺与长生",
+                intro: "黄轩、刘浩存主演的年代温情剧，讲述善良农村姑娘美顺与心智如孩童的长生，相守半生、相濡以沫的平凡暖心事。",
+                type: "drama",
+                status: "upcoming",
+                image: "msycs.jpg",
+                platform: "芒果TV/湖南卫视",
+                startDate: "待定",
+                endDate: "",
+                totalEpisodes: 32,
+                schedule: []
+            },
+            {
+                id: 131,
+                title: "这一秒过火",
+                intro: "张凌赫、王楚然主演的民国虐恋剧，改编自匪我思存小说，讲述军阀公子与复仇女主假死重逢、叔嫂禁忌拉扯的乱世爱恨。",
+                type: "drama",
+                status: "upcoming",
+                image: "zymgh.jpg",
+                platform: "爱奇艺/腾讯视频",
+                startDate: "2026 年 7 月（暑期档）",
+                endDate: "",
+                totalEpisodes: 33,
+                schedule: []
+            },
+            {
+                id: 132,
+                title: "归鸾",
+                intro: "张凌赫、林允主演的古装权谋剧，讲述市井枭雄萧厉与亡国翁主温瑜从互相利用到双强联手、乱世相守的虐恋故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "guiluan.jpg",
+                platform: "腾讯视频",
+                startDate: "2026 年下半年",
+                endDate: "",
+                totalEpisodes: 40,
+                schedule: []
+            },
+            {
+                id: 133,
+                title: "虽然不能同时拥有一切",
+                intro: "迪丽热巴主演的奇幻迷你剧，改编自小说《蓝，另一种蓝》，讲述两个同名同貌、人生迥异的 “卫蓝” 相遇后互换人生的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "srbntsyyyq.jpg",
+                platform: "爱奇艺",
+                startDate: "预计2026年5-6月上线",
+                endDate: "",
+                totalEpisodes: 6,
+                schedule: []
+            },
+            {
+                id: 134,
+                title: "千香",
+                intro: "鞠婧祎、宋威龙主演的古装仙侠剧，改编自十四郎《千香百媚》，讲述青丘孤女与夜叉后裔宿命纠缠、相爱逆天的虐恋故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "qianxiang.jpg",
+                platform: "优酷",
+                startDate: "预计2026 年暑期档",
+                endDate: "",
+                totalEpisodes: 40,
+                schedule: []
+            },
+            {
+                id: 135,
+                title: "来战",
+                intro: "鞠婧祎、张云龙主演的反套路古装仙侠剧，讲述卷王徒弟与咸鱼师尊从互怼、反目到相爱相杀，最终携手化解三界千年恩怨的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "laizhan.jpg",
+                platform: "爱奇艺/腾讯视频",
+                startDate: "预计2026年7-8月暑期档",
+                endDate: "",
+                totalEpisodes: 36,
+                schedule: []
+            },
+            {
+                id: 136,
+                title: "今天也没变成玩偶呢",
+                intro: "陈都灵、陈靖可主演的无限流末世剧，讲述残疾高智商少女与神秘强者在致命玩偶游戏中组队闯关、拯救世界的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "jtymbcwon.jpg",
+                platform: "优酷",
+                startDate: "2026 年 Q2-Q3 未定档",
+                endDate: "",
+                totalEpisodes: 24,
+                schedule: []
+            },
+            {
+                id: 137,
+                title: "无可替代",
+                intro: "赵今麦、魏大勋主演的都市职场剧，讲述 “黑莲花” 女白领徐迟在咨询行业逆袭，与腹黑合伙人叶信之从博弈到相爱、彼此救赎的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "wuketidai.jpg",
+                platform: "CCTV-8 黄金档 / 优酷",
+                startDate: "预计2026年7月底上线",
+                endDate: "",
+                totalEpisodes: 20,
+                schedule: []
+            },
+            {
+                id: 138,
+                title: "不二之臣",
+                intro: "敖瑞鹏、沈羽洁主演的豪门先婚后爱剧，讲述高冷霸总与傲娇千金从契约婚姻、彼此拉扯到双向救赎的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "buerzhicheng.jpg",
+                platform: "爱奇艺",
+                startDate: "预计2026年Q4上线",
+                endDate: "",
+                totalEpisodes: 30,
+                schedule: []
+            },
+            {
+                id: 139,
+                title: "师兄太稳健",
+                intro: "敖瑞鹏、孙珍妮主演的优酷古装仙侠轻喜剧，讲重生洪荒的炼气士李长寿以 “苟道稳健” 为信条，低调保命、反套路修仙，却因师妹与意外不断卷入三界风波的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "sxtwj.jpg",
+                platform: "优酷",
+                startDate: "预计2026年6月中下旬上线",
+                endDate: "",
+                totalEpisodes: 30,
+                schedule: []
+            },
+            {
+                id: 140,
+                title: "司宫令",
+                intro: "丁禹兮、宋祖儿主演的古装美食权谋剧，讲述南宋孤女厨娘吴蒖蒖入宫查仇、凭厨艺与智慧逆袭成女官之首 “司宫令”，并与归国皇子赵皑携手破局、守护家国的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "sigongling.jpg",
+                platform: "腾讯视频",
+                startDate: "预计2027年Q1播出",
+                endDate: "",
+                totalEpisodes: 32,
+                schedule: []
+            },
+            {
+                id: 141,
+                title: "表妹万福",
+                intro: "宋祖儿、陈鑫海主演的古装爱情剧，讲述明代烟火商女甄嘉芙与神机营武将裴右安先契约成婚、后双向奔赴，携手应对权谋与倭患的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "biaomeiwanfu.jpg",
+                platform: "腾讯视频",
+                startDate: "预计2026年Q4上线",
+                endDate: "",
+                totalEpisodes: 36,
+                schedule: []
+            },
+            {
+                id: 142,
+                title: "尚公主",
+                intro: "孟子义、李昀锐主演的古装权谋爱情剧，讲述丹阳公主暮晚摇与寒门书生言尚从相遇、联姻到联手朝堂博弈、共守家国的双强成长故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "shanggongzhu.jpg",
+                platform: "腾讯视频",
+                startDate: "预计2026年暑期档上线",
+                endDate: "",
+                totalEpisodes: 40,
+                schedule: []
+            },
+            {
+                id: 143,
+                title: "将门独后",
+                intro: "王鹤棣、孟子义主演的古装权谋剧，讲述将门嫡女沈妙重生复仇、与腹黑侯爷谢景行双强联手守护家国的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "jiangmenduhou.jpg",
+                platform: "腾讯视频",
+                startDate: "预计2026年下半年播出",
+                endDate: "",
+                totalEpisodes: 36,
+                schedule: []
+            },
+            {
+                id: 144,
+                title: "折月亮",
+                intro: "林一、卢昱晓主演的都市甜疗剧，讲述轻度社恐的UP主云厘重遇高中白月光——高冷物理天才傅识则，勇敢追爱、历经分手与成长，最终破镜重圆、双向治愈的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "zheyueliang.jpg",
+                platform: "爱奇艺",
+                startDate: "预计2026年暑期上线",
+                endDate: "",
+                totalEpisodes: 27,
+                schedule: []
+            },
+            {
+                id: 145,
+                title: "何不同舟渡",
+                intro: "檀健次、卢昱晓主演的古言谍战权谋剧，讲述南宋乱世中，卧底将军谢却山与市井女贼南衣从互相利用到生死相依、共护家国的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "hbtzd.jpg",
+                platform: "芒果TV",
+                startDate: "预计2026年底—2027年初播出",
+                endDate: "",
+                totalEpisodes: 36,
+                schedule: []
+            },
+            {
+                id: 146,
+                title: "一瓯春",
+                intro: "许凯、周也主演的古装宅斗权谋剧，讲述落魄庶女谢清圆为母复仇、腹黑权臣沈润朝堂博弈，两人从少年患难到成年对立相守的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "yiouchun.jpg",
+                platform: "爱奇艺",
+                startDate: "预计2026年Q2上线",
+                endDate: "",
+                totalEpisodes: 30,
+                schedule: []
+            },
+            {
+                id: 147,
+                title: "天都异闻录",
+                intro: "许凯、魏哲鸣主演的唐代古装悬疑探案剧，讲述草根推理天才与大理寺高官联手破九大诡案、追查幕后阴谋 “玄酆天君” 的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "tdywl.jpg",
+                platform: "芒果TV",
+                startDate: "预计2026年上线",
+                endDate: "",
+                totalEpisodes: 40,
+                schedule: []
+            },
+            {
+                id: 148,
+                title: "深渊无间",
+                intro: "任嘉伦、秦俊杰主演的硬核刑侦悬疑剧，讲一篇网文精准剧透尘封悬案，新警李成与神秘作者展开高智商博弈、深挖亲情背后真相的故事。",
+                type: "drama",
+                status: "upcoming",
+                image: "shenyuanwujian.jpg",
+                platform: "爱奇艺",
+                startDate: "预计2026年7月上线",
+                endDate: "",
+                totalEpisodes: 18,
+                schedule: []
+            }
+        ];
+
+        // 合并所有数据（包含待播剧集）
+        const allItems = [...starsData, ...dramasData, ...upcomingDramasData];
+
+        const starBirthdays = {
+            1: '10-14',
+            2: '02-03',
+            3: '05-20',
+            4: '12-30',
+            5: '09-23',
+            6: '06-03',
+            7: '06-18',
+            8: '09-29',
+            9: '03-25',
+            10: '10-06',
+            11: '11-06',
+            12: '10-19',
+            13: '07-10',
+            14: '05-23',
+            15: '04-11',
+            16: '09-27',
+            17: '12-05',
+            18: '12-18',
+            19: '08-24',
+            20: '12-20',
+            21: '03-05',
+            22: '11-09'
+        };
+
+        // ===== 存储管理工具 =====
+        // 解决file://协议下localStorage无法持久化的问题
+        const StorageManager = {
+            _isFileProtocol: window.location.protocol === 'file:',
+            _memoryStorage: {},
+            
+            // 设置Cookie
+            setCookie(name, value, days = 365) {
+                const expires = new Date(Date.now() + days * 864e5).toUTCString();
+                document.cookie = name + '=' + encodeURIComponent(JSON.stringify(value)) + '; expires=' + expires + '; path=/';
+            },
+            
+            // 获取Cookie
+            getCookie(name) {
+                const value = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+                return value ? JSON.parse(decodeURIComponent(value.pop())) : null;
+            },
+            
+            // 获取数据
+            getItem(key) {
+                // 优先使用localStorage（http/https协议下）
+                if (!this._isFileProtocol) {
+                    const value = localStorage.getItem(key);
+                    return value ? JSON.parse(value) : null;
+                }
+                // file://协议下使用Cookie
+                return this.getCookie(key);
+            },
+            
+            // 保存数据
+            setItem(key, value) {
+                if (!this._isFileProtocol) {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } else {
+                    this.setCookie(key, value);
+                }
+            }
+        };
+
+        // 如果是file://协议，显示提示
+        if (StorageManager._isFileProtocol) {
+            console.warn('当前通过file://协议访问，已启用Cookie存储方案。建议通过HTTP服务器访问以获得更好的体验。');
+        }
+
+        // ===== 状态管理 =====
+        let currentFilter = 'all';
+        let currentDramaStatus = 'all';
+        let currentFavoritesFilter = 'all';
+        let favorites = StorageManager.getItem('favorites') || [];
+        let customEvents = StorageManager.getItem('customEvents') || {};
+        let currentDate = new Date();
+        let currentYear = currentDate.getFullYear();
+        let currentMonth = currentDate.getMonth();
+        let selectedDate = null;
+        let currentView = 'home';
+        let currentItemId = null;
+        let searchQuery = '';
+
+        // ===== 随机台词数据 =====
+        const quotes = [
+            { text: "臣此一生，不负天下，唯负十一。", source: "—— 《周生如故》" },
+            { text: "去去重去去，来时是来时。", source: "—— 《莲花楼》" },
+            { text: "但凡我有，你皆可拿去。若我没有的，我帮你去寻。", source: "—— 《长相思》" },
+            { text: "天若无道，人就该遵循天命。天若有道，自不会让有情人分离。", source: "—— 《星汉灿烂》" },
+            { text: "我爱苍生，也爱一人。", source: "—— 《苍兰诀》" },
+            { text: "如果道歉有用的话，那还要警察干嘛？", source: "—— 《流星花园》" },
+            { text: "无妨爱我淡薄，但求爱我长久。", source: "—— 《香蜜沉沉烬如霜》" },
+            { text: "原来年少情深，也可以走到相看两厌。", source: "—— 《如懿传》" },
+            { text: "再颠簸的生活，也要闪亮地过呀。", source: "—— 《我的阿勒泰》" },
+            { text: "遍地哀鸿满城血，无非一念救苍生。", source: "—— 《觉醒年代》" },
+            { text: "将死之人，一生错付。", source: "—— 《九重紫》" },
+            { text: "若这世道不公平，便更要为自己争出一条路来。", source: "—— 《雁回时》" },
+            { text: "风浪越大，鱼越贵。", source: "—— 《狂飙》" },
+            { text: "问世间事，并非强求就能有结果，不过是互相折磨。苦果亦是果。", source: "—— 《宁安如梦》" },
+            { text: "因为小狗在摇尾巴。", source: "—— 《陷入我们的热恋》" }
+        ];
+
+        // ===== 初始化 =====
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCalendar();
+            renderCards();
+            renderFavorites();
+            setupFilterButtons();
+            setupFavoritesFilterButtons();
+            setupSearchInput();
+            setupEventInput();
+            setupNavigationHighlighting();
+            renderBirthdayWidget();
+            refreshQuote(); // 初始化时显示随机台词
+        });
+
+        // ===== 随机台词功能 =====
+        function refreshQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            const quote = quotes[randomIndex];
+            
+            const quoteText = document.getElementById('quoteText');
+            const quoteSource = document.getElementById('quoteSource');
+            
+            // 添加淡出效果
+            quoteText.style.opacity = '0';
+            quoteSource.style.opacity = '0';
+            
+            setTimeout(() => {
+                quoteText.textContent = quote.text;
+                quoteSource.textContent = quote.source;
+                
+                // 添加淡入效果
+                quoteText.style.transition = 'opacity 0.3s ease';
+                quoteSource.style.transition = 'opacity 0.3s ease';
+                quoteText.style.opacity = '1';
+                quoteSource.style.opacity = '1';
+            }, 200);
+        }
+
+        // ===== 导航高亮 =====
+        function setupNavigationHighlighting() {
+            const sections = document.querySelectorAll('.section');
+            const navItems = document.querySelectorAll('.nav-item');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    const link = item.querySelector('a');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        item.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // ===== 导航系统 =====
+        let navigationStack = []; // 导航历史栈
+
+        function navigateTo(view, itemId = null) {
+            currentView = view;
+            currentItemId = itemId;
+
+            if (view === 'home') {
+                navigationStack = [];
+                updateBreadcrumb([{ text: '首页', view: 'home' }]);
+                showFilterSection(true);
+                renderCards();
+                scrollToSection('home');
+            } else if (view === 'star-detail') {
+                const star = starsData.find(s => s.id === itemId);
+                navigationStack = [{ view: 'home', text: '首页' }];
+                updateBreadcrumb([
+                    { text: '首页', view: 'home', section: 'home' },
+                    { text: star.title, view: 'star-detail', id: itemId }
+                ]);
+                showFilterSection(false);
+                renderStarDetail(itemId);
+                scrollToSection('home');
+            } else if (view === 'drama-detail') {
+                const drama = dramasData.find(d => d.id === itemId) || upcomingDramasData.find(d => d.id === itemId);
+                if (!drama) {
+                    navigateTo('home');
+                    return;
+                }
+                navigationStack = [{ view: 'home', text: '首页' }];
+                updateBreadcrumb([
+                    { text: '首页', view: 'home', section: 'home' },
+                    { text: drama.title, view: 'drama-detail', id: itemId }
+                ]);
+                showFilterSection(false);
+                renderDramaDetail(itemId);
+                scrollToSection('home');
+            }
+        }
+
+        function goBack() {
+            if (navigationStack.length > 0) {
+                const prev = navigationStack.pop();
+                navigateTo(prev.view, prev.id);
+            } else {
+                navigateTo('home');
+            }
+        }
+
+        function updateBreadcrumb(items) {
+            const breadcrumb = document.getElementById('breadcrumb');
+            
+            // 如果不是首页，添加返回按钮
+            const backBtn = items.length > 1 ? 
+                `<span class="breadcrumb-item" onclick="goBack()" style="margin-right: 0.5rem;">← 返回</span>
+                 <span class="breadcrumb-separator">|</span>` : '';
+            
+            breadcrumb.innerHTML = backBtn + items.map((item, index) => {
+                if (index === items.length - 1) {
+                    return `<span class="breadcrumb-current">${item.text}</span>`;
+                }
+                const sectionAttr = item.section ? ` onclick="scrollToSection('${item.section}')"` : '';
+                return `<span class="breadcrumb-item"${sectionAttr} onclick="navigateTo('${item.view}', ${item.id || 'null'})">${item.text}</span>
+                        <span class="breadcrumb-separator">></span>`;
+            }).join('');
+        }
+
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showFilterSection(show) {
+            document.getElementById('filterSection').style.display = show ? 'block' : 'none';
+        }
+
+        // ===== 卡片渲染 =====
+        function renderCards() {
+            const contentArea = document.getElementById('contentArea');
+            const filteredItems = filterItems(allItems);
+
+            contentArea.innerHTML = `
+                <div class="cards-grid" id="cardsGrid">
+                    ${filteredItems.map(item => createCardHTML(item)).join('')}
+                </div>
+            `;
+
+            addCardClickEvents();
+        }
+
+        function createCardHTML(item) {
+            const imageHTML = item.image ?
+                `<div class="card-image-container">
+                    <img src="${item.image}" alt="${item.title}" class="card-image" onerror="this.parentElement.innerHTML='<div class=\\'card-placeholder\\'>${item.title.charAt(0)}</div>'">
+                </div>` :
+                `<div class="card-image-container">
+                    <div class="card-placeholder">${item.title.charAt(0)}</div>
+                </div>`;
+
+            return `
+                <div class="card" data-id="${item.id}">
+                    ${imageHTML}
+                    <div class="card-content">
+                        <h3 class="card-title">${item.title}</h3>
+                        <p class="card-intro">${item.intro}</p>
+                        <div class="card-tags">
+                            ${getStatusTag(item.status)}
+                            ${getTypeTag(item.type)}
+                        </div>
+                        <div class="card-actions">
+                            <button class="favorite-btn ${isFavorited(item.id) ? 'favorited' : ''}" onclick="event.stopPropagation(); toggleFavorite(${item.id})">
+                                <span class="heart">${isFavorited(item.id) ? '❤️' : '🤍'}</span>
+                                <span>${isFavorited(item.id) ? '已收藏' : '收藏'}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addCardClickEvents() {
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (e.target.closest('.favorite-btn')) return;
+                    const itemId = parseInt(this.dataset.id);
+                    const item = allItems.find(i => i.id === itemId);
+                    if (item.type === 'star') {
+                        navigateTo('star-detail', itemId);
+                    } else {
+                        navigateTo('drama-detail', itemId);
+                    }
+                });
+            });
+        }
+
+        // ===== 筛选功能 =====
+        function filterItems(items) {
+            let filtered = items;
+            switch(currentFilter) {
+                case 'star':
+                    filtered = items.filter(item => item.type === 'star');
+                    break;
+                case 'drama':
+                    filtered = items.filter(item => item.type === 'drama');
+                    if (currentDramaStatus !== 'all') {
+                        filtered = filtered.filter(item => item.status === currentDramaStatus);
+                    }
+                    break;
+                default:
+                    filtered = items;
+            }
+
+            // 应用搜索过滤（如果有）——按剧集标题或演员名字匹配
+            if (searchQuery && searchQuery.trim() !== '') {
+                const q = searchQuery.trim().toLowerCase();
+                filtered = filtered.filter(item => matchesSearch(item, q));
+            }
+
+            return filtered;
+        }
+
+        // 检查单项是否匹配搜索词
+        function matchesSearch(item, q) {
+            if (!q) return true;
+            const title = (item.title || '').toLowerCase();
+            if (title.includes(q)) return true;
+
+            if (item.type === 'star') {
+                // 已经在 title 中检查过明星名
+                return false;
+            }
+
+            if (item.type === 'drama') {
+                // 如果有演员名字包含查询，则匹配（查找所有明星数据中包含该剧集 id 的明星）
+                return starsData.some(star => {
+                    if (!star.title) return false;
+                    const starName = star.title.toLowerCase();
+                    return starName.includes(q) && Array.isArray(star.dramas) && star.dramas.includes(item.id);
+                });
+            }
+
+            return false;
+        }
+
+        function setupSearchInput() {
+            const input = document.getElementById('searchInput');
+            if (!input) return;
+            input.addEventListener('input', function() {
+                searchQuery = this.value;
+                if (currentView === 'home') renderCards();
+                else navigateTo('home');
+            });
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        function getUpcomingBirthdays() {
+            const today = new Date();
+            const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+            return Object.entries(starBirthdays)
+                .map(([id, monthDay]) => {
+                    const star = starsData.find(s => s.id === Number(id));
+                    if (!star) return null;
+                    const { daysUntil, birthdayDate } = calculateDaysUntilBirthday(monthDay, normalizedToday);
+                    return {
+                        id: Number(id),
+                        title: star.title,
+                        birthday: monthDay,
+                        daysUntil,
+                        birthdayDate
+                    };
+                })
+                .filter(Boolean)
+                .sort((a, b) => a.daysUntil - b.daysUntil)
+                .slice(0, 3);
+        }
+
+        function calculateDaysUntilBirthday(monthDay, today) {
+            const [month, day] = monthDay.split('-').map(Number);
+            const thisYearBirthday = new Date(today.getFullYear(), month - 1, day);
+            let target = thisYearBirthday;
+
+            if (thisYearBirthday < today) {
+                target = new Date(today.getFullYear() + 1, month - 1, day);
+            }
+
+            const msPerDay = 24 * 60 * 60 * 1000;
+            const diff = Math.round((target - today) / msPerDay);
+            return {
+                daysUntil: diff,
+                birthdayDate: target
+            };
+        }
+
+        function renderBirthdayWidget() {
+            const list = document.getElementById('birthdayList');
+            const upcoming = getUpcomingBirthdays();
+            if (!list) return;
+
+            if (upcoming.length === 0) {
+                list.innerHTML = '<p class="birthday-empty">暂无可显示的生日。</p>';
+                return;
+            }
+
+            list.innerHTML = upcoming.map(item => {
+                const formattedDate = item.birthdayDate.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });
+                const dayText = item.daysUntil === 0 ? '今天' : `还剩 ${item.daysUntil} 天`;
+                return `
+                    <div class="birthday-item">
+                        <div>
+                            <strong>${item.title}</strong>
+                            <div class="birthday-meta">${formattedDate} 生日</div>
+                        </div>
+                        <div class="birthday-meta">${dayText}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getStatusTag(status) {
+            if (status === 'aired') {
+                return '<span class="tag tag-aired">已播</span>';
+            } else if (status === 'airing') {
+                return '<span class="tag tag-airing">在播</span>';
+            } else if (status === 'upcoming') {
+                return '<span class="tag tag-upcoming">待播</span>';
+            }
+            return '<span class="tag tag-type">活跃</span>';
+        }
+
+        function getTypeTag(type) {
+            return type === 'star' ? '<span class="tag tag-type">明星</span>' : '<span class="tag tag-type">剧集</span>';
+        }
+
+        function setupFilterButtons() {
+            const buttons = document.querySelectorAll('.filter-btn:not(.status-filter-btn)');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    buttons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.filter;
+                    showDramaStatusFilters(currentFilter === 'drama');
+                    if (currentView === 'home') {
+                        renderCards();
+                    } else {
+                        navigateTo('home');
+                    }
+                });
+            });
+
+            const statusButtons = document.querySelectorAll('.status-filter-btn');
+            statusButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    statusButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentDramaStatus = this.dataset.status;
+                    if (currentView === 'home') {
+                        renderCards();
+                    } else {
+                        navigateTo('home');
+                    }
+                });
+            });
+
+            showDramaStatusFilters(currentFilter === 'drama');
+        }
+
+        function showDramaStatusFilters(show) {
+            const statusWrap = document.getElementById('dramaStatusFilters');
+            if (!statusWrap) return;
+            statusWrap.style.display = show ? 'flex' : 'none';
+        }
+
+        // ===== 明星详情页 =====
+        function renderStarDetail(starId) {
+            const star = starsData.find(s => s.id === starId);
+            if (!star) return;
+
+            const relatedDramas = star.dramas.map(dramaId => allItems.find(d => d.id === dramaId)).filter(Boolean);
+
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <div class="detail-view">
+                    <div class="detail-header">
+                        ${star.image ?
+                            `<div class="detail-image">
+                                <img src="${star.image}" alt="${star.title}" onerror="this.parentElement.innerHTML='<div class=\\'card-placeholder\\'>${star.title.charAt(0)}</div>'">
+                            </div>` :
+                            `<div class="detail-image">
+                                <div class="card-placeholder">${star.title.charAt(0)}</div>
+                            </div>`
+                        }
+                        <div class="detail-info">
+                            <h2 class="detail-title">${star.title}</h2>
+                            <div class="detail-meta">
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">类型：</span>
+                                    <span class="detail-meta-value">明星</span>
+                                </div>
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">状态：</span>
+                                    <span class="detail-meta-value">活跃</span>
+                                </div>
+                            </div>
+                            <p class="detail-description">${star.intro}</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3 class="detail-section-title">相关剧集 (${relatedDramas.length})</h3>
+                        <div class="cards-grid">
+                            ${relatedDramas.map(drama => createCardHTML(drama)).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            addCardClickEvents();
+        }
+
+        // ===== 剧集详情页 =====
+        function renderDramaDetail(dramaId) {
+            const drama = dramasData.find(d => d.id === dramaId) || upcomingDramasData.find(d => d.id === dramaId);
+            if (!drama) return;
+
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <div class="detail-view">
+                    <div class="detail-header">
+                        ${drama.image ?
+                            `<div class="detail-image">
+                                <img src="${drama.image}" alt="${drama.title}" onerror="this.parentElement.innerHTML='<div class=\\'card-placeholder\\'>${drama.title.charAt(0)}</div>'">
+                            </div>` :
+                            `<div class="detail-image">
+                                <div class="card-placeholder">${drama.title.charAt(0)}</div>
+                            </div>`
+                        }
+                        <div class="detail-info">
+                            <h2 class="detail-title">${drama.title}</h2>
+                            <div class="detail-meta">
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">类型：</span>
+                                    <span class="detail-meta-value">剧集</span>
+                                </div>
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">状态：</span>
+                                    <span class="detail-meta-value">${drama.status === 'aired' ? '已播' : drama.status === 'airing' ? '更新中' : '待播'}</span>
+                                </div>
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">播出平台：</span>
+                                    <span class="detail-meta-value">${drama.platform}</span>
+                                </div>
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">开播时间：</span>
+                                    <span class="detail-meta-value">${drama.startDate}</span>
+                                </div>
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">总集数：</span>
+                                    <span class="detail-meta-value">${drama.totalEpisodes}集</span>
+                                </div>
+                            </div>
+                            <p class="detail-description">${drama.intro}</p>
+                        </div>
+                    </div>
+
+                    ${drama.schedule.length > 0 ? `
+                    <div class="detail-section">
+                        <h3 class="detail-section-title">追剧日历</h3>
+                        <div class="episode-schedule">
+                            ${drama.schedule.map(ep => `
+                                <div class="episode-item">
+                                    <span class="episode-date">${ep.date}</span>
+                                    <span class="episode-info">${ep.episode}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // ===== 收藏功能 =====
+        function isFavorited(id) {
+            return favorites.some(fav => fav.id === id);
+        }
+
+        function toggleFavorite(id) {
+            const index = favorites.findIndex(fav => fav.id === id);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                const item = allItems.find(i => i.id === id);
+                if (item) {
+                    favorites.push({ id: item.id, title: item.title, type: item.type });
+                }
+            }
+            StorageManager.setItem('favorites', favorites);
+            renderCards();
+            renderFavorites();
+        }
+
+        function removeFavorite(id) {
+            favorites = favorites.filter(fav => fav.id !== id);
+            StorageManager.setItem('favorites', favorites);
+            renderCards();
+            renderFavorites();
+        }
+
+        function clearAllFavorites() {
+            if (favorites.length === 0) return;
+            const confirmed = window.confirm('确认要清空所有收藏吗？该操作不可恢复。');
+            if (!confirmed) return;
+
+            favorites = [];
+            StorageManager.setItem('favorites', favorites);
+            renderCards();
+            renderFavorites();
+        }
+
+        function setupFavoritesFilterButtons() {
+            const buttons = document.querySelectorAll('.favorites-filter-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    buttons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFavoritesFilter = this.dataset.favoriteFilter;
+                    renderFavorites();
+                });
+            });
+        }
+
+        function updateFavoritesSummary() {
+            const summary = document.getElementById('favoritesSummary');
+            const clearBtn = document.getElementById('clearFavoritesBtn');
+            if (!summary || !clearBtn) return;
+
+            const starCount = favorites.filter(fav => fav.type === 'star').length;
+            const dramaCount = favorites.filter(fav => fav.type === 'drama').length;
+            summary.textContent = `共收藏 ${starCount} 个明星 · ${dramaCount} 个剧集`;
+            clearBtn.style.display = favorites.length > 0 ? 'inline-flex' : 'none';
+        }
+
+        function renderFavorites() {
+            const grid = document.getElementById('favoritesGrid');
+
+            updateFavoritesSummary();
+
+            const filteredFavorites = favorites.filter(fav => {
+                return currentFavoritesFilter === 'all' || fav.type === currentFavoritesFilter;
+            });
+
+            if (favorites.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-favorites" style="grid-column: 1/-1;">
+                        <div class="empty-favorites-icon">💭</div>
+                        <p>暂无收藏内容</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem; color: var(--text-secondary);">在首页点击卡片上的❤️按钮添加收藏</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (filteredFavorites.length === 0) {
+                const emptyLabel = currentFavoritesFilter === 'star' ? '明星' : '剧集';
+                grid.innerHTML = `
+                    <div class="empty-favorites" style="grid-column: 1/-1;">
+                        <div class="empty-favorites-icon">💬</div>
+                        <p>当前分类暂无收藏 ${emptyLabel}</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem; color: var(--text-secondary);">可以切换到“全部”查看所有收藏内容</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredFavorites.map(fav => {
+                const item = allItems.find(i => i.id === fav.id);
+                if (!item) return '';
+                return createCardHTML(item);
+            }).join('');
+
+            addCardClickEvents();
+        }
+
+        // ===== 预设活动事件 =====
+        const presetEvents = {
+            '2026-06-02': ['陈都灵周翊然《翘楚》优酷开播'],
+            '2026-06-09': ['白鹿丞磊《莫离》腾讯开播'],
+            '2026-05-04': ['田曦薇王骁《低智商犯罪》爱奇艺开播'],
+            '2026-05-19': ['田曦薇王骁《低智商犯罪》会员收官'],
+            '2026-05-10': ['刘浩存《主角》腾讯开播'],
+            '2026-06-07': ['刘浩存《主角》央视收官'],
+            '2026-06-08': ['刘浩存《主角》会员收官'],
+            '2026-05-17': ['杨紫韩东君《家业》爱奇艺开播'],
+            '2026-06-06': ['杨紫韩东君《家业》会员收官'],
+            '2026-05-27': ['李昀锐关晓彤《耀眼》芒果TV开播'],
+            '2026-06-17': ['王楚然檀健次《爱情有烟火》腾讯爱奇艺双平台开播'],
+            '2026-05-05': ['李兰迪郭俊辰《喀什恋歌》爱奇艺开播'],
+            '2026-05-07': ['李兰迪郭俊辰《喀什恋歌》爱奇艺收官']
+        };
+
+        // ===== 日历功能 =====
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const title = document.getElementById('calendarTitle');
+
+            title.textContent = `${currentYear}年${currentMonth + 1}月`;
+
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const today = new Date();
+
+            let html = weekdays.map(day => `<div class="calendar-weekday">${day}</div>`).join('');
+
+            // Previous month days
+            const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+            for (let i = firstDay - 1; i >= 0; i--) {
+                html += `<div class="calendar-day other-month">${prevMonthDays - i}</div>`;
+            }
+
+            // Current month days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = formatDate(currentYear, currentMonth, day);
+                const isToday = today.getFullYear() === currentYear &&
+                               today.getMonth() === currentMonth &&
+                               today.getDate() === day;
+                const hasEvent = hasEventOnDate(dateStr);
+                const isSelected = selectedDate === dateStr;
+
+                let classes = 'calendar-day';
+                if (isToday) classes += ' today';
+                if (hasEvent) classes += ' has-event';
+                if (isSelected) classes += ' selected';
+
+                html += `<div class="${classes}" data-date="${dateStr}" onclick="selectDate('${dateStr}')">${day}</div>`;
+            }
+
+            // Next month days
+            const totalCells = firstDay + daysInMonth;
+            const remainingCells = 42 - totalCells;
+            for (let i = 1; i <= remainingCells; i++) {
+                html += `<div class="calendar-day other-month">${i}</div>`;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function selectDate(dateStr) {
+            selectedDate = dateStr;
+            renderCalendar();
+            renderDateEvents();
+            renderEventManagement();
+        }
+
+        function renderDateEvents() {
+            const display = document.getElementById('dateEventsDisplay');
+            if (!selectedDate) {
+                display.innerHTML = `
+                    <h4>点击日历日期查看当日活动</h4>
+                    <p class="date-event-empty">选择日期后，此处将显示该日期的所有活动安排</p>
+                `;
+                return;
+            }
+
+            const events = getEventsForDate(selectedDate);
+            if (events.length === 0) {
+                display.innerHTML = `
+                    <h4>${selectedDate} 的活动</h4>
+                    <p class="date-event-empty">当天暂无活动<br><small>可在下方添加自定义活动</small></p>
+                `;
+            } else {
+                display.innerHTML = `
+                    <h4>${selectedDate} 的活动</h4>
+                    <ul class="date-events-list">
+                        ${events.map(event => `<li class="date-event-item">${event}</li>`).join('')}
+                    </ul>
+                `;
+            }
+        }
+
+        function renderEventManagement() {
+            const management = document.getElementById('eventManagement');
+            if (!selectedDate) {
+                management.style.display = 'none';
+                return;
+            }
+
+            management.style.display = 'block';
+            document.getElementById('selectedDateTitle').textContent = `${selectedDate} 活动管理`;
+            renderEventList();
+        }
+
+        function renderEventList() {
+            const list = document.getElementById('eventList');
+            const events = customEvents[selectedDate] || [];
+
+            if (events.length === 0) {
+                list.innerHTML = '<li style="text-align: center; color: var(--text-secondary); padding: 1rem; font-size: 0.9rem;">暂无自定义活动</li>';
+            } else {
+                list.innerHTML = events.map((event, index) => `
+                    <li class="event-item">
+                        <span>${event}</span>
+                        <button class="event-delete-btn" onclick="deleteEvent(${index})">×</button>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function addEvent() {
+            const input = document.getElementById('eventInput');
+            const eventText = input.value.trim();
+
+            if (!eventText || !selectedDate) return;
+
+            if (!customEvents[selectedDate]) {
+                customEvents[selectedDate] = [];
+            }
+
+            customEvents[selectedDate].push(eventText);
+            StorageManager.setItem('customEvents', customEvents);
+
+            input.value = '';
+            renderCalendar();
+            renderDateEvents();
+            renderEventList();
+        }
+
+        function deleteEvent(index) {
+            if (!selectedDate || !customEvents[selectedDate]) return;
+
+            customEvents[selectedDate].splice(index, 1);
+            if (customEvents[selectedDate].length === 0) {
+                delete customEvents[selectedDate];
+            }
+
+            StorageManager.setItem('customEvents', customEvents);
+            renderCalendar();
+            renderDateEvents();
+            renderEventList();
+        }
+
+        function setupEventInput() {
+            document.getElementById('eventInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addEvent();
+                }
+            });
+        }
+
+        function hasEventOnDate(dateStr) {
+            // 检查自定义事件
+            if (customEvents[dateStr] && customEvents[dateStr].length > 0) {
+                return true;
+            }
+
+            // 检查预设事件
+            if (presetEvents[dateStr] && presetEvents[dateStr].length > 0) {
+                return true;
+            }
+
+            return dramasData.some(drama =>
+                drama.schedule.some(ep => ep.date === dateStr)
+            );
+        }
+
+        function getEventsForDate(dateStr) {
+            const events = [];
+
+            // 获取预设事件
+            if (presetEvents[dateStr]) {
+                events.push(...presetEvents[dateStr]);
+            }
+
+            // 获取自定义事件
+            if (customEvents[dateStr]) {
+                events.push(...customEvents[dateStr]);
+            }
+
+            dramasData.forEach(drama => {
+                drama.schedule.forEach(ep => {
+                    if (ep.date === dateStr) {
+                        events.push(`${drama.title}: ${ep.episode}`);
+                    }
+                });
+            });
+
+            return events;
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        }
+
+        function formatDate(year, month, day) {
+            return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+    </script>
+
+<script src="../back-bar.js" data-group="第 10 组" defer></script>
+</body>
+</html>

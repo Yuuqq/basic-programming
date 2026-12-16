@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>南瓜贝贝的治愈滚动大冒险 - 灵动版</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #FFF5E6; font-family: 'Microsoft YaHei', sans-serif; touch-action: none; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 245, 230, 0.98); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #5A4A6A; pointer-events: auto; z-index: 10; }
+        h1 { font-size: clamp(28px, 6vw, 48px); color: #FF9F1C; text-align: center; animation: float 3s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        p { font-size: 16px; color: #888; margin-bottom: 20px; text-align: center; max-width: 80%; line-height: 1.6; }
+        .btn-group { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .mode-btn { padding: 12px 30px; font-size: 18px; background: white; border: 2px solid #FFB347; border-radius: 25px; color: #FF9F1C; cursor: pointer; transition: all 0.2s; font-weight: bold; }
+        .mode-btn.active { background: #FFB347; color: white; transform: scale(1.05); }
+        .action-btn { padding: 15px 40px; font-size: 20px; background: linear-gradient(135deg, #FFB347, #FF9F1C); border: none; border-radius: 30px; color: white; cursor: pointer; margin-top: 25px; box-shadow: 0 5px 15px rgba(255, 179, 71, 0.4); font-weight: bold; }
+        .hidden { display: none !important; }
+        
+        /* 南瓜币显示 */
+        .coins-display {
+            position: fixed;
+            top: 10px;
+            left: 50%;  /* 水平居中 */
+            transform: translateX(-50%);  /* 居中偏移 */
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 3px 10px rgba(255, 165, 0, 0.5);
+            z-index: 5;  /* 降低z-index，不挡住游戏UI */
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: coinGlow 2s infinite ease-in-out;
+            opacity: 0.9;
+        }
+        
+        @keyframes coinGlow {
+            0%, 100% { box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5); }
+            50% { box-shadow: 0 6px 25px rgba(255, 165, 0, 0.8); }
+        }
+        
+        .coin-icon {
+            font-size: 22px;
+            animation: coinSpin 2s infinite ease-in-out;
+        }
+        
+        @keyframes coinSpin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+        
+        /* 返回上一页按钮 */
+        .home-btn {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;  /* 改为右下角，与南瓜币对角分布 */
+            background: linear-gradient(135deg, #FF6B6B, #FF5252);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5);
+            z-index: 5;  /* 降低z-index，不挡住游戏UI */
+            transition: all 0.3s ease;
+            opacity: 0.9;
+        }
+        
+        .home-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <!-- 南瓜币显示 -->
+    <div class="coins-display" id="coinsDisplay">
+        <span class="coin-icon">🎃</span>
+        <span>南瓜币：<span id="pumpkinCoins">0</span></span>
+    </div>
+    
+    <!-- 返回上一页按钮 -->
+    <button class="home-btn" onclick="goToHome()">返回上一页</button>
+    
+    <canvas id="cv"></canvas>
+
+    <div id="start-screen" class="screen">
+        <!-- 返回上一页按钮 -->
+        <button onclick="goToHome()" style="position: absolute; top: 20px; left: 20px; background: linear-gradient(135deg, #FF6B6B, #FF5252); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 1000; box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5); transition: all 0.3s ease;">返回上一页</button>
+        
+        <!-- 清空记录按钮 -->
+        <button onclick="clearRunnerData()" style="position: absolute; top: 20px; right: 20px; background: linear-gradient(135deg, #FF9A76, #FF6B6B); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 1000; box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5); transition: all 0.3s ease;">🗑️ 清空记录</button>
+        
+        <h1>🎃 南瓜贝贝的冒险</h1>
+        <p>躲避障碍，收集磁铁，在旅途中寻找温暖<br>
+           <small>空格键/点击屏幕跳跃 | 下箭头键滑行 | P键暂停</small></p>
+        
+        <!-- 记录显示区域 -->
+        <div id="records-display" style="background: rgba(255, 255, 255, 0.9); padding: 15px 30px; border-radius: 15px; margin: 20px 0; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); min-width: 300px;">
+            <h3 style="color: #FF9F1C; margin-bottom: 10px;">🏆 我的记录</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center;">
+                <div>
+                    <div style="font-size: 24px; font-weight: bold; color: #FFD700;" id="record-highscore">0</div>
+                    <div style="font-size: 14px; color: #888;">最高分</div>
+                </div>
+                <div>
+                    <div style="font-size: 24px; font-weight: bold; color: #FF9F1C;" id="record-distance">0m</div>
+                    <div style="font-size: 14px; color: #888;">最长里程</div>
+                </div>
+                <div>
+                    <div style="font-size: 24px; font-weight: bold; color: #FF6B6B;" id="record-time">0年</div>
+                    <div style="font-size: 14px; color: #888;">最长旅程</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="mode-btn active" onclick="G.setMode('easy', this)">🌱 休闲模式 (慢速)</button>
+            <button class="mode-btn" onclick="G.setMode('hard', this)">⚡ 挑战模式 (快速)</button>
+        </div>
+        <button class="action-btn" onclick="G.start()">开始温暖之旅</button>
+        <button class="mode-btn" onclick="G.showHelp()" style="margin-top: 15px; background:white; border-color:#5A4A6A; color:#5A4A6A;">📖 道具说明</button>
+    </div>
+
+    <div id="help-screen" class="screen hidden">
+        <h1>📖 道具说明</h1>
+        <div style="text-align: left; max-width: 600px; line-height: 2;">
+            <p><strong>🧲 强力磁铁</strong> - 自动吸引附近的金币和道具</p>
+            <p><strong>🧚‍♀️ 飞行魔法</strong> - 可以空中飞行，避开地面障碍</p>
+            <p><strong>🛡️ 护盾</strong> - 抵挡一次障碍物碰撞</p>
+            <p><strong>⚡ 极速冲刺</strong> - 移动速度提升80%</p>
+            <p><strong>🦘 三段跳</strong> - 可以在空中跳跃三次</p>
+            <p><strong>💎 双倍得分</strong> - 收集金币获得双倍分数</p>
+            <p><strong>❤️ 复活机会</strong> - 碰撞后可以复活一次</p>
+            <p><strong>🎭 变身能力</strong> - 变身为不同动植物，获得特殊技能：</p>
+            <p style="margin-left: 20px;">🐱 猫咪 - 灵活敏捷 | 🐦 飞鸟 - 滑翔能力</p>
+            <p style="margin-left: 20px;">🐢 乌龟 - 防御增强 | 🐰 兔子 - 跳跃强化</p>
+            <p style="margin-left: 20px;">🌸 花朵 - 吸引道具</p>
+        </div>
+        <button class="action-btn" onclick="G.hideHelp()">返回游戏</button>
+    </div>
+
+    <div id="end-screen" class="screen hidden">
+        <h1>✨ 旅程暂告一段落 ✨</h1>
+        <p id="end-stats">奔跑: 0米 | 得分: 0</p>
+        <p id="end-time-info" style="color: #9370DB; font-weight: bold; min-height: 24px;"></p>
+        <p id="end-achievements" style="color: #FFD700; font-weight: bold; min-height: 24px;"></p>
+        <p style="color: #FF9F1C; font-weight: bold;">只是一颗小南瓜˶⦁ ༝ ⦁˶，陪你一路闯关，慢慢发光</p>
+        <div class="btn-group">
+            <button class="action-btn" onclick="G.start()">再次挑战</button>
+            <button class="action-btn" onclick="G.toMenu()">返回主界面</button>
+            <button class="action-btn" onclick="goToHome()">返回上一页</button>
+        </div>
+    </div>
+
+    <script>
+        const cv = document.getElementById('cv');
+        const ctx = cv.getContext('2d');
+        let W, H;
+        function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+
+        const THEMES = [
+            { name: '春·乡村菜园', season: 'spring', bg: ['#FFF5E6', '#FFE4B5'], gnd: '#8FBC8F' },
+            { name: '夏·静谧森林', season: 'summer', bg: ['#E0F7FA', '#B2EBF2'], gnd: '#2E8B57' },
+            { name: '秋·金色沙漠', season: 'autumn', bg: ['#FFF8DC', '#F0E68C'], gnd: '#DEB887' },
+            { name: '冬·梦幻游乐场', season: 'winter', bg: ['#F3E5F5', '#E1BEE7'], gnd: '#FF69B4' }
+        ];
+
+        const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+        const SEASON_NAMES = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
+
+        // ========== 存储隔离模块 ==========
+        const Storage = {
+            _prefix: '',
+            init() {
+                const isGuest = localStorage.getItem('is_guest');
+                const userInfo = localStorage.getItem('user_info');
+                if (isGuest === 'true') { this._prefix = 'guest_'; }
+                else if (userInfo) {
+                    try { const u = JSON.parse(userInfo); this._prefix = 'user_' + u.id + '_'; }
+                    catch(e) { this._prefix = 'guest_'; }
+                } else { this._prefix = 'guest_'; }
+                this._migrate();
+            },
+            _k(key) { return this._prefix + key; },
+            get(key) { return localStorage.getItem(this._k(key)); },
+            set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+            remove(key) { localStorage.removeItem(this._k(key)); },
+            getInt(key, def) { const v = this.get(key); return v ? parseInt(v, 10) : (def || 0); },
+            getJSON(key) { const v = this.get(key); if (!v) return null; try { return JSON.parse(v); } catch(e) { return null; } },
+            setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+            _migrate() {
+                const keys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 'psychology_test_data', 'last_checkin_date', 'has_checked_in_before'];
+                keys.forEach(key => {
+                    const old = localStorage.getItem(key);
+                    if (old !== null && localStorage.getItem(this._k(key)) === null) {
+                        localStorage.setItem(this._k(key), old);
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+        };
+
+        // 南瓜币系统
+        let pumpkinCoins = 0;
+
+        // 从存储加载南瓜币
+        function loadPumpkinCoins() {
+            pumpkinCoins = Storage.getInt('pumpkin_coins', 0);
+            updateCoinDisplay();
+        }
+
+        // 更新南瓜币显示
+        function updateCoinDisplay() {
+            const coinElement = document.getElementById('pumpkinCoins');
+            if (coinElement) {
+                coinElement.textContent = pumpkinCoins;
+            }
+        }
+
+        // 增加南瓜币（每次从localStorage重新读取，确保跨页面叠加正确）
+        function addPumpkinCoins(amount) {
+            if (amount > 0) {
+                pumpkinCoins = Storage.getInt('pumpkin_coins', 0);
+                pumpkinCoins += amount;
+                Storage.set('pumpkin_coins', pumpkinCoins);
+                updateCoinDisplay();
+                console.log(`🎃 获得 ${amount} 南瓜币，总计: ${pumpkinCoins}`);
+            }
+        }
+
+        // 返回上一页
+        function goToHome() {
+            history.back();
+        }
+
+        // 清空跑酷游戏记录
+        function clearRunnerData() {
+            if (confirm('⚠️ 警告：此操作将清空跑酷游戏的所有数据！\n\n包括：\n- 最高分记录\n- 总奔跑距离\n- 游戏次数\n\n注意：不会清空南瓜币\n\n确定要继续吗？')) {
+                Storage.remove('runner_game_data');
+                
+                alert('✅ 跑酷游戏记录已清空！');
+                
+                // 重新开始游戏
+                location.reload();
+            }
+        }
+
+        // 保存跑酷游戏记录
+        function saveRunnerRecord(score, distance, year, seasonCount) {
+            let record = Storage.getJSON('runner_game_data') || { highScore: 0, maxDistance: 0, maxYear: 0, maxSeasons: 0 };
+            
+            let isNewRecord = false;
+            
+            // 检查是否打破记录
+            if (score > record.highScore) {
+                record.highScore = score;
+                isNewRecord = true;
+            }
+            if (distance > record.maxDistance) {
+                record.maxDistance = distance;
+                isNewRecord = true;
+            }
+            // 使用总季节数作为时间记录（年份*4 + 当前季节）
+            const totalSeasons = year * 4 + seasonCount;
+            const recordTotalSeasons = record.maxYear * 4 + record.maxSeasons;
+            if (totalSeasons > recordTotalSeasons) {
+                record.maxYear = year;
+                record.maxSeasons = seasonCount;
+                isNewRecord = true;
+            }
+            
+            // 保存记录
+            Storage.setJSON('runner_game_data', record);
+            
+            return { isNewRecord, record };
+        }
+
+        // 加载并显示记录
+        function loadAndDisplayRecords() {
+            const record = Storage.getJSON('runner_game_data') || { highScore: 0, maxDistance: 0, maxYear: 0, maxSeasons: 0 };
+            
+            document.getElementById('record-highscore').textContent = record.highScore;
+            document.getElementById('record-distance').textContent = record.maxDistance + 'm';
+            
+            // 显示年份和季节信息
+            if (record.maxYear > 0 || record.maxSeasons > 0) {
+                const parts = [];
+                if (record.maxYear > 0) parts.push(`${record.maxYear}年`);
+                if (record.maxSeasons > 0) parts.push(`${record.maxSeasons}个季节`);
+                document.getElementById('record-time').textContent = parts.join('');
+            } else {
+                document.getElementById('record-time').textContent = '0年';
+            }
+        }
+
+        class Game {
+            constructor() {
+                this.mode = 'easy';
+                this.state = 'menu';
+                this.reset();
+                this.setupInput();
+                this.sound = new SoundManager();
+                this.loop = this.loop.bind(this);
+                requestAnimationFrame(this.loop);
+            }
+
+            setMode(m, btn) {
+                this.mode = m;
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                if(btn) btn.classList.add('active');
+            }
+
+            reset() {
+                this.themeIdx = 0;
+                this.dist = 0; 
+                this.totalDist = 0; // 累积总里程
+                this.score = 0;
+                this.year = 0; // 当前年份
+                this.seasonCount = 0; // 当前周期内季节数（0-3，满4进1年）
+                this.lastRewardDist = 0; // 上次奖励距离
+                this.cfg = this.mode === 'easy' ? { s: 3.5, g: 0.5 } : { s: 6, g: 0.6 };
+                // 确保窗口尺寸有效后再初始化玩家
+                const groundY = H > 0 ? H - 100 - 22 : window.innerHeight - 122;
+                this.player = new Pumpkin(W * 0.15, groundY);
+                this.obs = []; this.items = []; this.particles = []; this.floatingTexts = [];
+                this.spawnT = 0; this.gndH = 100;
+                this.startTime = Date.now();
+                this.lastTime = 0;
+                this.achievements = []; // 成就列表
+                this.achievementsChecked = false; // 防止重复检查成就
+            }
+
+            start() {
+                this.reset();
+                this.state = 'play';
+                document.querySelectorAll('.screen').forEach(e => e.classList.add('hidden'));
+                this.sound.playBGM();
+            }
+
+            toMenu() {
+                this.state = 'menu';
+                this.sound.stopBGM();
+                document.getElementById('end-screen').classList.add('hidden');
+                // 清理暂停界面
+                const pauseScreen = document.getElementById('pause-screen');
+                if (pauseScreen) pauseScreen.remove();
+                document.getElementById('start-screen').classList.remove('hidden');
+                
+                // 重新加载并显示记录（确保显示最新的记录）
+                loadAndDisplayRecords();
+            }
+
+            showHelp() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('help-screen').classList.remove('hidden');
+            }
+
+            hideHelp() {
+                document.getElementById('help-screen').classList.add('hidden');
+                document.getElementById('start-screen').classList.remove('hidden');
+                
+                // 重新加载并显示记录
+                loadAndDisplayRecords();
+            }
+
+            setupInput() {
+                // 键盘事件
+                window.addEventListener('keydown', e => {
+                    if (this.state !== 'play') return;
+                    if (e.code === 'Space' || e.code === 'ArrowUp') {
+                        e.preventDefault();
+                        this.player.jump();
+                    }
+                    if (e.code === 'ArrowDown') {
+                        e.preventDefault();
+                        this.player.slide(true);
+                    }
+                    if (e.code === 'KeyP') this.togglePause();
+                });
+                
+                window.addEventListener('keyup', e => { 
+                    if (e.code === 'ArrowDown') this.player.slide(false); 
+                });
+                
+                // 触摸事件 - 支持点击跳跃
+                cv.addEventListener('touchstart', e => { 
+                    if (this.state === 'play') {
+                        e.preventDefault();
+                        this.player.jump();
+                    }
+                }, {passive: false});
+                
+                // 鼠标点击事件
+                cv.addEventListener('mousedown', e => {
+                    if (this.state === 'play') {
+                        this.player.jump();
+                    }
+                });
+            }
+
+            togglePause() {
+                if (this.state === 'play') {
+                    this.state = 'paused';
+                    this.sound.stopBGM();
+                    // 显示暂停界面
+                    const pauseScreen = document.createElement('div');
+                    pauseScreen.id = 'pause-screen';
+                    pauseScreen.className = 'screen';
+                    pauseScreen.innerHTML = `
+                        <h1>⏸️ 游戏暂停</h1>
+                        <p>按 P 键或点击继续按钮恢复游戏</p>
+                        <button class="action-btn" onclick="G.togglePause()">继续游戏</button>
+                        <button class="mode-btn" onclick="G.toMenu()" style="margin-top: 15px; background:white; border-color:#5A4A6A; color:#5A4A6A;">返回主菜单</button>
+                    `;
+                    document.body.appendChild(pauseScreen);
+                } else if (this.state === 'paused') {
+                    this.state = 'play';
+                    this.sound.playBGM();
+                    const pauseScreen = document.getElementById('pause-screen');
+                    if (pauseScreen) pauseScreen.remove();
+                }
+            }
+
+            update(dt) {
+                if (this.state !== 'play') return;
+                
+                // 确保玩家存在
+                if (!this.player) return;
+                
+                const p = this.player;
+                this.time = Math.floor((Date.now() - this.startTime) / 1000);
+
+                p.update(this.cfg.g);
+                
+                const speed = this.cfg.s;
+                this.dist += speed;
+                this.totalDist += speed; // 累积总里程
+                
+                // 每跑100米获得南瓜币奖励
+                if (Math.floor(this.totalDist / 10) % 100 === 0 && Math.floor(this.totalDist / 10) > 0) {
+                    const lastRewardDist = this.lastRewardDist || 0;
+                    const currentDist = Math.floor(this.totalDist / 10);
+                    if (currentDist - lastRewardDist >= 100) {
+                        addPumpkinCoins(5);
+                        this.lastRewardDist = currentDist;
+                        this.floatingTexts.push({ 
+                            x: W / 2, 
+                            y: H / 2 - 100, 
+                            text: `🎃 里程碑奖励 +5`, 
+                            life: 2, 
+                            color: '#FFD700',
+                            scale: 1.3
+                        });
+                    }
+                }
+                
+                // 场景切换逻辑（每5000米切换一次）
+                if (this.dist >= 5000) {
+                    this.dist = 0;
+                    this.themeIdx = (this.themeIdx + 1) % THEMES.length;
+                    this.seasonCount++;
+                    
+                    // 每4个季节为一年，满4个季节年份+1，季节数清零
+                    if (this.seasonCount >= 4) {
+                        this.year++;
+                        this.seasonCount = 0;
+                        this.floatingTexts.push({ 
+                            x: W / 2, 
+                            y: H / 2 - 50, 
+                            text: `第${this.year + 1}年开始！`, 
+                            life: 3, 
+                            color: '#FFD700',
+                            scale: 1.5
+                        });
+                    }
+                    
+                    // 显示季节切换提示
+                    const currentSeason = THEMES[this.themeIdx].season;
+                    const seasonName = SEASON_NAMES[currentSeason];
+                    this.floatingTexts.push({ 
+                        x: W / 2, 
+                        y: H / 2, 
+                        text: `${seasonName}季来临`, 
+                        life: 2.5, 
+                        color: '#9370DB',
+                        scale: 1.3
+                    });
+                }
+
+                // 检查成就
+                this.checkAchievements();
+
+                // 生成逻辑
+                this.spawnT += dt;
+                if (this.spawnT > 1200) {
+                    this.spawnT = 0;
+                    const groundY = H - this.gndH - p.r;
+                    
+                    // 多样化障碍物
+                    const r = Math.random();
+                    if (r > 0.6) this.obs.push({ x: W, y: groundY - 35, w: 30, h: 35, type: 'cactus' });
+                    else if (r > 0.3) this.obs.push({ x: W, y: groundY - 60, w: 40, h: 30, type: 'cloud' });
+                    else this.obs.push({ x: W, y: groundY - 25, w: 35, h: 25, type: 'bush' });
+
+                    // 常规道具
+                    this.items.push({ x: W, y: groundY - 40 - Math.random()*80, type: 'coin', r: 12 });
+                    
+                    // 技能道具
+                    if (Math.random() > 0.5) {
+                        const skills = ['magnet', 'fly', 'shield', 'speed', 'tripleJump', 'doubleScore', 'revive', 'transform'];
+                        const weights = [0.15, 0.1, 0.15, 0.12, 0.12, 0.12, 0.08, 0.16]; // 权重分布
+                        const random = Math.random();
+                        let cumulativeWeight = 0;
+                        let selectedSkill = skills[0];
+                        
+                        for (let i = 0; i < skills.length; i++) {
+                            cumulativeWeight += weights[i];
+                            if (random <= cumulativeWeight) {
+                                selectedSkill = skills[i];
+                                break;
+                            }
+                        }
+                        
+                        this.items.push({ x: W, y: groundY - 120, type: selectedSkill, r: 16 });
+                    }
+                }
+
+                this.updateEntities(p, speed);
+            }
+
+            updateEntities(p, speed) {
+                // 应用速度倍数
+                const actualSpeed = speed * p.speedMultiplier;
+                
+                // 障碍物
+                this.obs.forEach(o => {
+                    o.x -= actualSpeed;
+                    if (this.hit(p, o)) {
+                        if (p.skills['shield'] || p.landingInvincible > 0) { 
+                            // 护盾或降落无敌：摧毁障碍物
+                            o.marked = true; 
+                            this.spawnParts(o.x, o.y, p.landingInvincible > 0 ? '#87CEEB' : '#FFF');
+                        } else if (p.reviveCount > 0) {
+                            // 使用复活机会
+                            p.reviveCount--;
+                            o.marked = true;
+                            
+                            // 简洁的复活特效 - 在南瓜周围生成小星星
+                            for(let i = 0; i < 12; i++) {
+                                const angle = (Math.PI * 2 * i) / 12;
+                                const speed = 2 + Math.random() * 2;
+                                this.particles.push({
+                                    x: p.x,
+                                    y: p.y,
+                                    vx: Math.cos(angle) * speed,
+                                    vy: Math.sin(angle) * speed - 1,
+                                    life: 1,
+                                    color: '#FFD700',
+                                    size: 3 + Math.random() * 2,
+                                    isHeart: false  // 改为普通圆形粒子
+                                });
+                            }
+                            
+                            // 浮动文字 - 更简洁
+                            this.floatingTexts.push({ 
+                                x: p.x, 
+                                y: p.y - 50, 
+                                text: '复活!', 
+                                life: 1.5, 
+                                color: '#FF69B4',
+                                scale: 1.2
+                            });
+                            
+                            // 播放简洁的复活音效
+                            G.sound.play('revive');
+                            
+                            // 玩家开心表情
+                            p.mood = 'happy';
+                            p.moodT = 1000;
+                        } else { 
+                            p.mood = 'sad';
+                            this.endGame(); 
+                        }
+                    }
+                });
+                this.obs = this.obs.filter(o => !o.marked && o.x > -50);
+
+                // 物品逻辑（宽判定）
+                this.items.forEach(it => {
+                    it.x -= actualSpeed;
+                    
+                    // 磁铁技能逻辑
+                    if (p.skills['magnet']) {
+                        const dx = p.x - it.x, dy = p.y - it.y;
+                        const dist = Math.sqrt(dx*dx + dy*dy);
+                        if (dist < 400) {
+                            it.x += dx * 0.15;
+                            it.y += dy * 0.15;
+                        }
+                    }
+
+                    // 判定范围扩大到 1.5 倍
+                    const dx = p.x - it.x, dy = p.y - it.y;
+                    if (Math.sqrt(dx*dx + dy*dy) < p.r * 1.5 + it.r) {
+                        it.collected = true;
+                        this.handleItem(it.type, it.x, it.y);
+                    }
+                });
+                this.items = this.items.filter(it => !it.collected && it.x > -20);
+
+                // 浮动文字
+                this.floatingTexts.forEach(t => { 
+                    t.y -= 1; 
+                    t.life -= 0.02; 
+                });
+                this.floatingTexts = this.floatingTexts.filter(t => t.life > 0);
+
+                // 粒子更新和绘制
+                this.particles.forEach(pt => { 
+                    pt.x += pt.vx; 
+                    pt.y += pt.vy; 
+                    pt.vy += 0.1; // 重力效果
+                    pt.life -= 0.03; 
+                });
+                this.particles = this.particles.filter(pt => pt.life > 0);
+                this.particles.forEach(pt => {
+                    ctx.globalAlpha = pt.life;
+                    ctx.fillStyle = pt.color;
+                    
+                    if (pt.isHeart) {
+                        // 绘制爱心形状
+                        const size = pt.size || 4;
+                        ctx.save();
+                        ctx.translate(pt.x, pt.y);
+                        ctx.beginPath();
+                        ctx.moveTo(0, -size/2);
+                        ctx.bezierCurveTo(size/2, -size, size, -size/3, 0, size);
+                        ctx.bezierCurveTo(-size, -size/3, -size/2, -size, 0, -size/2);
+                        ctx.fill();
+                        ctx.restore();
+                    } else {
+                        // 普通圆形粒子
+                        ctx.beginPath(); 
+                        ctx.arc(pt.x, pt.y, pt.size || 4, 0, Math.PI*2); 
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                });
+            }
+
+            handleItem(type, x, y) {
+                this.sound.play('collect');
+                this.spawnParts(x, y, '#FFD700');
+                this.player.mood = 'happy';
+                
+                if (type === 'coin') {
+                    const scoreGain = this.player.doubleScore ? 20 : 10;
+                    this.score += scoreGain;
+                    this.floatingTexts.push({ x, y, text: `+${scoreGain}`, life: 1, color: '#FFD700' });
+                    // 收集金币获得南瓜币
+                    addPumpkinCoins(this.player.doubleScore ? 4 : 2);
+                } else {
+                    this.player.activateSkill(type);
+                    const names = { 
+                        magnet: '强力磁铁 🧲', 
+                        fly: '飞行魔法 🧚‍♀️', 
+                        shield: '护盾 🛡️',
+                        speed: '极速冲刺 ⚡',
+                        tripleJump: '三段跳 🦘',
+                        doubleScore: '双倍得分 💎',
+                        revive: '复活机会 ❤️',
+                        transform: '变身能力 🎭'
+                    };
+                    this.floatingTexts.push({ x, y: y-30, text: names[type], life: 1.5, color: '#FF69B4' });
+                    
+                    // 收集道具获得南瓜币
+                    addPumpkinCoins(3);
+                    
+                    // 播放特殊道具获取音效
+                    if (type === 'transform') {
+                        setTimeout(() => G.sound.play('transform'), 100);
+                    } else if (type === 'revive') {
+                        setTimeout(() => G.sound.play('revive'), 100);
+                    }
+                }
+            }
+
+            spawnParts(x, y, color) {
+                for(let i=0; i<12; i++) {
+                    this.particles.push({ 
+                        x, y, 
+                        vx: (Math.random()-0.5)*8, 
+                        vy: (Math.random()-0.5)*8, 
+                        life: 1, color 
+                    });
+                }
+            }
+
+            hit(p, o) {
+                return p.x + p.r*0.7 > o.x && p.x - p.r*0.7 < o.x + o.w && p.y + p.r*0.7 > o.y && p.y - p.r*0.7 < o.y + o.h;
+            }
+
+            draw() {
+                const theme = THEMES[this.themeIdx];
+                const grad = ctx.createLinearGradient(0, 0, 0, H);
+                grad.addColorStop(0, theme.bg[0]); grad.addColorStop(1, theme.bg[1]);
+                ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+                // 绘制背景装饰
+                this.drawBackgroundDecorations();
+
+                ctx.fillStyle = theme.gnd; ctx.fillRect(0, H - this.gndH, W, this.gndH);
+
+                this.items.forEach(it => this.drawItem(it));
+                this.obs.forEach(o => this.drawObs(o));
+                this.player.draw(ctx);
+
+                // 浮动文字
+                this.floatingTexts.forEach(t => {
+                    ctx.globalAlpha = t.life;
+                    ctx.fillStyle = t.color;
+                    ctx.font = `bold ${20 * (t.scale || 1)}px Arial`;
+                    ctx.fillText(t.text, t.x, t.y);
+                    ctx.globalAlpha = 1;
+                });
+
+                // 粒子
+                this.particles.forEach(pt => {
+                    ctx.globalAlpha = pt.life;
+                    ctx.fillStyle = pt.color;
+                    ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI*2); ctx.fill();
+                    ctx.globalAlpha = 1;
+                });
+
+                // HUD
+                ctx.fillStyle = '#5A4A6A'; ctx.font = 'bold 18px Microsoft YaHei';
+                ctx.fillText(`🏃 ${Math.floor(this.totalDist/10)}m`, 20, 30);
+                ctx.fillText(`⭐ ${this.score}`, W - 100, 30);
+                
+                // 显示当前时间和季节
+                const currentSeason = THEMES[this.themeIdx].season;
+                const seasonName = SEASON_NAMES[currentSeason];
+                ctx.fillText(`📅 第${this.year + 1}年-${seasonName}`, 20, 55);
+                
+                // 显示激活的技能
+                let skillX = 20;
+                let skillY = 80;
+                for (let skill in this.player.skills) {
+                    const icons = {
+                        magnet: '🧲', fly: '🧚‍♀️', shield: '🛡️', 
+                        speed: '⚡', doubleScore: '💎'
+                    };
+                    if (icons[skill]) {
+                        ctx.fillText(icons[skill], skillX, skillY);
+                        skillX += 30;
+                    }
+                }
+                
+                // 显示技能剩余时间
+                let timerX = 20;
+                let timerY = 105;
+                for (let skill in this.player.skillTimers) {
+                    if (this.player.skillTimers[skill] > 0) {
+                        const timeLeft = Math.ceil(this.player.skillTimers[skill] / 1000);
+                        ctx.fillStyle = '#FF6347';
+                        ctx.font = '12px Arial';
+                        ctx.fillText(`${timeLeft}s`, timerX, timerY);
+                        
+                        // 绘制进度条
+                        const barWidth = 25;
+                        const barHeight = 4;
+                        const progress = this.player.skillTimers[skill] / (skill === 'transform' ? 12000 : 
+                                                                          skill === 'tripleJump' ? 10000 : 8000);
+                        ctx.fillStyle = '#FFE4B5';
+                        ctx.fillRect(timerX - 2, timerY + 5, barWidth, barHeight);
+                        ctx.fillStyle = '#FF6347';
+                        ctx.fillRect(timerX - 2, timerY + 5, barWidth * progress, barHeight);
+                        
+                        timerX += 30;
+                        ctx.fillStyle = '#5A4A6A';
+                        ctx.font = 'bold 18px Microsoft YaHei';
+                    }
+                }
+                
+                // 显示复活次数
+                if (this.player.reviveCount > 0) {
+                    ctx.fillText(`❤️×${this.player.reviveCount}`, 20, 110);
+                }
+                
+                // 显示变身状态
+                if (this.player.transformType) {
+                    const formNames = {
+                        cat: '🐱', bird: '🐦', turtle: '🐢', 
+                        rabbit: '🐰', flower: '🌸'
+                    };
+                    ctx.fillText(`变身: ${formNames[this.player.transformType] || ''}`, 20, 140);
+                }
+            }
+
+            drawBackgroundDecorations() {
+                // 根据主题绘制不同的背景装饰
+                const theme = THEMES[this.themeIdx];
+                ctx.save();
+                
+                // 绘制云朵或星星等背景元素
+                for (let i = 0; i < 5; i++) {
+                    const x = (this.dist * 0.1 + i * 200) % (W + 100) - 50;
+                    const y = 50 + i * 30;
+                    ctx.globalAlpha = 0.3;
+                    ctx.fillStyle = '#FFF';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 20 + i * 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            }
+
+            drawObs(o) {
+                if (o.type === 'cactus') {
+                    ctx.fillStyle = '#2E8B57';
+                    ctx.beginPath(); ctx.moveTo(o.x+15, o.y); ctx.lineTo(o.x+30, o.y+35); ctx.lineTo(o.x, o.y+35); ctx.fill();
+                } else if (o.type === 'cloud') {
+                    ctx.fillStyle = '#A9A9A9';
+                    ctx.beginPath(); ctx.arc(o.x+20, o.y+15, 20, 0, Math.PI*2); ctx.fill();
+                } else {
+                    ctx.fillStyle = '#8B4513';
+                    ctx.fillRect(o.x, o.y+10, o.w, o.h-10);
+                }
+            }
+
+            drawItem(it) {
+                ctx.save(); ctx.translate(it.x, it.y);
+                if (it.type === 'coin') { 
+                    ctx.fillStyle = '#FFD700'; 
+                    ctx.beginPath(); ctx.arc(0,0,it.r,0,Math.PI*2); ctx.fill(); 
+                }
+                else if (it.type === 'magnet') { ctx.fillStyle = '#FF4500'; ctx.fillText('🧲', -10, 5); }
+                else if (it.type === 'fly') { ctx.fillStyle = '#DDA0DD'; ctx.fillText('🧚‍♀️', -10, 5); }
+                else if (it.type === 'shield') { ctx.fillStyle = '#87CEEB'; ctx.fillText('🛡️', -10, 5); }
+                else if (it.type === 'speed') { ctx.fillStyle = '#FFD700'; ctx.fillText('⚡', -10, 5); }
+                else if (it.type === 'tripleJump') { ctx.fillStyle = '#32CD32'; ctx.fillText('🦘', -10, 5); }
+                else if (it.type === 'doubleScore') { ctx.fillStyle = '#FF69B4'; ctx.fillText('💎', -10, 5); }
+                else if (it.type === 'revive') { ctx.fillStyle = '#FF6347'; ctx.fillText('❤️', -10, 5); }
+                else if (it.type === 'transform') { ctx.fillStyle = '#9370DB'; ctx.fillText('🎭', -10, 5); }
+                ctx.restore();
+            }
+
+            loop(ts) { 
+                if (!this.lastTime) this.lastTime = ts;
+                const dt = Math.min(ts - this.lastTime, 50); // 限制最大dt防止跳跃
+                this.lastTime = ts;
+                this.update(dt); 
+                this.draw(); 
+                requestAnimationFrame(this.loop); 
+            }
+
+            endGame() {
+                this.state = 'end';
+                this.sound.stopBGM();
+                
+                // 计算最终数据
+                const finalDistance = Math.floor(this.totalDist / 10);
+                
+                // 保存记录并检查是否打破纪录（传入年份和季节数）
+                const result = saveRunnerRecord(this.score, finalDistance, this.year, this.seasonCount);
+                
+                document.getElementById('end-screen').classList.remove('hidden');
+                document.getElementById('end-stats').textContent = `总奔跑: ${finalDistance}米 | 总分: ${this.score}`;
+                
+                // 构建时间信息
+                const totalYears = this.year;
+                const extraSeasons = this.seasonCount;
+                
+                let timeInfo = '';
+                if (totalYears > 0 && extraSeasons > 0) {
+                    timeInfo = `你走过了 ${totalYears}年${extraSeasons}个季节`;
+                } else if (totalYears > 0) {
+                    timeInfo = `你走过了 ${totalYears}年`;
+                } else if (extraSeasons > 0) {
+                    timeInfo = `你走过了 ${extraSeasons}个季节`;
+                } else {
+                    timeInfo = `你刚刚开始奔跑`;
+                }
+                timeInfo += `，经历了 ${totalYears} 个完整的春夏秋冬轮回`;
+                
+                // 检查是否打破纪录
+                if (result.isNewRecord) {
+                    const newRecords = [];
+                    if (this.score > result.record.highScore - 1) newRecords.push('最高分');
+                    if (finalDistance > result.record.maxDistance - 1) newRecords.push('最长里程');
+                    // 检查是否打破时间记录（年份和季节）
+                    const currentTotalSeasons = this.year * 4 + this.seasonCount;
+                    const recordTotalSeasons = result.record.maxYear * 4 + result.record.maxSeasons;
+                    if (currentTotalSeasons > recordTotalSeasons - 1) newRecords.push('最长时间');
+                    
+                    const recordMsg = `🎉 恭喜打破纪录！${newRecords.join('、')}`;
+                    document.getElementById('end-time-info').innerHTML = `<span style="color: #FFD700; font-size: 18px;">${recordMsg}</span><br><span style="color: #888; font-size: 14px;">${timeInfo}</span>`;
+                } else {
+                    document.getElementById('end-time-info').textContent = timeInfo;
+                }
+                
+                // 显示获得的成就
+                if (this.achievements && this.achievements.length > 0) {
+                    const achievementsText = `获得成就: ${this.achievements.join('、')}`;
+                    document.getElementById('end-achievements').textContent = achievementsText;
+                } else {
+                    document.getElementById('end-achievements').textContent = '';
+                }
+            }
+
+            checkAchievements() {
+                // 每次游戏都检查成就，但每个成就在单次游戏中只触发一次
+                const achievements = [
+                    { id: 'first_blood', name: '初次收集', condition: () => this.score >= 10 },
+                    { id: 'collector', name: '收藏家', condition: () => this.score >= 100 },
+                    { id: 'master', name: '大师级', condition: () => this.score >= 500 },
+                    { id: 'transformer', name: '变身大师', condition: () => this.player && this.player.transformType !== null },
+                    { id: 'survivor', name: '生存专家', condition: () => this.time >= 60 },
+                    { id: 'year_passer', name: '岁月行者', condition: () => this.year >= 2 },
+                    { id: 'season_master', name: '四季达人', condition: () => this.year * 4 + this.seasonCount >= 4 }
+                ];
+
+                achievements.forEach(ach => {
+                    // 检查成就是否已经获得
+                    const alreadyGot = this.achievements.includes(ach.name);
+                    if (!alreadyGot && ach.condition()) {
+                        this.achievements.push(ach.name);
+                        this.floatingTexts.push({ 
+                            x: W / 2, 
+                            y: H / 2, 
+                            text: `成就解锁: ${ach.name}`, 
+                            life: 3, 
+                            color: '#FFD700' 
+                        });
+                        // 播放成就音效
+                        this.sound.play('collect');
+                    }
+                });
+            }
+        }
+
+        // ==================== 灵动南瓜类 ====================
+        class Pumpkin {
+            constructor(x, y) {
+                this.x = x; this.y = y; this.r = 22; this.vy = 0;
+                this.jumps = 0; this.sliding = false;
+                this.skills = {}; // 存储所有激活的技能
+                this.skillTimers = {}; // 存储技能计时器
+                this.transformType = null; // 变身类型
+                this.reviveCount = 0; // 复活次数
+                this.maxJumps = 2; // 默认最大跳跃次数
+                this.speedMultiplier = 1; // 速度倍数
+                this.doubleScore = false; // 双倍得分
+                this.rot = 0; this.scaleX = 1; this.scaleY = 1;
+                this.mood = 'normal'; this.moodT = 0;
+                // 飞行降落后无敌保护
+                this.wasFlying = false;      // 标记是否刚刚飞行过
+                this.landingInvincible = 0;   // 降落无敌剩余时间(ms)
+            }
+
+            activateSkill(type) {
+                switch(type) {
+                    case 'magnet':
+                    case 'shield':
+                    case 'speed':
+                    case 'doubleScore':
+                        this.skills[type] = true;
+                        this.skillTimers[type] = 8000;
+                        if (type === 'speed') this.speedMultiplier = 1.8;
+                        if (type === 'doubleScore') this.doubleScore = true;
+                        break;
+                    case 'fly':
+                        this.skills[type] = true;
+                        this.skillTimers[type] = 8000;
+                        this.wasFlying = true; // 标记正在飞行
+                        break;
+                    case 'tripleJump':
+                        this.maxJumps = 3;
+                        this.skillTimers['tripleJump'] = 10000;
+                        break;
+                    case 'revive':
+                        this.reviveCount++;
+                        break;
+                    case 'transform':
+                        this.transform();
+                        break;
+                }
+            }
+
+            transform() {
+                const forms = [
+                    { type: 'cat', name: '猫咪形态 🐱', skill: 'agile', desc: '灵活敏捷' },
+                    { type: 'bird', name: '飞鸟形态 🐦', skill: 'glide', desc: '滑翔能力' },
+                    { type: 'turtle', name: '乌龟形态 🐢', skill: 'defense', desc: '防御增强' },
+                    { type: 'rabbit', name: '兔子形态 🐰', skill: 'jump', desc: '跳跃强化' },
+                    { type: 'flower', name: '花朵形态 🌸', skill: 'attract', desc: '吸引道具' }
+                ];
+                const form = forms[Math.floor(Math.random() * forms.length)];
+                this.transformType = form.type;
+                this.skillTimers['transform'] = 12000;
+                
+                // 创建变身特效
+                G.spawnParts(this.x, this.y, '#FF69B4');
+                G.floatingTexts.push({ 
+                    x: this.x, 
+                    y: this.y - 50, 
+                    text: `${form.name}`, 
+                    life: 2, 
+                    color: '#FF69B4' 
+                });
+                
+                // 播放变身音效
+                G.sound.play('transform');
+                
+                // 根据变身类型赋予特殊能力
+                switch(form.skill) {
+                    case 'agile':
+                        this.speedMultiplier = 1.3;
+                        break;
+                    case 'glide':
+                        this.maxJumps = 3;
+                        break;
+                    case 'defense':
+                        this.skills['shield'] = true;
+                        this.skillTimers['shield'] = 12000;
+                        break;
+                    case 'jump':
+                        this.maxJumps = 4;
+                        break;
+                    case 'attract':
+                        this.skills['magnet'] = true;
+                        this.skillTimers['magnet'] = 12000;
+                        break;
+                }
+            }
+
+            update(gravity) {
+                // 更新技能计时器
+                for (let skill in this.skillTimers) {
+                    if (this.skillTimers[skill] > 0) {
+                        this.skillTimers[skill] -= 16;
+                        if (this.skillTimers[skill] <= 0) {
+                            this.deactivateSkill(skill);
+                        }
+                    }
+                }
+
+                // 更新降落无敌计时器
+                if (this.landingInvincible > 0) {
+                    this.landingInvincible -= 16;
+                }
+
+                this.vy += gravity;
+                
+                // 飞行技能
+                if (this.skills['fly']) {
+                    this.y += (H - 250 - this.y) * 0.05;
+                    this.vy = 0;
+                } else {
+                    this.y += this.vy;
+                }
+
+                const groundY = H - 100 - this.r;
+                if (this.y >= groundY && !this.skills['fly']) {
+                    if (this.vy > 2) { this.scaleX = 1.3; this.scaleY = 0.7; } // 落地挤压
+                    
+                    // 飞行降落后触发2秒无敌保护
+                    if (this.wasFlying && this.vy > 0) {
+                        this.wasFlying = false;
+                        this.landingInvincible = 2000; // 2秒无敌
+                        G.floatingTexts.push({
+                            x: this.x, y: this.y - 40,
+                            text: '降落保护 🛡️', life: 1.5,
+                            color: '#87CEEB', scale: 1.0
+                        });
+                    }
+                    
+                    this.y = groundY; 
+                    this.vy = 0; 
+                    this.jumps = 0;
+                } else if (this.vy < 0) {
+                    this.scaleX = 0.8; this.scaleY = 1.2; // 起跳拉伸
+                }
+
+                this.scaleX += (1 - this.scaleX) * 0.1;
+                this.scaleY += (1 - this.scaleY) * 0.1;
+                
+                // 滑行时快速旋转，正常在空中时也旋转
+                if (this.sliding) {
+                    this.rot += 0.3; // 滑行时快速旋转
+                } else if (this.y < groundY) {
+                    this.rot += 0.1; // 空中正常旋转
+                }
+
+                if (this.moodT > 0) {
+                    this.moodT -= 16;
+                    if (this.moodT <= 0) this.mood = 'normal';
+                }
+            }
+
+            deactivateSkill(skill) {
+                delete this.skills[skill];
+                delete this.skillTimers[skill];
+                
+                if (skill === 'speed') this.speedMultiplier = 1;
+                if (skill === 'doubleScore') this.doubleScore = false;
+                if (skill === 'tripleJump') this.maxJumps = 2;
+                if (skill === 'transform') {
+                    this.transformType = null;
+                    this.speedMultiplier = 1;
+                    this.maxJumps = 2;
+                }
+                
+                // 显示技能结束提示
+                const skillNames = {
+                    speed: '极速冲刺结束',
+                    doubleScore: '双倍得分结束',
+                    tripleJump: '三段跳结束',
+                    transform: '变身结束'
+                };
+                if (skillNames[skill]) {
+                    G.floatingTexts.push({ 
+                        x: this.x, 
+                        y: this.y - 30, 
+                        text: skillNames[skill], 
+                        life: 1.5, 
+                        color: '#FF6347' 
+                    });
+                }
+            }
+
+            jump() {
+                if (this.jumps < this.maxJumps) {
+                    this.vy = -13; 
+                    this.jumps++; 
+                    this.sliding = false;
+                    this.mood = 'surprised';
+                    this.moodT = 500;
+                    G.sound.play('jump');
+                }
+            }
+
+            slide(active) { this.sliding = active; }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.scale(this.scaleX, this.scaleY);
+                ctx.rotate(this.rot);
+
+                // 绘制护盾
+                if (this.skills['shield']) {
+                    ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(0, 0, this.r + 8, 0, Math.PI*2); ctx.stroke();
+                }
+
+                // 绘制降落无敌保护效果（蓝色闪烁光环）
+                if (this.landingInvincible > 0) {
+                    const flash = Math.sin(Date.now() * 0.015) * 0.4 + 0.6;
+                    ctx.globalAlpha = flash;
+                    ctx.strokeStyle = '#87CEEB'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.arc(0, 0, this.r + 10, 0, Math.PI*2); ctx.stroke();
+                    ctx.strokeStyle = '#B0E0E6'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(0, 0, this.r + 14, 0, Math.PI*2); ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+
+                // 根据变身类型绘制不同形态
+                if (this.transformType) {
+                    this.drawTransformedForm(ctx);
+                } else {
+                    this.drawPumpkin(ctx);
+                }
+
+                ctx.restore();
+            }
+
+            drawPumpkin(ctx) {
+                // 南瓜本体
+                ctx.beginPath(); ctx.arc(0, 0, this.r, 0, Math.PI*2);
+                ctx.fillStyle = '#FFB347'; ctx.fill(); ctx.strokeStyle = '#FF9F1C'; ctx.lineWidth = 2; ctx.stroke();
+
+                // 表情系统
+                ctx.fillStyle = '#5A4A6A';
+                if (this.mood === 'happy') {
+                    ctx.beginPath(); ctx.arc(-7, -4, 3, Math.PI, 0); ctx.arc(7, -4, 3, Math.PI, 0); ctx.stroke(); // 笑眼
+                    ctx.beginPath(); ctx.arc(0, 4, 6, 0, Math.PI); ctx.fill(); // 大笑
+                } else if (this.mood === 'sad') {
+                    ctx.beginPath(); ctx.arc(-7, -4, 2.5, 0, Math.PI*2); ctx.arc(7, -4, 2.5, 0, Math.PI*2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(0, 8, 4, Math.PI, 0); ctx.stroke(); // 撇嘴
+                    ctx.fillStyle = '#87CEEB'; ctx.beginPath(); ctx.arc(-10, 0, 2, 0, Math.PI*2); ctx.fill(); // 眼泪
+                } else if (this.mood === 'surprised') {
+                    ctx.beginPath(); ctx.arc(-7, -4, 2.5, 0, Math.PI*2); ctx.arc(7, -4, 2.5, 0, Math.PI*2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(0, 6, 4, 0, Math.PI*2); ctx.fill(); // O型嘴
+                } else {
+                    ctx.beginPath(); ctx.arc(-7, -4, 2.5, 0, Math.PI*2); ctx.arc(7, -4, 2.5, 0, Math.PI*2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(0, 4, 6, 0.2, Math.PI-0.2); ctx.stroke();
+                }
+
+                // 摆动叶子
+                ctx.fillStyle = '#B5EAD7';
+                ctx.save(); ctx.rotate(Math.sin(Date.now()/150)*0.3);
+                ctx.beginPath(); ctx.ellipse(0, -this.r-4, 5, 10, 0, 0, Math.PI*2); ctx.fill();
+                ctx.restore();
+                
+                // 滑行时的尘土特效
+                if (this.sliding) {
+                    ctx.fillStyle = 'rgba(210, 180, 140, 0.6)';
+                    for(let i = 0; i < 3; i++) {
+                        const offset = (Date.now() / 50 + i * 10) % 30;
+                        ctx.beginPath();
+                        ctx.arc(-this.r - offset, this.r - 5 + Math.sin(offset) * 3, 3 + Math.random() * 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            drawTransformedForm(ctx) {
+                const forms = {
+                    cat: () => {
+                        // 猫咪形态
+                        ctx.fillStyle = '#FFA500';
+                        ctx.beginPath(); ctx.arc(0, 0, this.r, 0, Math.PI*2); ctx.fill();
+                        // 耳朵
+                        ctx.beginPath(); ctx.moveTo(-15, -15); ctx.lineTo(-20, -25); ctx.lineTo(-10, -18); ctx.fill();
+                        ctx.beginPath(); ctx.moveTo(15, -15); ctx.lineTo(20, -25); ctx.lineTo(10, -18); ctx.fill();
+                        // 眼睛
+                        ctx.fillStyle = '#000';
+                        ctx.beginPath(); ctx.arc(-7, -3, 3, 0, Math.PI*2); ctx.arc(7, -3, 3, 0, Math.PI*2); ctx.fill();
+                        // 胡须
+                        ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-20, -2); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(-10, 3); ctx.lineTo(-20, 3); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(20, -2); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(10, 3); ctx.lineTo(20, 3); ctx.stroke();
+                    },
+                    bird: () => {
+                        // 飞鸟形态
+                        ctx.fillStyle = '#87CEEB';
+                        ctx.beginPath(); ctx.arc(0, 0, this.r, 0, Math.PI*2); ctx.fill();
+                        // 翅膀
+                        ctx.fillStyle = '#4682B4';
+                        ctx.beginPath(); ctx.ellipse(-15, 0, 12, 6, -0.3, 0, Math.PI*2); ctx.fill();
+                        ctx.beginPath(); ctx.ellipse(15, 0, 12, 6, 0.3, 0, Math.PI*2); ctx.fill();
+                        // 喙
+                        ctx.fillStyle = '#FFD700';
+                        ctx.beginPath(); ctx.moveTo(15, -2); ctx.lineTo(22, 0); ctx.lineTo(15, 2); ctx.fill();
+                        // 眼睛
+                        ctx.fillStyle = '#000';
+                        ctx.beginPath(); ctx.arc(8, -3, 2, 0, Math.PI*2); ctx.fill();
+                    },
+                    turtle: () => {
+                        // 乌龟形态
+                        ctx.fillStyle = '#228B22';
+                        ctx.beginPath(); ctx.arc(0, 0, this.r, 0, Math.PI*2); ctx.fill();
+                        // 壳纹
+                        ctx.strokeStyle = '#006400'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.arc(0, 0, this.r-5, 0, Math.PI*2); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke();
+                        // 头
+                        ctx.fillStyle = '#90EE90';
+                        ctx.beginPath(); ctx.arc(18, 0, 8, 0, Math.PI*2); ctx.fill();
+                        // 眼睛
+                        ctx.fillStyle = '#000';
+                        ctx.beginPath(); ctx.arc(20, -2, 2, 0, Math.PI*2); ctx.fill();
+                    },
+                    rabbit: () => {
+                        // 兔子形态
+                        ctx.fillStyle = '#FFF';
+                        ctx.beginPath(); ctx.arc(0, 0, this.r, 0, Math.PI*2); ctx.fill();
+                        // 长耳朵
+                        ctx.fillStyle = '#FFE4E1';
+                        ctx.beginPath(); ctx.ellipse(-8, -20, 4, 12, -0.2, 0, Math.PI*2); ctx.fill();
+                        ctx.beginPath(); ctx.ellipse(8, -20, 4, 12, 0.2, 0, Math.PI*2); ctx.fill();
+                        // 眼睛
+                        ctx.fillStyle = '#FF69B4';
+                        ctx.beginPath(); ctx.arc(-6, -2, 3, 0, Math.PI*2); ctx.arc(6, -2, 3, 0, Math.PI*2); ctx.fill();
+                        // 鼻子
+                        ctx.fillStyle = '#FFB6C1';
+                        ctx.beginPath(); ctx.arc(0, 3, 3, 0, Math.PI*2); ctx.fill();
+                    },
+                    flower: () => {
+                        // 花朵形态
+                        ctx.fillStyle = '#FF69B4';
+                        // 花瓣
+                        for(let i = 0; i < 6; i++) {
+                            ctx.save();
+                            ctx.rotate(i * Math.PI / 3);
+                            ctx.beginPath(); ctx.ellipse(0, -15, 6, 12, 0, 0, Math.PI*2); ctx.fill();
+                            ctx.restore();
+                        }
+                        // 花心
+                        ctx.fillStyle = '#FFD700';
+                        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI*2); ctx.fill();
+                        // 眼睛
+                        ctx.fillStyle = '#000';
+                        ctx.beginPath(); ctx.arc(-3, -1, 2, 0, Math.PI*2); ctx.arc(3, -1, 2, 0, Math.PI*2); ctx.fill();
+                    }
+                };
+                
+                if (forms[this.transformType]) {
+                    forms[this.transformType]();
+                }
+            }
+        }
+
+        class SoundManager {
+            constructor() { this.ctx = null; this.timer = null; }
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+            play(type) {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                if (type === 'jump') {
+                    osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(600, this.ctx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                    osc.start(); osc.stop(this.ctx.currentTime + 0.1);
+                } else if (type === 'collect') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1200, this.ctx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                    osc.start(); osc.stop(this.ctx.currentTime + 0.15);
+                } else if (type === 'transform') {
+                    // 变身音效
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+                    osc.start(); osc.stop(this.ctx.currentTime + 0.3);
+                } else if (type === 'revive') {
+                    // 简洁清脆的复活音效 - 单个上升音
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(900, now + 0.15);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                }
+            }
+            playBGM() {
+                this.init();
+                if (this.timer) clearTimeout(this.timer);
+                let i = 0;
+                const loop = () => {
+                    if (G.state !== 'play') return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine'; osc.frequency.value = 261 * (1 + (i % 4) * 0.25);
+                    gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 1.5);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(); osc.stop(this.ctx.currentTime + 1.5);
+                    i++;
+                    this.timer = setTimeout(loop, 1500);
+                };
+                loop();
+            }
+            stopBGM() { if (this.timer) clearTimeout(this.timer); }
+        }
+
+        const G = new Game();
+        
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            Storage.init();
+            loadPumpkinCoins();
+            loadAndDisplayRecords();
+        });
+
+        // 监听storage事件，跨标签页同步南瓜币
+        window.addEventListener('storage', function(e) {
+            if (e.key === Storage._k('pumpkin_coins')) {
+                loadPumpkinCoins();
+            }
+        });
+    </script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

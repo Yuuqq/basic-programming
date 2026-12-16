@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单词记忆器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/lucide-static@0.344.0/font/lucide.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3b82f6',
+            success: '#10b981',
+            warning: '#f59e0b',
+            destructive: '#ef4444',
+            card: '#ffffff',
+            secondary: '#f3f4f6',
+            muted: '#6b7280'
+          },
+          animation: {
+            float: 'float 3s ease-in-out infinite',
+            slideUp: 'slideUp 0.4s ease-out',
+            bounceIn: 'bounceIn 0.5s ease'
+          },
+          keyframes: {
+            float: {
+              '0%,100%': {transform:'translateY(0)'},
+              '50%': {transform:'translateY(-8px)'}
+            },
+            slideUp: {
+              '0%': {opacity:'0',transform:'translateY(20px)'},
+              '100%': {opacity:'1',transform:'translateY(0)'}
+            },
+            bounceIn: {
+              '0%': {opacity:'0',scale:'0.9'},
+              '60%': {scale:'1.05'},
+              '100%': {opacity:'1',scale:'1'}
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .bg-gradient-hero {
+      background: linear-gradient(120deg, #f0f9ff 0%, #e6f7ff 100%);
+    }
+    .bg-gradient-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+    .text-gradient-primary {
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      background-image: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+    .btn-glow {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+    }
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .lucide {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+    }
+  </style>
+</head>
+<body class="bg-gradient-hero min-h-screen font-sans text-slate-800 p-4 md:p-8">
+<div class="max-w-4xl mx-auto">
+  <!-- 头部标题 -->
+  <div class="text-center mb-8 animate-float">
+    <div class="inline-flex items-center gap-3 mb-4">
+      <i class="lucide lucide-brain w-10 h-10 text-primary"></i>
+      <h1 class="text-4xl md:text-5xl font-bold text-gradient-primary">单词记忆器</h1>
+      <i class="lucide lucide-book-open w-10 h-10 text-primary"></i>
+    </div>
+    <p class="text-muted text-lg">每天进步一点点，积少成多</p>
+  </div>
+
+  <!-- 统计卡片 -->
+  <div class="bg-card/80 backdrop-blur-sm rounded-xl shadow-card p-6 mb-6">
+    <div class="grid grid-cols-3 gap-4 text-center">
+      <div>
+        <p id="totalNum" class="text-3xl font-bold text-primary">0</p>
+        <p class="text-sm text-muted mt-1">总单词数</p>
+      </div>
+      <div>
+        <p id="correctNum" class="text-3xl font-bold text-success">0</p>
+        <p class="text-sm text-muted mt-1">今日正确</p>
+      </div>
+      <div>
+        <p id="rateNum" class="text-3xl font-bold text-warning">0%</p>
+        <p class="text-sm text-muted mt-1">正确率</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 切换按钮 -->
+  <div class="flex gap-3 mb-6 justify-center flex-wrap">
+    <button onclick="switchMode('add')" id="btn-add" class="flex-1 max-w-[200px] py-3 rounded-lg text-lg bg-primary text-white">
+      <i class="lucide lucide-plus w-5 h-5 inline mr-2"></i>录入单词
+    </button>
+    <button onclick="startQuiz()" id="btn-quiz" class="flex-1 max-w-[200px] py-3 rounded-lg text-lg bg-secondary">
+      <i class="lucide lucide-shuffle w-5 h-5 inline mr-2"></i>开始抽查
+    </button>
+    <button onclick="switchMode('list')" id="btn-list" class="flex-1 max-w-[200px] py-3 rounded-lg text-lg bg-secondary">
+      <i class="lucide lucide-list w-5 h-5 inline mr-2"></i>查看列表
+    </button>
+  </div>
+
+  <!-- 录入模块 -->
+  <div id="panel-add" class="bg-card/80 backdrop-blur-sm rounded-xl shadow-elegant p-6 animate-slide-up">
+    <h2 class="text-xl font-semibold flex items-center gap-2 mb-6">
+      <i class="lucide lucide-plus w-5 h-5 text-primary"></i>录入新单词
+    </h2>
+    <div class="space-y-4">
+      <div>
+        <label class="text-sm font-medium text-muted block mb-2">英文单词</label>
+        <input id="engInput" class="w-full border rounded-lg p-3 text-lg" placeholder="例如: apple">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-muted block mb-2">中文释义</label>
+        <input id="chnInput" class="w-full border rounded-lg p-3 text-lg" placeholder="例如: 苹果">
+      </div>
+      <button onclick="addWord()" class="w-full btn-glow py-3 text-lg rounded-lg mt-2">
+        <i class="lucide lucide-plus w-5 h-5 inline mr-2"></i>添加单词
+      </button>
+      <div id="recentBox" class="mt-6 pt-6 border-t hidden">
+        <h3 class="text-sm font-semibold text-muted mb-3">最近添加的单词</h3>
+        <div id="recentList" class="space-y-2 max-h-[300px] overflow-y-auto pr-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 抽查模块 -->
+  <div id="panel-quiz" class="hidden space-y-6 animate-slide-up">
+    <div class="bg-card/80 backdrop-blur-sm rounded-xl shadow-elegant min-h-[300px] flex flex-col justify-center items-center perspective-1000 p-8">
+      <div class="text-center w-full space-y-6">
+        <p class="text-sm text-muted uppercase tracking-wide">这个单词的意思是？</p>
+        <h2 id="quizEng" class="text-5xl md:text-6xl font-bold text-primary break-words"></h2>
+        <div id="answerBox" class="hidden animate-bounce-in space-y-4"></div>
+      </div>
+    </div>
+    <button id="showAnsBtn" onclick="showAnswer()" class="w-full btn-glow py-3 text-lg rounded-lg">
+      <i class="lucide lucide-rotate-ccw w-5 h-5 inline mr-2"></i>显示答案
+    </button>
+    <div id="judgeBtns" class="hidden grid grid-cols-2 gap-4">
+      <button onclick="markWrong()" class="bg-destructive text-white py-3 text-lg rounded-lg hover:bg-destructive/90">
+        <i class="lucide lucide-x w-5 h-5 inline mr-2"></i>不认识
+      </button>
+      <button onclick="markRight()" class="bg-success text-white py-3 text-lg rounded-lg hover:bg-success/90">
+        <i class="lucide lucide-check w-5 h-5 inline mr-2"></i>认识
+      </button>
+    </div>
+    <div class="bg-card/50 backdrop-blur-sm rounded-xl shadow-card p-6">
+      <div class="flex justify-between text-sm text-muted">
+        <span>已测试: <span id="totalTest">0</span> 个</span>
+        <span class="text-success">正确: <span id="quizCorrect">0</span></span>
+        <span class="text-destructive">错误: <span id="quizWrong">0</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 列表模块 -->
+  <div id="panel-list" class="hidden bg-card/80 backdrop-blur-sm rounded-xl shadow-elegant p-6 animate-slide-up">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-xl font-semibold flex items-center gap-2">
+        <i class="lucide lucide-list w-5 h-5 text-primary"></i>单词列表
+      </h2>
+      <span class="text-sm text-muted">共 <span id="listCount">0</span> 个单词</span>
+    </div>
+    <div id="emptyTip" class="text-center py-12 text-muted">
+      <i class="lucide lucide-book-open w-12 h-12 mx-auto mb-4 opacity-50"></i>
+      <p>还没有单词</p>
+      <p class="text-sm mt-1">切换到录入模式添加词汇</p>
+    </div>
+    <div id="fullList" class="space-y-2 max-h-[500px] overflow-y-auto pr-2 hidden"></div>
+  </div>
+
+  <!-- 提示卡片 -->
+  <div class="mt-6 bg-card/50 backdrop-blur-sm rounded-xl shadow-card p-6">
+    <h3 class="font-semibold mb-2 text-sm">💡 使用提示</h3>
+    <ul class="text-sm text-muted space-y-1">
+      <li>• 录入模式添加背诵单词</li>
+      <li>• 抽查模式随机自测记忆</li>
+      <li>• 数据存在浏览器本地，关闭页面不丢失</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// 数据结构
+let words = JSON.parse(localStorage.getItem('word-memory-words') || '[]');
+let mode = 'add';
+let quizState = {
+  current: null,
+  showAns: false,
+  correct:0,
+  wrong:0,
+  total:0
+};
+
+// 初始化渲染
+function renderAll(){
+  document.getElementById('totalNum').textContent = words.length;
+  document.getElementById('correctNum').textContent = quizState.correct;
+  const rate = quizState.total ? Math.round(quizState.correct/quizState.total*100) :0;
+  document.getElementById('rateNum').textContent = rate+'%';
+  document.getElementById('listCount').textContent = words.length;
+  renderRecent();
+  renderFullList();
+}
+
+// 切换面板显示
+function switchMode(m){
+  mode = m;
+  // 按钮样式重置
+  ['btn-add','btn-quiz','btn-list'].forEach(id=>{
+    const el = document.getElementById(id);
+    el.className = el.className.replace('bg-primary text-white','bg-secondary');
+  })
+  if(m==='add') document.getElementById('btn-add').className = 'flex-1 max-w-[200px] py-3 rounded-lg text-lg bg-primary text-white';
+  if(m==='list') document.getElementById('btn-list').className = 'flex-1 max-w-[200px] py-3 rounded-lg text-lg bg-primary text-white';
+
+  // 面板隐藏显示
+  document.getElementById('panel-add').classList.toggle('hidden', m!=='add');
+  document.getElementById('panel-quiz').classList.toggle('hidden', m!=='quiz');
+  document.getElementById('panel-list').classList.toggle('hidden', m!=='list');
+}
+
+// 添加单词
+function addWord(){
+  const eng = document.getElementById('engInput').value.trim();
+  const chn = document.getElementById('chnInput').value.trim();
+  if(!eng || !chn) return;
+  const item = {
+    id: Date.now().toString(),
+    english: eng,
+    chinese: chn,
+    dateAdded: new Date().toISOString()
+  };
+  words.push(item);
+  localStorage.setItem('word-memory-words', JSON.stringify(words));
+  document.getElementById('engInput').value = '';
+  document.getElementById('chnInput').value = '';
+  renderAll();
+}
+
+// 删除单词
+function delWord(id){
+  words = words.filter(w=>w.id!==id);
+  localStorage.setItem('word-memory-words', JSON.stringify(words));
+  renderAll();
+}
+
+// 渲染最近5条
+function renderRecent(){
+  const box = document.getElementById('recentBox');
+  const list = document.getElementById('recentList');
+  if(words.length===0){
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  const latest = [...words].reverse().slice(0,5);
+  list.innerHTML = latest.map(w=>`
+    <div class="group flex items-center justify-between p-3 rounded-lg border hover:border-primary/50 hover:bg-secondary/50">
+      <div>
+        <span class="font-semibold text-lg">${w.english}</span>
+        <span class="text-muted ml-3">${w.chinese}</span>
+      </div>
+      <button onclick="delWord('${w.id}')" class="opacity-0 group-hover:opacity-100 p-2 hover:bg-destructive/10 rounded">
+        <i class="lucide lucide-trash-2 w-4 h-4 text-muted hover:text-destructive"></i>
+      </button>
+    </div>
+  `).join('');
+}
+
+// 渲染全部列表
+function renderFullList(){
+  const empty = document.getElementById('emptyTip');
+  const list = document.getElementById('fullList');
+  if(words.length===0){
+    empty.classList.remove('hidden');
+    list.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  list.classList.remove('hidden');
+  list.innerHTML = words.map(w=>`
+    <div class="group flex items-center justify-between p-4 rounded-lg border hover:border-primary/50 hover:bg-secondary/50">
+      <div>
+        <span class="font-semibold text-lg">${w.english}</span>
+        <span class="text-muted ml-4">${w.chinese}</span>
+      </div>
+      <button onclick="delWord('${w.id}')" class="opacity-0 group-hover:opacity-100 p-2 hover:bg-destructive/10 rounded">
+        <i class="lucide lucide-trash-2 w-4 h-4 text-muted hover:text-destructive"></i>
+      </button>
+    </div>
+  `).join('');
+}
+
+// 开始抽查
+function startQuiz(){
+  if(words.length===0) return;
+  quizState = {current:null, showAns:false, correct:0, wrong:0, total:0};
+  switchMode('quiz');
+  pickWord();
+  updateQuizUI();
+  document.getElementById('btn-quiz').className = 'flex-1 max-w-[200px] py-3 rounded-lg text-lg bg-primary text-white';
+}
+
+// 随机取词
+function pickWord(){
+  const idx = Math.floor(Math.random()*words.length);
+  quizState.current = words[idx];
+  quizState.showAns = false;
+  document.getElementById('quizEng').textContent = quizState.current.english;
+  document.getElementById('answerBox').classList.add('hidden');
+  document.getElementById('showAnsBtn').classList.remove('hidden');
+  document.getElementById('judgeBtns').classList.add('hidden');
+}
+
+// 显示答案
+function showAnswer(){
+  quizState.showAns = true;
+  const box = document.getElementById('answerBox');
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div class="bg-gradient-primary p-6 rounded-lg shadow-elegant">
+      <p class="text-3xl md:text-4xl font-bold text-white">${quizState.current.chinese}</p>
+    </div>
+  `;
+  document.getElementById('showAnsBtn').classList.add('hidden');
+  document.getElementById('judgeBtns').classList.remove('hidden');
+}
+
+// 标记认识
+function markRight(){
+  quizState.correct++;
+  quizState.total++;
+  setTimeout(pickWord,800);
+  updateQuizUI();
+}
+// 标记不认识
+function markWrong(){
+  quizState.wrong++;
+  quizState.total++;
+  setTimeout(pickWord,800);
+  updateQuizUI();
+}
+
+function updateQuizUI(){
+  document.getElementById('totalTest').textContent = quizState.total;
+  document.getElementById('quizCorrect').textContent = quizState.correct;
+  document.getElementById('quizWrong').textContent = quizState.wrong;
+  renderAll();
+}
+
+// 回车添加单词
+document.getElementById('engInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') addWord();
+})
+document.getElementById('chnInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') addWord();
+})
+
+// 页面加载初始化
+renderAll();
+</script>
+
+<script src="../back-bar.js" data-group="第 18 组" defer></script>
+</body>
+</html>
