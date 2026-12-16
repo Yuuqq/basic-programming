@@ -19,18 +19,14 @@
       border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 600;
       cursor: pointer; transition: all 0.2s;
     }
-    .ml-tab:hover { border-color: var(--emerald); color: var(--text); }
-    .ml-tab.active { color: #fff; border-color: transparent; background: var(--grad-accent); }
+    .ml-tab:hover { border-color: var(--accent); color: var(--text); }
+    .ml-tab.active { color: #fff; border-color: transparent; background: var(--accent); }
     .ml-layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
     @media (max-width: 980px) { .ml-layout { grid-template-columns: 1fr; } }
-    .ml-stage { height: 640px; border: 1px solid var(--border); border-radius: 22px;
-      background: rgba(15,25,35,0.7); backdrop-filter: blur(14px); box-shadow: var(--card-shadow);
-      overflow: hidden; }
-    [data-theme="light"] .ml-stage { background: rgba(255,255,255,0.88); }
-    .ml-panel { border: 1px solid var(--border); border-radius: 22px; padding: 24px;
-      background: rgba(15,25,35,0.7); backdrop-filter: blur(14px); box-shadow: var(--card-shadow);
-      max-height: 640px; overflow-y: auto; }
-    [data-theme="light"] .ml-panel { background: rgba(255,255,255,0.88); }
+    .ml-stage { height: 640px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--card-bg); box-shadow: none; overflow: hidden; }
+    .ml-panel { border: 1px solid var(--border); border-radius: 10px; padding: 24px;
+      background: var(--card-bg); box-shadow: none; max-height: 640px; overflow-y: auto; }
     .ml-kicker { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; color: var(--text2);
       text-transform: uppercase; margin-bottom: 8px; }
     .ml-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 10px; color: var(--text); }
@@ -40,14 +36,14 @@
       letter-spacing: 0.02em; }
     .ml-tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .ml-tag { padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-      background: rgba(16,185,129,0.12); color: var(--emerald); border: 1px solid rgba(16,185,129,0.24); }
-    .ml-tag.kp { background: rgba(14,165,233,0.12); color: #0ea5e9; border-color: rgba(14,165,233,0.24); }
-    .ml-tag.lvl-basic { background: rgba(59,130,246,0.12); color: #3b82f6; border-color: rgba(59,130,246,0.24); }
-    .ml-tag.lvl-adv { background: rgba(245,158,11,0.12); color: #f59e0b; border-color: rgba(245,158,11,0.24); }
-    .ml-tag.lvl-cha { background: rgba(239,68,68,0.12); color: #ef4444; border-color: rgba(239,68,68,0.24); }
+      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+    .ml-tag.kp { background: rgba(61,107,125,0.1); color: var(--cyan); border-color: rgba(61,107,125,0.24); }
+    .ml-tag.lvl-basic { background: rgba(43,76,126,0.1); color: #2b4c7e; border-color: rgba(43,76,126,0.24); }
+    .ml-tag.lvl-adv { background: rgba(180,83,9,0.1); color: #b45309; border-color: rgba(180,83,9,0.24); }
+    .ml-tag.lvl-cha { background: rgba(140,29,24,0.1); color: #8c1d18; border-color: rgba(140,29,24,0.24); }
     .ml-back { display: inline-block; margin: 24px 0; color: var(--text2); text-decoration: none;
       font-weight: 600; }
-    .ml-back:hover { color: var(--emerald); }
+    .ml-back:hover { color: var(--accent); }
     .ml-legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; color: var(--text2); font-size: 0.85rem; }
     .ml-legend span { display: inline-flex; align-items: center; gap: 6px; }
     .ml-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -77,7 +73,7 @@
     <p style="color:var(--text2);max-width:720px;margin:0 auto;line-height:1.7">
       这门课里你会碰到哪些能力、哪些问题、哪些价值取舍，都画在这几张图里了。
       点开一个节点，能看到它和哪些知识点相关、课上练什么。
-      知识图谱（具体的 Python 概念）在<a href="knowledge-graph.html" style="color:var(--emerald)">另一页</a>。
+      知识图谱（具体的 Python 概念）在<a href="knowledge-graph.html" style="color:var(--accent)">另一页</a>。
     </p>
   </header>
 
@@ -118,9 +114,9 @@
       const ABILITY_INDEX = new Map();
       (G.ability && G.ability.nodes || []).forEach(n => ABILITY_INDEX.set(n.id, n));
 
-      const PROBLEM_COLOR = { '基本': '#0ea5e9', '组合': '#f59e0b', '复杂': '#ef4444' };
-      const ABILITY_COLOR = { '基础': '#3b82f6', '进阶': '#0891b2', '挑战': '#dc2626' };
-      const GRAPH_COLOR = { ability: '#3b82f6', problem: '#0ea5e9', ideology: '#10b981' };
+      const PROBLEM_COLOR = { '基本': '#3d6b7d', '组合': '#b45309', '复杂': '#8c1d18' };
+      const ABILITY_COLOR = { '基础': '#2b4c7e', '进阶': '#3d6b7d', '挑战': '#8c1d18' };
+      const GRAPH_COLOR = { ability: '#2b4c7e', problem: '#3d6b7d', ideology: '#8c1d18' };
 
       function escapeHtml(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -155,7 +151,7 @@
       }
 
       function isLightTheme() {
-        return document.documentElement.getAttribute('data-theme') === 'light';
+        return document.documentElement.getAttribute('data-theme') !== 'dark';
       }
 
       function buildNodes(graph) {
@@ -175,7 +171,7 @@
             name: graph === 'problem' ? problemLabel(n, i) : (n.name || n.title || id),
             raw: n,
             symbolSize: graph === 'problem' ? (n.level === '复杂' ? 54 : n.level === '组合' ? 46 : 40) : 52,
-            itemStyle: { color, borderColor: isLightTheme() ? '#fff' : '#0f1923', borderWidth: 2 },
+            itemStyle: { color, borderColor: isLightTheme() ? '#ffffff' : '#24221e', borderWidth: 2 },
             category: n.level || graph
           };
         });
@@ -190,11 +186,11 @@
 
       function legendFor(graph, dropped) {
         if (graph === 'problem') {
-          legend.innerHTML = '<span><i class="ml-dot" style="background:#0ea5e9"></i>基本</span><span><i class="ml-dot" style="background:#f59e0b"></i>组合</span><span><i class="ml-dot" style="background:#ef4444"></i>复杂</span><span>节点上的「基本1」对应右侧题目，点开看完整情境。</span>';
+          legend.innerHTML = '<span><i class="ml-dot" style="background:#3d6b7d"></i>基本</span><span><i class="ml-dot" style="background:#b45309"></i>组合</span><span><i class="ml-dot" style="background:#8c1d18"></i>复杂</span><span>节点上的「基本1」对应右侧题目，点开看完整情境。</span>';
         } else if (graph === 'ability') {
-          legend.innerHTML = `<span><i class="ml-dot" style="background:#3b82f6"></i>基础</span><span><i class="ml-dot" style="background:#0891b2"></i>进阶</span><span><i class="ml-dot" style="background:#dc2626"></i>挑战</span><span>图上只画能力之间的进阶关系；支撑它的知识点在右侧详情里。</span>`;
+          legend.innerHTML = `<span><i class="ml-dot" style="background:#2b4c7e"></i>基础</span><span><i class="ml-dot" style="background:#3d6b7d"></i>进阶</span><span><i class="ml-dot" style="background:#8c1d18"></i>挑战</span><span>图上只画能力之间的进阶关系；支撑它的知识点在右侧详情里。</span>`;
         } else {
-          legend.innerHTML = '<span><i class="ml-dot" style="background:#10b981"></i>思政点</span><span>关联的 Python 概念在点开节点后显示，不会在图上堆成一串内部编号。</span>';
+          legend.innerHTML = '<span><i class="ml-dot" style="background:#8c1d18"></i>思政点</span><span>关联的 Python 概念在点开节点后显示，不会在图上堆成一串内部编号。</span>';
         }
         if (dropped) legend.innerHTML += '';
       }

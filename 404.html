@@ -6,7 +6,7 @@
   <title>页面找不到 (404) | 汕头大学《基础编程》</title>
   <meta name="description" content="找不到这个页面 — 返回《基础编程》课程主页继续学习。">
   <meta name="robots" content="noindex">
-  <script>(function(){try{var t=localStorage.getItem('bp-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+  <script>(function(){try{var t=localStorage.getItem('bp-theme-v2');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){}})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,18 +14,18 @@
   <style>
     .nf-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 24px; text-align: center; }
     .nf-card { max-width: 560px; }
-    .nf-code { font-family: 'JetBrains Mono', monospace; font-size: 7rem; font-weight: 800; line-height: 1; color: var(--emerald); margin-bottom: 16px; }
+    .nf-code { font-family: 'JetBrains Mono', monospace; font-size: 7rem; font-weight: 800; line-height: 1; color: var(--accent); margin-bottom: 16px; }
     .nf-title { font-size: 1.6rem; font-weight: 700; color: var(--text); margin-bottom: 12px; }
     .nf-desc { font-size: 1rem; color: var(--text2); margin-bottom: 28px; line-height: 1.7; }
     .nf-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .nf-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 12px; font-weight: 600; text-decoration: none; transition: all .2s; font-size: .95rem; border: 1px solid var(--border); }
-    .nf-btn.primary { background: var(--emerald-d); color: #fff; border-color: transparent; }
-    .nf-btn.primary:hover { background: var(--emerald); transform: translateY(-1px); box-shadow: var(--btn-shadow-h); }
+    .nf-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; transition: all .2s; font-size: .95rem; border: 1px solid var(--border); }
+    .nf-btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+    .nf-btn.primary:hover { background: var(--accent-d); transform: translateY(-1px); box-shadow: var(--btn-shadow-h); text-decoration: none; }
     .nf-btn.secondary { color: var(--text); background: var(--card-bg); }
-    .nf-btn.secondary:hover { border-color: var(--emerald); color: var(--emerald); }
+    .nf-btn.secondary:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
     .nf-links { margin-top: 32px; font-size: .88rem; color: var(--text3); }
     .nf-links a { color: var(--text2); margin: 0 10px; text-decoration: none; }
-    .nf-links a:hover { color: var(--emerald); }
+    .nf-links a:hover { color: var(--accent); }
   </style>
 </head>
 <body>

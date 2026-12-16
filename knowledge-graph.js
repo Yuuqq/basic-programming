@@ -41,10 +41,10 @@
 
   const DATA = {
     categories: [
-      { key: 'syntax', name: '基础语法与控制', color: '#3b82f6', icon: '' },
-      { key: 'data', name: '数据结构与文件', color: '#0ea5e9', icon: '' },
-      { key: 'tool', name: '工具与平台', color: '#f59e0b', icon: '' },
-      { key: 'scenario', name: '新闻传播场景', color: '#10b981', icon: '' }
+      { key: 'syntax', name: '基础语法与控制', color: '#2b4c7e', icon: '' },
+      { key: 'data', name: '数据结构与文件', color: '#3d6b7d', icon: '' },
+      { key: 'tool', name: '工具与平台', color: '#b45309', icon: '' },
+      { key: 'scenario', name: '新闻传播场景', color: '#8c1d18', icon: '' }
     ],
     nodes: [
       {
@@ -909,24 +909,24 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   };
 
-  const themeName = () => document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const themeName = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 
   const palette = () => {
     const light = themeName() === 'light';
     return {
       light,
-      text: light ? '#1a2332' : '#e0eaf0',
-      muted: light ? '#4a5e72' : '#8a9fb5',
-      faint: light ? '#6a7e92' : '#5a7088',
-      edge: light ? '#94a3b8' : '#4b6478',
-      edgeDim: light ? 'rgba(148,163,184,0.18)' : 'rgba(75,100,120,0.16)',
-      accent: light ? '#d97706' : '#f59e0b',
-      tipBg: light ? 'rgba(255,255,255,0.96)' : 'rgba(10,17,24,0.96)',
-      tipBorder: light ? '#d0d8e2' : '#264050'
+      text: light ? '#1c1917' : '#f5f0eb',
+      muted: light ? '#57534e' : '#b8b0a6',
+      faint: light ? '#78716c' : '#8c837a',
+      edge: light ? '#a8a29e' : '#686159',
+      edgeDim: light ? 'rgba(120,113,108,0.18)' : 'rgba(140,131,122,0.18)',
+      accent: light ? '#8c1d18' : '#c84b31',
+      tipBg: light ? 'rgba(255,255,255,0.97)' : 'rgba(36,34,30,0.97)',
+      tipBorder: light ? '#e2dcd1' : '#33302b'
     };
   };
 
-  function setTheme(theme) {
+  function setTheme(theme, persist) {
     document.documentElement.setAttribute('data-theme', theme);
     if (els.themeIcon) els.themeIcon.textContent = '';
     if (els.themeToggle) {
@@ -934,27 +934,27 @@
       els.themeToggle.setAttribute('aria-label', lbl);
       els.themeToggle.setAttribute('title', lbl);
     }
-    try {
-      localStorage.setItem('bp-theme', theme);
-    } catch (error) {}
+    if (persist) {
+      try {
+        localStorage.setItem('bp-theme-v2', theme);
+      } catch (error) {}
+    }
   }
 
   function initTheme() {
     let saved = null;
     try {
-      saved = localStorage.getItem('bp-theme');
+      saved = localStorage.getItem('bp-theme-v2');
     } catch (error) {}
 
-    if (saved) {
-      setTheme(saved);
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      setTheme('light');
+    if (saved === 'dark' || saved === 'light') {
+      setTheme(saved, false);
     } else {
-      setTheme('dark');
+      setTheme('light', false);
     }
 
     els.themeToggle.addEventListener('click', () => {
-      setTheme(themeName() === 'light' ? 'dark' : 'light');
+      setTheme(themeName() === 'light' ? 'dark' : 'light', true);
       render();
     });
   }
@@ -1427,7 +1427,7 @@
           ${node.learning_tags.is_key ? '<span class="panel-tag">重点</span>' : ''}
           ${node.learning_tags.is_difficult ? '<span class="panel-tag">难点</span>' : ''}
           ${node.learning_tags.is_exam ? '<span class="panel-tag">考点</span>' : ''}
-          ${node.learning_tags.is_ideology ? '<span class="panel-tag" style="color:#10b981">思政</span>' : ''}
+          ${node.learning_tags.is_ideology ? '<span class="panel-tag" style="color:var(--accent)">思政</span>' : ''}
         </div>
       </div>` : ''}
       <div class="panel-section">

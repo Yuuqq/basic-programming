@@ -5,11 +5,11 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'bp-theme';
+  const STORAGE_KEY = 'bp-theme-v2';
   const NAV_SCROLL_THRESHOLD = 40;
   const SCROLL_TOP_THRESHOLD = 400;
 
-  function applyTheme(theme) {
+  function applyTheme(theme, persist) {
     document.documentElement.setAttribute('data-theme', theme);
     const icon = document.getElementById('themeIcon');
     if (icon) icon.textContent = '';
@@ -19,30 +19,26 @@
       toggleBtn.setAttribute('aria-label', label);
       toggleBtn.setAttribute('title', label);
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch (e) {}
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, theme);
+      } catch (e) {}
+    }
   }
 
   function initTheme() {
     let saved = null;
     try {
-      saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('theme');
+      saved = localStorage.getItem(STORAGE_KEY);
     } catch (e) {}
-    if (saved === 'light' || saved === 'dark') {
-      applyTheme(saved);
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      applyTheme('light');
-    } else {
-      applyTheme('dark');
-    }
+    applyTheme(saved === 'dark' ? 'dark' : 'light', false);
 
     const btn = document.getElementById('themeToggle');
     if (btn && !btn.dataset.navBound) {
       btn.dataset.navBound = '1';
       btn.addEventListener('click', function () {
         const current = document.documentElement.getAttribute('data-theme');
-        applyTheme(current === 'light' ? 'dark' : 'light');
+        applyTheme(current === 'dark' ? 'light' : 'dark', true);
       });
     }
   }

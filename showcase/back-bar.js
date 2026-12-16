@@ -23,12 +23,12 @@
       'gap:8px',
       'padding:7px 12px',
       'border-radius:999px',
-      'background:rgba(15,23,42,0.88)',
-      'color:#f8fafc',
-      'border:1px solid rgba(16,185,129,0.45)',
-      'box-shadow:0 8px 24px rgba(0,0,0,0.28)',
-      'backdrop-filter:blur(10px)',
-      '-webkit-backdrop-filter:blur(10px)',
+      'background:rgba(28,25,23,0.92)',
+      'color:#f5f0eb',
+      'border:1px solid rgba(255,255,255,0.16)',
+      'box-shadow:0 4px 16px rgba(0,0,0,0.22)',
+      'backdrop-filter:blur(8px)',
+      '-webkit-backdrop-filter:blur(8px)',
       'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif',
       'font-size:13px',
       'line-height:1.2',
@@ -39,7 +39,7 @@
     link.href = homeHref;
     link.textContent = '← 返回作品展厅 · ' + groupLabel;
     link.style.cssText = [
-      'color:#6ee7b7',
+      'color:#f5f0eb',
       'text-decoration:none',
       'font-weight:600',
       'white-space:nowrap',
@@ -48,7 +48,7 @@
       'gap:4px'
     ].join(';');
     link.onmouseenter = function () { link.style.color = '#ffffff'; };
-    link.onmouseleave = function () { link.style.color = '#6ee7b7'; };
+    link.onmouseleave = function () { link.style.color = '#f5f0eb'; };
 
     var closeBtn = document.createElement('button');
     closeBtn.type = 'button';
