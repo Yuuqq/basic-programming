@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Python常用实用库全景图 | 汕头大学《基础编程》</title>
-  <meta name="description" content="新闻传播与计算社会科学专业必备的 36+ Python实用库全景图：数据处理、可视化、爬虫、NLP、机器学习、Web开发">
+  <title>Python 常用库速查 | 汕头大学《基础编程》</title>
+  <meta name="description" content="新闻传播与数据分析课程常用的 38 个 Python 库：数据处理、画图、爬虫、文本分析、数据库连接与常用工具">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,34 +12,30 @@
   <style>
     .subpage-hero{padding:120px 20px 60px;text-align:center}
     .subpage-hero h1{font-size:2.5rem;margin-bottom:20px}
+    .subpage-hero h1 .accent{color:var(--emerald)}
     .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px;margin-top:32px}
-    .lib-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:28px 24px;backdrop-filter:blur(8px);transition:all .3s}
-    .lib-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:var(--card-shadow)}
-    .lib-num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--grad-hero);color:#fff;font-weight:800;font-size:.9rem;margin-bottom:14px}
+    .lib-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:28px 24px;transition:all .2s}
+    .lib-card:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:var(--card-shadow)}
+    .lib-num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:var(--emerald-d);color:#fff;font-weight:700;font-size:.88rem;margin-bottom:14px;font-family:'JetBrains Mono',monospace}
     .lib-name{font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:4px}
     .lib-tagline{font-size:.84rem;color:var(--emerald);font-weight:600;margin-bottom:12px}
     .lib-desc{font-size:.84rem;color:var(--text2);line-height:1.7;margin-bottom:14px}
-    .lib-code{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7;color:var(--emerald);overflow-x:auto;margin-bottom:14px;white-space:pre}
     .lib-meta{display:flex;gap:8px;flex-wrap:wrap}
     .lib-tag{padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:600;border:1px solid var(--border);color:var(--text3)}
     .lib-tag.scene{border-color:rgba(16,185,129,.2);background:rgba(16,185,129,.08);color:var(--emerald)}
-    .lib-tag.warn{border-color:rgba(245,158,11,.2);background:rgba(245,158,11,.08);color:var(--amber)}
     .lib-tag.install{border-color:rgba(59,130,246,.2);background:rgba(59,130,246,.08);color:var(--blue)}
     .tip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:24px}
-    .tip-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px;backdrop-filter:blur(6px)}
+    .tip-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px}
     .tip-card h4{font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:8px}
     .tip-card p{font-size:.82rem;color:var(--text2);line-height:1.7}
   </style>
 </head>
 <body>
 <div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-1" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-2" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-3" aria-hidden="true"></div>
 
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <div class="nav-brand"><a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px"><div class="nav-logo">🐍</div><span>基础编程</span></a></div>
+    <div class="nav-brand"><a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px"><div class="nav-logo">Py</div><span>基础编程</span></a></div>
     <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -47,10 +43,10 @@
       <a href="index.html">← 返回主页</a>
       <a href="knowledge-graph.html">知识图谱</a>
       <a href="snippet-gallery.html">代码片段</a>
-      <a href="prompt-engineering.html">AI防伪指南</a>
+      <a href="prompt-engineering.html">AI使用指南</a>
       <a href="python-cheatsheet.html">Python速查</a>
       <a href="python-essential-libs.html" class="active">实用库</a>
-      <button class="theme-toggle" id="themeToggle"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色模式" title="切换深浅色模式"><div class="theme-toggle-knob" id="themeIcon"></div></button>
     </div>
   </div>
 </nav>
@@ -58,259 +54,258 @@
 <main id="main-content">
   <section class="subpage-hero">
     <div class="container">
-      <div class="section-label">📦 Essential Libraries Panorama</div>
+      <div class="section-label">常用库参考</div>
       <h1>Python <span class="accent">常用库</span></h1>
-      <p class="subtitle" style="max-width:800px;margin:0 auto">新闻传播与计算社会科学必备的 38 个 Python 工具箱——从数据清洗、统计分析、机器学习、自然语言处理到 Web 开发部署，涵盖了从学术研究到工业级落地的完整生态体系。</p>
+      <p class="subtitle" style="max-width:760px;margin:0 auto;color:var(--text2);line-height:1.75">整理了课程作业和数据分析最常用的 38 个 Python 库。清洗表格、画图、写爬虫、做中文分词或简单搭个网页，需要哪一类时直接对照安装就行。</p>
     </div>
   </section>
 
   <section class="container" style="padding-top:24px;padding-bottom:40px">
     <div class="alert alert-info" style="margin-bottom:32px">
-      <span class="alert-icon" aria-hidden="true">💡</span>
-      <div><strong>安装提示</strong>：带 <span style="color:var(--blue)"><code>pip install</code></span> 标签的库需要手动安装。标注为“内置库”的直接 import 即可使用。初学者强烈建议使用 Anaconda 环境，可免除大部分第三方包的安装烦恼。</div>
+      <div><strong>安装说明</strong>：标有 <span style="color:var(--blue)"><code>pip install</code></span> 的第三方库需要先在终端安装。标为“内置库”的直接 <code>import</code> 就能用。新手建议装 Anaconda，里面已经打包好大部分常用工具。</div>
     </div>
 
     <!-- Category 1: Data Processing & Stats -->
-    <h2 class="section-title" style="margin-bottom:4px">📊 <span class="gradient">数据处理与科学计算</span></h2>
-    <p class="section-desc">处理海量表格数据、进行高级科学计算和统计检验的核心引擎。</p>
+    <h2 class="section-title" style="margin-bottom:4px"><span class="gradient">数据处理与统计计算</span></h2>
+    <p class="section-desc">读取表格、清洗数据和跑基础统计检验最常用到的库。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">1</div><div class="lib-name">pandas</div><div class="lib-tagline">数据分析的"瑞士军刀"</div>
-        <div class="lib-desc">处理表格数据的首选库。读取 CSV、Excel、清洗异常值、分组、透视——它是计算社会科学的基石。</div>
+        <div class="lib-num">1</div><div class="lib-name">pandas</div><div class="lib-tagline">表格整理与分析的主力库</div>
+        <div class="lib-desc">做课程项目几乎绕不开它。用来读取 CSV 和 Excel，过滤缺失值，做分组汇总和排序，处理表格很顺手。</div>
         <div class="lib-meta"><span class="lib-tag scene">数据清洗</span><span class="lib-tag scene">表格处理</span><span class="lib-tag install">pip install pandas</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">2</div><div class="lib-name">numpy</div><div class="lib-tagline">高性能多维数值计算</div>
-        <div class="lib-desc">pandas 的底层依赖。提供极速的多维数组（矩阵）运算，当你需要处理庞大的数值数据时必不可少。</div>
-        <div class="lib-meta"><span class="lib-tag scene">矩阵运算</span><span class="lib-tag scene">数值模拟</span><span class="lib-tag install">pip install numpy</span></div>
+        <div class="lib-num">2</div><div class="lib-name">numpy</div><div class="lib-tagline">数值与数组计算基础</div>
+        <div class="lib-desc">pandas 底层靠它做数值运算。遇到大量数字或矩阵加减乘除时，直接用它的数组算起来很快。</div>
+        <div class="lib-meta"><span class="lib-tag scene">矩阵运算</span><span class="lib-tag scene">数值计算</span><span class="lib-tag install">pip install numpy</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">3</div><div class="lib-name">scipy</div><div class="lib-tagline">学术级科学计算库</div>
-        <div class="lib-desc">基于 numpy 扩展，提供高级的数学算法和统计学函数，例如 T检验、卡方检验、傅里叶变换、聚类算法等。</div>
+        <div class="lib-num">3</div><div class="lib-name">scipy</div><div class="lib-tagline">科学计算与假设检验</div>
+        <div class="lib-desc">基于 numpy 补充了常见统计方法，比如两样本 t 检验、卡方检验、相关系数和聚类运算。</div>
         <div class="lib-meta"><span class="lib-tag scene">统计检验</span><span class="lib-tag scene">科学计算</span><span class="lib-tag install">pip install scipy</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">4</div><div class="lib-name">statsmodels</div><div class="lib-tagline">严谨的计量经济学工具</div>
-        <div class="lib-desc">用于估计不同的统计模型，如线性回归（OLS）、时间序列分析等。相比 scikit-learn，它提供详尽的 P值 和置信区间报告。</div>
-        <div class="lib-meta"><span class="lib-tag scene">线性回归</span><span class="lib-tag scene">统计推断</span><span class="lib-tag install">pip install statsmodels</span></div>
+        <div class="lib-num">4</div><div class="lib-name">statsmodels</div><div class="lib-tagline">回归建模与统计输出</div>
+        <div class="lib-desc">用来估计线性回归和时间序列模型。和 scikit-learn 相比，它会把系数、p 值和置信区间完整打印出来。</div>
+        <div class="lib-meta"><span class="lib-tag scene">线性回归</span><span class="lib-tag scene">统计报告</span><span class="lib-tag install">pip install statsmodels</span></div>
       </article>
     </div>
 
     <!-- Category 2: File Formats -->
-    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px">🗄️ <span class="gradient">文件与格式解析</span></h2>
-    <p class="section-desc">打破数据孤岛，连接各种格式的文档。</p>
+    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px"><span class="gradient">文件与格式读取</span></h2>
+    <p class="section-desc">读写本地 Excel、JSON、CSV 和配置文件。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">5</div><div class="lib-name">openpyxl</div><div class="lib-tagline">Excel 文件读写专家</div>
-        <div class="lib-desc">直接读取、写入 .xlsx 文件。可精细控制单元格格式、颜色、图表，自动化生成带格式的 Excel 报表。</div>
+        <div class="lib-num">5</div><div class="lib-name">openpyxl</div><div class="lib-tagline">Excel 文件读写工具</div>
+        <div class="lib-desc">直接读写 .xlsx 表格。除了存取数据，还能调整单元格颜色、字体和列宽，适合批量排版表格。</div>
         <div class="lib-meta"><span class="lib-tag scene">Excel读写</span><span class="lib-tag scene">办公自动化</span><span class="lib-tag install">pip install openpyxl</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">6</div><div class="lib-name">json</div><div class="lib-tagline">万能的数据交换格式</div>
-        <div class="lib-desc">Python 内置库。现代 API 数据传输的绝对主流格式，可将 Python 字典和 JSON 字符串完美相互转换。</div>
-        <div class="lib-meta"><span class="lib-tag scene">API解析</span><span class="lib-tag scene">字典序列化</span><span class="lib-tag install">内置库，无需安装</span></div>
+        <div class="lib-num">6</div><div class="lib-name">json</div><div class="lib-tagline">常用的数据交换格式</div>
+        <div class="lib-desc">Python 内置模块。网页接口大多返回这种格式，用它可以直接把字典、列表存成文件，或者再读回内存。</div>
+        <div class="lib-meta"><span class="lib-tag scene">API解析</span><span class="lib-tag scene">字典存取</span><span class="lib-tag install">内置库，无需安装</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">7</div><div class="lib-name">csv</div><div class="lib-tagline">最通用的表格数据格式</div>
-        <div class="lib-desc">Python 内置库。处理海量纯文本逗号分隔值的利器，在不需庞大 pandas 依赖时轻量且快速。</div>
-        <div class="lib-meta"><span class="lib-tag scene">轻量级存储</span><span class="lib-tag scene">日志导出</span><span class="lib-tag install">内置库，无需安装</span></div>
+        <div class="lib-num">7</div><div class="lib-name">csv</div><div class="lib-tagline">轻便的表格读写模块</div>
+        <div class="lib-desc">Python 内置模块。遇到普通逗号分隔文本，如果不想专门引 pandas，用它读写数据很省事。</div>
+        <div class="lib-meta"><span class="lib-tag scene">轻量存储</span><span class="lib-tag scene">日志导出</span><span class="lib-tag install">内置库，无需安装</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">8</div><div class="lib-name">PyYAML</div><div class="lib-tagline">人类可读的配置文件格式</div>
-        <div class="lib-desc">YAML 常用于存储项目的系统配置。比起 JSON，它支持注释并且格式更加直观。</div>
-        <div class="lib-meta"><span class="lib-tag scene">系统配置</span><span class="lib-tag scene">参数管理</span><span class="lib-tag install">pip install pyyaml</span></div>
+        <div class="lib-num">8</div><div class="lib-name">PyYAML</div><div class="lib-tagline">直观的配置文件格式</div>
+        <div class="lib-desc">YAML 常用来保存脚本配置参数。和 JSON 相比，它可以写注释，层次看起来也更清爽。</div>
+        <div class="lib-meta"><span class="lib-tag scene">配置管理</span><span class="lib-tag scene">参数读取</span><span class="lib-tag install">pip install pyyaml</span></div>
       </article>
     </div>
 
     <!-- Category 3: Visualization -->
-    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px">📈 <span class="gradient">数据可视化</span></h2>
-    <p class="section-desc">让枯燥的数据变成顶刊级别的优雅图表。</p>
+    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px"><span class="gradient">数据可视化</span></h2>
+    <p class="section-desc">把整理好的统计数字画成图表，放进报告或网页。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">9</div><div class="lib-name">matplotlib</div><div class="lib-tagline">Python 绘图的"老大哥"</div>
-        <div class="lib-desc">最经典的基础绘图库。支持几乎所有的 2D 图表类型，高度可定制，是生成学术论文（如 Nature/Science）静态图表的基石。</div>
-        <div class="lib-meta"><span class="lib-tag scene">学术图表</span><span class="lib-tag scene">基础绘制</span><span class="lib-tag install">pip install matplotlib</span></div>
+        <div class="lib-num">9</div><div class="lib-name">matplotlib</div><div class="lib-tagline">Python 基础绘图库</div>
+        <div class="lib-desc">最经典的二维绘图库。折线图、柱状图、散点图都能画，细节也能自己调，论文里的静态插图常常用它画。</div>
+        <div class="lib-meta"><span class="lib-tag scene">论文插图</span><span class="lib-tag scene">基础绘制</span><span class="lib-tag install">pip install matplotlib</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">10</div><div class="lib-name">seaborn</div><div class="lib-tagline">高颜值统计可视化</div>
-        <div class="lib-desc">基于 matplotlib 封装。默认配色高级，只需一行代码就能画出小提琴图、热力图、联合分布图等复杂的统计学图表。</div>
-        <div class="lib-meta"><span class="lib-tag scene">统计分布</span><span class="lib-tag scene">极简语法</span><span class="lib-tag install">pip install seaborn</span></div>
+        <div class="lib-num">10</div><div class="lib-name">seaborn</div><div class="lib-tagline">统计图表绘图封装库</div>
+        <div class="lib-desc">包在 matplotlib 外面一层，默认配色更耐看。画箱线图、热力图或分布直方图时，比原生写法少很多代码。</div>
+        <div class="lib-meta"><span class="lib-tag scene">统计分布</span><span class="lib-tag scene">简洁写法</span><span class="lib-tag install">pip install seaborn</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">11</div><div class="lib-name">pyecharts</div><div class="lib-tagline">惊艳的交互式报表</div>
-        <div class="lib-desc">基于百度 Echarts 的 Python 接口，生成可交互的 HTML 图表（悬停展示数据、缩放平移），非常适合做数据新闻展示。</div>
+        <div class="lib-num">11</div><div class="lib-name">pyecharts</div><div class="lib-tagline">网页交互图表库</div>
+        <div class="lib-desc">把百度的 ECharts 接进 Python，直接生成 HTML 交互图表。鼠标移上去能看具体数值，做数据新闻展示很合适。</div>
         <div class="lib-meta"><span class="lib-tag scene">交互图表</span><span class="lib-tag scene">数据新闻</span><span class="lib-tag install">pip install pyecharts</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">12</div><div class="lib-name">plotly</div><div class="lib-tagline">国际主流可交互可视化引擎</div>
-        <div class="lib-desc">与 Dash 无缝集成的现代绘图库。生成带有丝滑动画效果的高端图表，也是数据科学领域极为推崇的动态制图工具。</div>
-        <div class="lib-meta"><span class="lib-tag scene">动态动画</span><span class="lib-tag scene">高频金融</span><span class="lib-tag install">pip install plotly</span></div>
+        <div class="lib-num">12</div><div class="lib-name">plotly</div><div class="lib-tagline">动态交互制图库</div>
+        <div class="lib-desc">能生成支持缩放、悬停提示和动画切换的网页图表，也经常拿来和 Dash 搭配搭交互看板。</div>
+        <div class="lib-meta"><span class="lib-tag scene">动态图表</span><span class="lib-tag scene">交互展示</span><span class="lib-tag install">pip install plotly</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">13</div><div class="lib-name">wordcloud</div><div class="lib-tagline">一行代码生成词云</div>
-        <div class="lib-desc">将文本中的高频词汇以视觉化方式呈现。字越大代表出现频率越高，适合在报告开头吸引眼球。（处理中文需指定字体文件）。</div>
+        <div class="lib-num">13</div><div class="lib-name">wordcloud</div><div class="lib-tagline">词云图生成库</div>
+        <div class="lib-desc">按词频大小排布词语，出现次数越多的词字号越大。做中文词云时记得传一个本地中文字体路径，不然会变方框。</div>
         <div class="lib-meta"><span class="lib-tag scene">词云图</span><span class="lib-tag scene">词频展示</span><span class="lib-tag install">pip install wordcloud</span></div>
       </article>
     </div>
 
     <!-- Category 4: Web Scraping -->
-    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px">🕷️ <span class="gradient">网络请求与爬虫</span></h2>
-    <p class="section-desc">突破反爬机制，将全网数据收入囊中。</p>
+    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px"><span class="gradient">网络请求与网页采集</span></h2>
+    <p class="section-desc">向网站要数据、解析网页标签，或模拟浏览器操作。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">14</div><div class="lib-name">requests</div><div class="lib-tagline">HTTP 请求的"人话版"</div>
-        <div class="lib-desc">Python 爬虫界绝对的霸主。使用最直观的语法发送 GET/POST 请求，伪装 Headers、携带 Cookie 都非常简单。</div>
+        <div class="lib-num">14</div><div class="lib-name">requests</div><div class="lib-tagline">好上手的 HTTP 请求库</div>
+        <div class="lib-desc">课程第 11 周的主力工具。发 GET 和 POST 请求、加浏览器请求头、带上 Cookie 都不超过十行代码。</div>
         <div class="lib-meta"><span class="lib-tag scene">网页请求</span><span class="lib-tag scene">API调用</span><span class="lib-tag install">pip install requests</span></div>
       </article>
       <article class="lib-card">
         <div class="lib-num">15</div><div class="lib-name">httpx</div><div class="lib-tagline">支持异步的现代 HTTP 客户端</div>
-        <div class="lib-desc">Requests 的升级版，兼容其所有语法，但额外支持 `async/await` 异步并发请求和 HTTP/2 协议，适合大规模高并发爬虫。</div>
+        <div class="lib-desc">用法和 requests 基本一样，另外支持 <code>async/await</code> 异步并发和 HTTP/2。一次要请求上百个链接时能省不少时间。</div>
         <div class="lib-meta"><span class="lib-tag scene">异步并发</span><span class="lib-tag scene">HTTP/2</span><span class="lib-tag install">pip install httpx</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">16</div><div class="lib-name">BeautifulSoup</div><div class="lib-tagline">HTML 解析的"手术刀"</div>
-        <div class="lib-desc">拿到网页源码后，用它能够极其优雅地根据标签、类名精准提取内容（如新闻标题、正文）。新手极其友好。</div>
-        <div class="lib-meta"><span class="lib-tag scene">HTML解析</span><span class="lib-tag scene">DOM树操作</span><span class="lib-tag install">pip install beautifulsoup4</span></div>
+        <div class="lib-num">16</div><div class="lib-name">BeautifulSoup</div><div class="lib-tagline">好用的 HTML 解析工具</div>
+        <div class="lib-desc">拿到网页源码后，直接按标签名或 class 名字提取新闻标题、作者和正文，最适合新手学网页解析。</div>
+        <div class="lib-meta"><span class="lib-tag scene">HTML解析</span><span class="lib-tag scene">节点提取</span><span class="lib-tag install">pip install beautifulsoup4</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">17</div><div class="lib-name">lxml</div><div class="lib-tagline">工业级超速解析引擎</div>
-        <div class="lib-desc">底层由 C 语言编写的 XML/HTML 解析库，速度极快，支持强大的 XPath 语法直接进行节点定位。</div>
-        <div class="lib-meta"><span class="lib-tag scene">XPath提取</span><span class="lib-tag scene">高速解析</span><span class="lib-tag install">pip install lxml</span></div>
+        <div class="lib-num">17</div><div class="lib-name">lxml</div><div class="lib-tagline">高速网页与 XML 解析库</div>
+        <div class="lib-desc">底层用 C 语言写成，解析体积很大的网页比默认解析器快得多，而且支持用 XPath 定位页面元素。</div>
+        <div class="lib-meta"><span class="lib-tag scene">XPath提取</span><span class="lib-tag scene">快速解析</span><span class="lib-tag install">pip install lxml</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">18</div><div class="lib-name">selenium</div><div class="lib-tagline">突破 JS 渲染的终极杀器</div>
-        <div class="lib-desc">通过驱动真实的 Chrome/Edge 浏览器模拟真人点击、滚动、滑块验证。遇到极难爬取的动态加载网站时的首选。</div>
-        <div class="lib-meta"><span class="lib-tag scene">动态页面</span><span class="lib-tag scene">UI自动化</span><span class="lib-tag install">pip install selenium</span></div>
+        <div class="lib-num">18</div><div class="lib-name">selenium</div><div class="lib-tagline">控制真实浏览器</div>
+        <div class="lib-desc">可以打开真正的 Chrome 或 Edge，替你滚动页面、点下一页或填搜索框。遇到必须执行 JS 才出数据的页面很实用。</div>
+        <div class="lib-meta"><span class="lib-tag scene">动态页面</span><span class="lib-tag scene">浏览器模拟</span><span class="lib-tag install">pip install selenium</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">19</div><div class="lib-name">scrapy</div><div class="lib-tagline">全副武装的爬虫重型航母</div>
-        <div class="lib-desc">企业级的高并发爬虫框架。内置了去重队列、多线程调度、中间件拦截、数据持久化存储等完整生态。</div>
-        <div class="lib-meta"><span class="lib-tag scene">大规模抓取</span><span class="lib-tag scene">系统级框架</span><span class="lib-tag install">pip install scrapy</span></div>
+        <div class="lib-num">19</div><div class="lib-name">scrapy</div><div class="lib-tagline">成体系的爬虫框架</div>
+        <div class="lib-desc">适合长时间抓取大型网站的框架，内置了请求队列、链接去重和存表管道。平时小作业一般不需要动用它。</div>
+        <div class="lib-meta"><span class="lib-tag scene">批量抓取</span><span class="lib-tag scene">爬虫框架</span><span class="lib-tag install">pip install scrapy</span></div>
       </article>
     </div>
 
     <!-- Category 5: Text & NLP -->
-    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px">📝 <span class="gradient">文本分析与 NLP</span></h2>
-    <p class="section-desc">将非结构化文本转化为有价值的情感洞察和语义网络。</p>
+    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px"><span class="gradient">文本处理与自然语言分析</span></h2>
+    <p class="section-desc">把新闻正文和评论拆成可统计的词频和情绪倾向。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">20</div><div class="lib-name">jieba</div><div class="lib-tagline">中文分词的"国民工具"</div>
-        <div class="lib-desc">把一段中文切分成独立词语。支持全模式、精确模式、搜索引擎模式，并允许导入自定义专业词典。</div>
+        <div class="lib-num">20</div><div class="lib-name">jieba</div><div class="lib-tagline">常用的中文分词工具</div>
+        <div class="lib-desc">把连在一起的中文句子切成单个词语，支持添加专业名词词表，是第 14 周文本统计的常用工具。</div>
         <div class="lib-meta"><span class="lib-tag scene">中文分词</span><span class="lib-tag scene">关键词提取</span><span class="lib-tag install">pip install jieba</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">21</div><div class="lib-name">snownlp</div><div class="lib-tagline">极简中文情感分析</div>
-        <div class="lib-desc">无需复杂模型，直接针对中文文本打出 [0, 1] 的情感分数（1为极度积极，0为极度消极）。适合电商评论、微博情感分析。</div>
-        <div class="lib-meta"><span class="lib-tag scene">情感打分</span><span class="lib-tag scene">文本特征</span><span class="lib-tag install">pip install snownlp</span></div>
+        <div class="lib-num">21</div><div class="lib-name">snownlp</div><div class="lib-tagline">简单的中文情感打分</div>
+        <div class="lib-desc">可以直接给中文评论打出 0 到 1 之间的情感分，分数越接近 1 越偏向正面。做评论情感分布时很好上手。</div>
+        <div class="lib-meta"><span class="lib-tag scene">情感打分</span><span class="lib-tag scene">文本分析</span><span class="lib-tag install">pip install snownlp</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">22</div><div class="lib-name">gensim</div><div class="lib-tagline">主题建模与词向量神兵</div>
-        <div class="lib-desc">文本挖掘的高阶工具。主要用于实现 Word2Vec（寻找语义相似词）和 LDA 主题模型（聚类海量文本探讨议题）。</div>
-        <div class="lib-meta"><span class="lib-tag scene">Word2Vec</span><span class="lib-tag scene">LDA主题模型</span><span class="lib-tag install">pip install gensim</span></div>
+        <div class="lib-num">22</div><div class="lib-name">gensim</div><div class="lib-tagline">主题模型与词向量工具</div>
+        <div class="lib-desc">文本挖掘稍微深入一些会用到它，主要用来训练 Word2Vec 找相似词，或者用 LDA 归类长文本的讨论主题。</div>
+        <div class="lib-meta"><span class="lib-tag scene">Word2Vec</span><span class="lib-tag scene">LDA主题</span><span class="lib-tag install">pip install gensim</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">23</div><div class="lib-name">spaCy</div><div class="lib-tagline">工业级多语种 NLP 处理库</div>
-        <div class="lib-desc">专为生产环境设计。提供极速的命名实体识别（NER，识别人名地名机构名）、词性标注和依存句法分析。</div>
-        <div class="lib-meta"><span class="lib-tag scene">命名实体识别</span><span class="lib-tag scene">句法分析</span><span class="lib-tag install">pip install spacy</span></div>
+        <div class="lib-num">23</div><div class="lib-name">spaCy</div><div class="lib-tagline">多语种自然语言处理库</div>
+        <div class="lib-desc">运行速度快，常用来识别英文新闻里的人名、地名和机构名，或者做词性标注与句法分析。</div>
+        <div class="lib-meta"><span class="lib-tag scene">命名实体</span><span class="lib-tag scene">句法分析</span><span class="lib-tag install">pip install spacy</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">24</div><div class="lib-name">re</div><div class="lib-tagline">正则表达式（内置）</div>
-        <div class="lib-desc">文本匹配的万能钥匙。用精炼的模式匹配迅速从杂乱无章的文本中清洗出手机号、邮箱、特定格式的金额等。</div>
+        <div class="lib-num">24</div><div class="lib-name">re</div><div class="lib-tagline">内置正则表达式模块</div>
+        <div class="lib-desc">写好规则后，可以一口气清掉评论里的网页链接、标签前缀、多余符号，或者从一段字里抠出日期和数字。</div>
         <div class="lib-meta"><span class="lib-tag scene">规则匹配</span><span class="lib-tag scene">数据清洗</span><span class="lib-tag install">内置库，无需安装</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">25</div><div class="lib-name">collections</div><div class="lib-tagline">自带的词频统计专家</div>
-        <div class="lib-desc">内置库中的 <code>Counter</code> 对象是文本分析神器，只需一行代码就能完成词频统计、排序以及 TopN 的提取。</div>
-        <div class="lib-meta"><span class="lib-tag scene">词频统计</span><span class="lib-tag scene">计次排序</span><span class="lib-tag install">内置库，无需安装</span></div>
+        <div class="lib-num">25</div><div class="lib-name">collections</div><div class="lib-tagline">内置计数与容器工具</div>
+        <div class="lib-desc">里面的 <code>Counter</code> 用起来非常顺手，统计词频、排序并取前 20 个高频词，一两行就能写完。</div>
+        <div class="lib-meta"><span class="lib-tag scene">词频统计</span><span class="lib-tag scene">排行统计</span><span class="lib-tag install">内置库，无需安装</span></div>
       </article>
     </div>
 
     <!-- Category 6: ML & AI -->
-    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px">🧠 <span class="gradient">机器学习与 AI 开发</span></h2>
-    <p class="section-desc">从经典的预测算法到当前最前沿的大模型基座。</p>
+    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px"><span class="gradient">机器学习与大模型调用</span></h2>
+    <p class="section-desc">从常见的分类回归模型，到调用大语言模型接口。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">26</div><div class="lib-name">scikit-learn</div><div class="lib-tagline">传统机器学习集大成者</div>
-        <div class="lib-desc">包含所有的经典算法：线性回归、支持向量机 (SVM)、随机森林、K-Means 聚类。提供极其一致且优雅的 API 设计。</div>
-        <div class="lib-meta"><span class="lib-tag scene">分类回归</span><span class="lib-tag scene">降维聚类</span><span class="lib-tag install">pip install scikit-learn</span></div>
+        <div class="lib-num">26</div><div class="lib-name">scikit-learn</div><div class="lib-tagline">经典机器学习工具库</div>
+        <div class="lib-desc">线性回归、支持向量机、随机森林、K-Means 聚类里面都有，不同模型换着跑时写法都很一致。</div>
+        <div class="lib-meta"><span class="lib-tag scene">分类回归</span><span class="lib-tag scene">文本聚类</span><span class="lib-tag install">pip install scikit-learn</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">27</div><div class="lib-name">transformers</div><div class="lib-tagline">HuggingFace 大模型枢纽</div>
-        <div class="lib-desc">当今 AI 圈最火爆的库。只需几行代码即可下载和运行全球最顶尖的开源大模型（如 Llama 3, BERT, Qwen）进行本地化推理。</div>
-        <div class="lib-meta"><span class="lib-tag scene">大模型调用</span><span class="lib-tag scene">本地微调</span><span class="lib-tag install">pip install transformers</span></div>
+        <div class="lib-num">27</div><div class="lib-name">transformers</div><div class="lib-tagline">开源模型下载与推理库</div>
+        <div class="lib-desc">用来加载 HuggingFace 上的公开模型，例如 BERT 或 Qwen，在自己电脑上做文本分类或微调实验。</div>
+        <div class="lib-meta"><span class="lib-tag scene">本地模型</span><span class="lib-tag scene">文本分类</span><span class="lib-tag install">pip install transformers</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">28</div><div class="lib-name">openai</div><div class="lib-tagline">官方 API 交互基石</div>
-        <div class="lib-desc">调用 GPT 系列大模型的官方 SDK。无论是构建自动写稿机器人还是多代理协作（Multi-Agent），这是通往 AGI 最稳定的入口。</div>
-        <div class="lib-meta"><span class="lib-tag scene">GPT接口调用</span><span class="lib-tag scene">代理构建</span><span class="lib-tag install">pip install openai</span></div>
+        <div class="lib-num">28</div><div class="lib-name">openai</div><div class="lib-tagline">主流大模型 API 客户端</div>
+        <div class="lib-desc">按标准接口格式请求对话模型。现在很多国产大模型的 API 也兼容它的写法，改个地址和密钥就能调用。</div>
+        <div class="lib-meta"><span class="lib-tag scene">模型接口</span><span class="lib-tag scene">批量标注</span><span class="lib-tag install">pip install openai</span></div>
       </article>
     </div>
 
     <!-- Category 7: Web Apps & UI -->
-    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px">🌐 <span class="gradient">Web应用与快速交互</span></h2>
-    <p class="section-desc">把后端的算法和数据，极速转换为前端炫酷的交互式网页应用。</p>
+    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px"><span class="gradient">网页应用与接口</span></h2>
+    <p class="section-desc">把数据分析脚本变成可以点开的网页或后台服务。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">29</div><div class="lib-name">streamlit</div><div class="lib-tagline">数据科学专属 Web 框架</div>
-        <div class="lib-desc">不懂前端也能写出极其美观的响应式网页！将你的 Pandas 数据和 Matplotlib 图表加上按钮和输入框，只需纯 Python 代码。</div>
-        <div class="lib-meta"><span class="lib-tag scene">数据看板开发</span><span class="lib-tag scene">仪表盘展示</span><span class="lib-tag install">pip install streamlit</span></div>
+        <div class="lib-num">29</div><div class="lib-name">streamlit</div><div class="lib-tagline">纯 Python 数据看板工具</div>
+        <div class="lib-desc">不用写 HTML 和 CSS，用纯 Python 就能给 Pandas 表格和图表加上下拉菜单、日期筛选器和交互页面。</div>
+        <div class="lib-meta"><span class="lib-tag scene">数据看板</span><span class="lib-tag scene">快速展示</span><span class="lib-tag install">pip install streamlit</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">30</div><div class="lib-name">gradio</div><div class="lib-tagline">AI 模型演示 UI 生成器</div>
-        <div class="lib-desc">专为展示机器学习模型设计。将你的 AI 函数一键包装为可通过浏览器访问的对话框、画板或拖拽上传界面。</div>
-        <div class="lib-meta"><span class="lib-tag scene">模型Demo呈现</span><span class="lib-tag scene">快速分享</span><span class="lib-tag install">pip install gradio</span></div>
+        <div class="lib-num">30</div><div class="lib-name">gradio</div><div class="lib-tagline">模型与函数演示页面</div>
+        <div class="lib-desc">几行代码就能把一个分析函数包成浏览器界面，支持输入文本、上传表格再把结果直接展示出来。</div>
+        <div class="lib-meta"><span class="lib-tag scene">工具演示</span><span class="lib-tag scene">快速分享</span><span class="lib-tag install">pip install gradio</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">31</div><div class="lib-name">fastapi</div><div class="lib-tagline">现代高性能 API 开发利器</div>
-        <div class="lib-desc">当你想为自己的代码提供稳定服务接口时使用。自带完整的自动生成文档（Swagger UI），并利用异步特性实现惊人的速度。</div>
-        <div class="lib-meta"><span class="lib-tag scene">后端API服务</span><span class="lib-tag scene">高并发处理</span><span class="lib-tag install">pip install fastapi</span></div>
+        <div class="lib-num">31</div><div class="lib-name">fastapi</div><div class="lib-tagline">轻便好用的后端接口框架</div>
+        <div class="lib-desc">想给网页前端提供数据接口时可以用它。写好函数就能直接变成 HTTP 接口，还会附带一个自动生成的测试页面。</div>
+        <div class="lib-meta"><span class="lib-tag scene">后端接口</span><span class="lib-tag scene">Web服务</span><span class="lib-tag install">pip install fastapi</span></div>
       </article>
     </div>
 
     <!-- Category 8: Databases -->
-    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px">💽 <span class="gradient">数据库开发与 ORM</span></h2>
-    <p class="section-desc">结构化持久存储，解决亿级数据量的查询问题。</p>
+    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px"><span class="gradient">数据库存储</span></h2>
+    <p class="section-desc">当 CSV 表格太大不好翻找时，用数据库来存和查会更稳。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">32</div><div class="lib-name">sqlite3</div><div class="lib-tagline">单文件轻量级数据库</div>
-        <div class="lib-desc">Python 内置的微型数据库引擎，生成单一的 `.db` 文件。当项目太小不想装 MySQL，但又需要 SQL 查询能力时的完美折中。</div>
-        <div class="lib-meta"><span class="lib-tag scene">本地结构化存储</span><span class="lib-tag scene">轻量级查询</span><span class="lib-tag install">内置库，无需安装</span></div>
+        <div class="lib-num">32</div><div class="lib-name">sqlite3</div><div class="lib-tagline">内置的单文件数据库</div>
+        <div class="lib-desc">Python 自带，数据全存在本地一个 .db 文件里。不用单独装数据库服务，就能练习标准的 SQL 查询语句。</div>
+        <div class="lib-meta"><span class="lib-tag scene">本地存表</span><span class="lib-tag scene">SQL查询</span><span class="lib-tag install">内置库，无需安装</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">33</div><div class="lib-name">SQLAlchemy</div><div class="lib-tagline">Python 的 ORM 霸主</div>
-        <div class="lib-desc">不再手写繁琐的 SQL 语句。把数据库表映射为 Python 的对象（类），像操作普通对象一样实现增删改查。</div>
-        <div class="lib-meta"><span class="lib-tag scene">ORM映射</span><span class="lib-tag scene">跨数据库兼容</span><span class="lib-tag install">pip install sqlalchemy</span></div>
+        <div class="lib-num">33</div><div class="lib-name">SQLAlchemy</div><div class="lib-tagline">数据库对象映射工具</div>
+        <div class="lib-desc">把数据库里的表映射成 Python 的类，增删改查时可以少拼接很多容易出错的 SQL 字符串。</div>
+        <div class="lib-meta"><span class="lib-tag scene">ORM映射</span><span class="lib-tag scene">跨库兼容</span><span class="lib-tag install">pip install sqlalchemy</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">34</div><div class="lib-name">pymysql</div><div class="lib-tagline">纯 Python 的 MySQL 驱动</div>
-        <div class="lib-desc">让你通过 Python 代码连接到远程的 MySQL 或 MariaDB 服务器，直接执行原生的 SQL 指令。</div>
-        <div class="lib-meta"><span class="lib-tag scene">MySQL直连</span><span class="lib-tag scene">原生SQL执行</span><span class="lib-tag install">pip install pymysql</span></div>
+        <div class="lib-num">34</div><div class="lib-name">pymysql</div><div class="lib-tagline">纯 Python 的 MySQL 连接器</div>
+        <div class="lib-desc">用来直接连上本地或服务器上的 MySQL 数据库，把脚本抓到的新闻和评论直接写进表里。</div>
+        <div class="lib-meta"><span class="lib-tag scene">MySQL连接</span><span class="lib-tag scene">数据入库</span><span class="lib-tag install">pip install pymysql</span></div>
       </article>
     </div>
 
     <!-- Category 9: Utils -->
-    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px">⚙️ <span class="gradient">系统工具与工程效率</span></h2>
-    <p class="section-desc">看不见但离不开的基础设施，保障代码优雅和系统安全。</p>
+    <h2 class="section-title" style="margin-top:56px;margin-bottom:4px"><span class="gradient">文件与辅助工具</span></h2>
+    <p class="section-desc">日常写脚本少不了的路径管理、日期换算、进度条和密钥保护。</p>
     <div class="lib-grid">
       <article class="lib-card">
-        <div class="lib-num">35</div><div class="lib-name">os / pathlib</div><div class="lib-tagline">文件系统大管家</div>
-        <div class="lib-desc">Python 内置库。批量创建文件夹、拼接路径、获取文件扩展名，尤其是现代化的 `pathlib` 让路径操作变得极为优雅。</div>
-        <div class="lib-meta"><span class="lib-tag scene">文件系统操作</span><span class="lib-tag scene">路径拼接</span><span class="lib-tag install">内置库，无需安装</span></div>
+        <div class="lib-num">35</div><div class="lib-name">os / pathlib</div><div class="lib-tagline">文件路径管理</div>
+        <div class="lib-desc">Python 内置模块。新建文件夹、遍历目录里所有文件、拼路径时用 <code>pathlib</code> 写起来非常干净。</div>
+        <div class="lib-meta"><span class="lib-tag scene">文件夹操作</span><span class="lib-tag scene">路径处理</span><span class="lib-tag install">内置库，无需安装</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">36</div><div class="lib-name">datetime</div><div class="lib-tagline">时间控制大师</div>
-        <div class="lib-desc">Python 内置库。计算两个日期之间的差值、将字符串解析为时间戳、提取年份和月份，时间序列分析必备。</div>
-        <div class="lib-meta"><span class="lib-tag scene">时间差计算</span><span class="lib-tag scene">日期格式化</span><span class="lib-tag install">内置库，无需安装</span></div>
+        <div class="lib-num">36</div><div class="lib-name">datetime</div><div class="lib-tagline">日期与时间计算</div>
+        <div class="lib-desc">Python 内置模块。计算发帖间隔几天、把文本日期转成标准时间格式、按年月分组统计都靠它。</div>
+        <div class="lib-meta"><span class="lib-tag scene">时间间隔</span><span class="lib-tag scene">时间格式化</span><span class="lib-tag install">内置库，无需安装</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">37</div><div class="lib-name">tqdm</div><div class="lib-tagline">丝滑进度条神器</div>
-        <div class="lib-desc">在任意的 for 循环外包裹一个 `tqdm()`，立刻拥有带有剩余时间预测、速度计算的精美命令行进度条。告别长时间等待的焦虑。</div>
-        <div class="lib-meta"><span class="lib-tag scene">耗时监控</span><span class="lib-tag scene">命令行美化</span><span class="lib-tag install">pip install tqdm</span></div>
+        <div class="lib-num">37</div><div class="lib-name">tqdm</div><div class="lib-tagline">循环进度条</div>
+        <div class="lib-desc">在 <code>for</code> 循环外面包一层 <code>tqdm()</code>，终端立刻会显示跑了百分之多少和大概还要等几分钟。</div>
+        <div class="lib-meta"><span class="lib-tag scene">进度显示</span><span class="lib-tag scene">耗时估算</span><span class="lib-tag install">pip install tqdm</span></div>
       </article>
       <article class="lib-card">
-        <div class="lib-num">38</div><div class="lib-name">python-dotenv</div><div class="lib-tagline">机密数据门神</div>
-        <div class="lib-desc">永远不要把密码或 API Key 写在代码里！用它从本地的 `.env` 隐藏文件中安全地加载机密环境变量。学术规范必备。</div>
-        <div class="lib-meta"><span class="lib-tag scene">环境变量管理</span><span class="lib-tag scene">密钥保护</span><span class="lib-tag install">pip install python-dotenv</span></div>
+        <div class="lib-num">38</div><div class="lib-name">python-dotenv</div><div class="lib-tagline">从本地文件读取密钥</div>
+        <div class="lib-desc">别把账号密码或 API Key 直接写死在代码里，把它存进本地 <code>.env</code> 文件后再用这个库读出来。</div>
+        <div class="lib-meta"><span class="lib-tag scene">环境变量</span><span class="lib-tag scene">密钥保护</span><span class="lib-tag install">pip install python-dotenv</span></div>
       </article>
     </div>
   </section>
@@ -318,24 +313,24 @@
   <!-- Quick Reference -->
   <section class="section-alt" style="padding:60px 32px">
     <div class="container">
-      <div class="section-label">🗺️ Quick Reference</div>
-      <h2 class="section-title">选库速查 <span class="gradient">"遇到问题？去哪里找？"</span></h2>
+      <div class="section-label">选库对照</div>
+      <h2 class="section-title">遇到需求时，<span class="gradient">先看用哪个库</span></h2>
       <div class="tip-grid">
         <article class="tip-card">
-          <h4>🤖 想调用 AI 或处理语言？</h4>
-          <p>调用GPT：<code>openai</code>；分词：<code>jieba</code>；高阶语义抽取：<code>spaCy</code> / <code>gensim</code></p>
+          <h4>想处理文本或调模型</h4>
+          <p>调大模型接口：<code>openai</code>；中文分词：<code>jieba</code>；词向量与主题：<code>spaCy</code> / <code>gensim</code></p>
         </article>
         <article class="tip-card">
-          <h4>🕷️ 想从网页上拔数据？</h4>
-          <p>轻量：<code>requests</code> + <code>BeautifulSoup</code>；动态滑块网页：<code>selenium</code>；工业海量爬取：<code>scrapy</code></p>
+          <h4>想从网页上抓数据</h4>
+          <p>普通网页：<code>requests</code> + <code>BeautifulSoup</code>；动态加载页面：<code>selenium</code>；大批量抓取：<code>scrapy</code></p>
         </article>
         <article class="tip-card">
-          <h4>📊 想做出能让导师惊艳的图？</h4>
-          <p>学术发刊：<code>matplotlib</code> + <code>seaborn</code>；网页动态交互展示：<code>pyecharts</code> / <code>plotly</code></p>
+          <h4>想把数据画成图表</h4>
+          <p>论文或作业插图：<code>matplotlib</code> + <code>seaborn</code>；网页可交互图表：<code>pyecharts</code> / <code>plotly</code></p>
         </article>
         <article class="tip-card">
-          <h4>🌐 想把代码转成产品给人用？</h4>
-          <p>快速数据看板/产品演示页：<code>streamlit</code> 或 <code>gradio</code>；稳定后台接口：<code>fastapi</code></p>
+          <h4>想把脚本做成网页</h4>
+          <p>快速搭数据看板或演示页：<code>streamlit</code> 或 <code>gradio</code>；提供接口服务：<code>fastapi</code></p>
         </article>
       </div>
     </div>
@@ -354,20 +349,9 @@
 
 <button class="scroll-top" id="scrollTop" aria-label="回到顶部">↑</button>
 
-<script>
-  const themeToggle=document.getElementById("themeToggle"),themeIcon=document.getElementById("themeIcon");
-  function applyTheme(t){document.documentElement.setAttribute("data-theme",t?"light":"dark");themeIcon.textContent=t?"☀️":"🌙"}
-  const savedTheme=localStorage.getItem("bp-theme");let isLightMode=savedTheme==="light";applyTheme(isLightMode);
-  themeToggle.addEventListener("click",()=>{isLightMode=!isLightMode;applyTheme(isLightMode);localStorage.setItem("bp-theme",isLightMode?"light":"dark")});
-  const navbar=document.getElementById("navbar");
-  window.addEventListener("scroll",()=>{navbar.classList.toggle("scrolled",window.scrollY>20)});
-  document.getElementById("scrollTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
-  window.addEventListener("scroll",()=>{document.getElementById("scrollTop").style.display=window.scrollY>400?"flex":"none"});
-</script>
-
 <!-- 51.la Analytics -->
 <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
 <script>LA.init({id:"3PvxZ0x46g8M8f5V",ck:"3PvxZ0x46g8M8f5V",autoTrack:true,hashMode:true})</script>
-  <script src="nav.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>

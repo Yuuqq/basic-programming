@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Python 初学者速查手册 | 汕头大学《基础编程》</title>
-  <meta name="description" content="Python初学者完整速查手册：数据类型、运算符、内置函数、常见错误一网打尽">
+  <meta name="description" content="Python 初学者常用语法速查：数据类型、运算符、内置函数、常见报错">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,20 +12,17 @@
   <style>
     .subpage-hero { padding: 120px 20px 60px; text-align: center; }
     .subpage-hero h1 { font-size: 2.5rem; margin-bottom: 20px; }
+    .subpage-hero h1 .accent { color: var(--emerald); }
 
     /* Search */
     .search-box { max-width: 500px; margin: 24px auto 0; position: relative; }
     .search-box input {
-      width: 100%; padding: 14px 20px 14px 48px;
+      width: 100%; padding: 14px 20px;
       background: var(--card-bg); border: 1px solid var(--border);
       border-radius: 14px; color: var(--text); font-size: .95rem;
       font-family: inherit; outline: none; transition: border-color .2s;
     }
     .search-box input:focus { border-color: var(--emerald); }
-    .search-box::before {
-      content: '🔍'; position: absolute; left: 18px; top: 50%;
-      transform: translateY(-50%); font-size: 1.1rem;
-    }
 
     /* Category tabs */
     .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 32px 0 24px; justify-content: center; }
@@ -88,12 +85,11 @@
 <body>
 <!-- Animated Background -->
 <div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-1" aria-hidden="true"></div><div class="bg-glow bg-glow-2" aria-hidden="true"></div><div class="bg-glow bg-glow-3" aria-hidden="true"></div>
 
 <!-- Navbar -->
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">🐍</div><span>基础编程</span></a></div>
+    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">Py</div><span>基础编程</span></a></div>
     <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -101,9 +97,9 @@
       <a href="index.html">← 返回主页</a>
       <a href="knowledge-graph.html">知识图谱</a>
       <a href="snippet-gallery.html">代码片段</a>
-      <a href="prompt-engineering.html">AI防伪指南</a>
+      <a href="prompt-engineering.html">AI使用指南</a>
       <a href="python-cheatsheet.html" class="active">Python速查</a>
-      <button class="theme-toggle" id="themeToggle"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色模式" title="切换深浅色模式"><div class="theme-toggle-knob" id="themeIcon"></div></button>
     </div>
   </div>
 </nav>
@@ -111,11 +107,11 @@
 <main id="main-content">
   <section class="subpage-hero">
     <div class="container">
-      <div class="section-label">📖 Cheat Sheet</div>
+      <div class="section-label">语法速查</div>
       <h1>Python 初学者 <span class="accent">速查手册</span></h1>
-      <p class="subtitle" style="max-width: 650px; margin: 0 auto;">覆盖本课程全部 Python 核心语法。搜索关键词，快速定位你需要的知识点。</p>
+      <p class="subtitle" style="max-width: 650px; margin: 0 auto; color: var(--text2);">覆盖这门课用到的全部 Python 基础语法。按分类点开，或者直接搜关键词查写法。</p>
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="搜索：print、列表、for循环、报错..." autocomplete="off">
+        <input type="text" id="searchInput" placeholder="搜索关键词：print、列表、for循环、报错..." autocomplete="off">
       </div>
       <div class="cat-tabs" id="catTabs">
         <button class="cat-tab active" data-cat="all">全部</button>
@@ -152,8 +148,8 @@
         </div>
         <div class="media-body">
           <h3>切片规则可视化</h3>
-          <p>用正负索引和 <code>start:end:step</code> 的图示帮助初学者理解为什么 <code>s[:2]</code>、<code>s[-2:]</code> 这样写。</p>
-          <span class="media-tag">Slicing</span>
+          <p>对照图上的正负下标和 <code>start:end:step</code> 规则，就能看懂为什么 <code>s[:2]</code> 和 <code>s[-2:]</code> 这样写。</p>
+          <span class="media-tag">切片</span>
         </div>
       </article>
 
@@ -163,8 +159,8 @@
         </div>
         <div class="media-body">
           <h3>文本处理快速入口</h3>
-          <p>正则表达式是新闻文本清洗最常见的工具之一，配一张速查图能让学生更快进入状态。</p>
-          <span class="media-tag">Regex</span>
+          <p>洗新闻标题和评论经常要用到正则表达式，写之前可以对照这张图查常用符号。</p>
+          <span class="media-tag">正则</span>
         </div>
       </article>
     </div>
@@ -174,7 +170,7 @@
 
     <!-- ========== 数据类型 ========== -->
     <div class="ref-section" data-cat="types" id="sec-types">
-      <h2 class="ref-section-title">📦 数据类型</h2>
+      <h2 class="ref-section-title">数据类型</h2>
       <p class="ref-section-desc">Python 中最常用的 6 种数据类型</p>
       <div class="table-wrap">
       <table class="ref-table">
@@ -183,24 +179,24 @@
           <tr><td><code>int</code></td><td>整数</td><td><code>42</code>, <code>-7</code>, <code>0</code></td><td>没有小数点的数字</td></tr>
           <tr><td><code>float</code></td><td>浮点数</td><td><code>3.14</code>, <code>-0.5</code></td><td>有小数点的数字</td></tr>
           <tr><td><code>str</code></td><td>字符串</td><td><code>"hello"</code>, <code>'你好'</code></td><td>文本数据，用引号包围</td></tr>
-          <tr><td><code>bool</code></td><td>布尔值</td><td><code>True</code>, <code>False</code></td><td>真/假，用于条件判断</td></tr>
-          <tr><td><code>list</code></td><td>列表</td><td><code>[1, 2, 3]</code></td><td>有序、可变的数据集合</td></tr>
-          <tr><td><code>dict</code></td><td>字典</td><td><code>{"k": "v"}</code></td><td>键值对的数据集合</td></tr>
+          <tr><td><code>bool</code></td><td>布尔值</td><td><code>True</code>, <code>False</code></td><td>真或假，用于条件判断</td></tr>
+          <tr><td><code>list</code></td><td>列表</td><td><code>[1, 2, 3]</code></td><td>有序、可修改的数据集合</td></tr>
+          <tr><td><code>dict</code></td><td>字典</td><td><code>{"k": "v"}</code></td><td>成对存放键和值的集合</td></tr>
         </tbody>
       </table>
       </div>
       <div class="ref-grid" style="margin-top: 16px;">
         <div class="ref-card">
-          <h4>🔄 类型转换</h4>
+          <h4>类型转换</h4>
           <div class="ref-syntax">int("42")    → 42
 float("3.14") → 3.14
 str(100)     → "100"
 bool(0)      → False
 list("abc")  → ['a','b','c']</div>
-          <div class="ref-desc">⚠️ <code>int("3.14")</code> 会报错！需要先 <code>int(float("3.14"))</code></div>
+          <div class="ref-desc">注意：<code>int("3.14")</code> 会报错，需要先转成小数再转整：<code>int(float("3.14"))</code></div>
         </div>
         <div class="ref-card">
-          <h4>🔍 类型检查</h4>
+          <h4>类型检查</h4>
           <div class="ref-syntax">type(42)        → &lt;class 'int'&gt;
 type("hello")   → &lt;class 'str'&gt;
 isinstance(42, int) → True</div>
@@ -211,7 +207,7 @@ isinstance(42, int) → True</div>
 
     <!-- ========== 运算符 ========== -->
     <div class="ref-section" data-cat="operators" id="sec-operators">
-      <h2 class="ref-section-title">➕ 运算符</h2>
+      <h2 class="ref-section-title">运算符</h2>
       <p class="ref-section-desc">算术、比较、逻辑和成员运算符</p>
       <div class="table-wrap">
       <table class="ref-table">
@@ -242,11 +238,11 @@ isinstance(42, int) → True</div>
 
     <!-- ========== 字符串 ========== -->
     <div class="ref-section" data-cat="strings" id="sec-strings">
-      <h2 class="ref-section-title">✂️ 字符串</h2>
-      <p class="ref-section-desc">文本处理是新闻传播专业的核心技能</p>
+      <h2 class="ref-section-title">字符串</h2>
+      <p class="ref-section-desc">新闻文本和标题清洗最常用到的基础方法</p>
       <div class="ref-grid">
         <div class="ref-card">
-          <h4>📐 创建与索引</h4>
+          <h4>创建与索引</h4>
           <div class="ref-syntax">s = "Hello Python"
 s[0]      → 'H'      # 第1个字符
 s[-1]     → 'n'      # 最后一个
@@ -255,7 +251,7 @@ s[6:]     → 'Python' # 第7个到末尾
 len(s)    → 12       # 长度</div>
         </div>
         <div class="ref-card">
-          <h4>🔧 常用方法</h4>
+          <h4>常用方法</h4>
           <div class="ref-syntax">s.upper()         → "HELLO PYTHON"
 s.lower()         → "hello python"
 s.strip()         → 去除首尾空格
@@ -266,7 +262,7 @@ s.find("Py")      → 6 (返回位置)
 s.count("l")      → 2 (统计次数)</div>
         </div>
         <div class="ref-card">
-          <h4>💬 f-string 格式化（推荐！）</h4>
+          <h4>f-string 格式化（推荐）</h4>
           <div class="ref-syntax">name = "张三"
 age = 20
 f"我叫{name}，今年{age}岁"
@@ -281,31 +277,31 @@ f"{0.052:.1%}"    → "5.2%"</div>
 
     <!-- ========== 列表 ========== -->
     <div class="ref-section" data-cat="lists" id="sec-lists">
-      <h2 class="ref-section-title">📋 列表</h2>
-      <p class="ref-section-desc">有序、可变的数据容器</p>
+      <h2 class="ref-section-title">列表</h2>
+      <p class="ref-section-desc">按顺序存放多条数据的容器</p>
       <div class="ref-grid">
         <div class="ref-card">
-          <h4>➕ 增</h4>
+          <h4>增加元素</h4>
           <div class="ref-syntax">lst.append(x)     # 末尾添加
 lst.insert(i, x)  # 指定位置插入
 lst.extend([a,b]) # 批量添加</div>
         </div>
         <div class="ref-card">
-          <h4>➖ 删</h4>
+          <h4>删除元素</h4>
           <div class="ref-syntax">lst.remove(x)     # 按值删除
 lst.pop(i)        # 按索引删除(返回值)
 lst.pop()         # 删除最后一个
 del lst[i]        # 按索引删除</div>
         </div>
         <div class="ref-card">
-          <h4>🔍 查</h4>
+          <h4>查找元素</h4>
           <div class="ref-syntax">x in lst          # 是否存在 → True/False
 lst.index(x)      # 查找索引
 lst.count(x)      # 统计次数
 len(lst)          # 长度</div>
         </div>
         <div class="ref-card">
-          <h4>📊 排序与统计</h4>
+          <h4>排序与统计</h4>
           <div class="ref-syntax">lst.sort()                # 原地升序排序
 lst.sort(reverse=True)    # 原地降序
 sorted(lst)               # 返回新列表
@@ -313,7 +309,7 @@ lst.sort(key=len)         # 按长度排序
 sum(lst) / max(lst) / min(lst)</div>
         </div>
         <div class="ref-card">
-          <h4>✨ 列表推导式</h4>
+          <h4>列表推导式</h4>
           <div class="ref-syntax"># 基础
 [x*2 for x in range(5)]
 → [0, 2, 4, 6, 8]
@@ -325,7 +321,7 @@ sum(lst) / max(lst) / min(lst)</div>
 [t.strip() for t in titles]</div>
         </div>
         <div class="ref-card">
-          <h4>⚠️ 常见陷阱</h4>
+          <h4>常见陷阱</h4>
           <div class="ref-syntax"># sort() 返回 None！
 wrong = [3,1,2].sort()  # None!
 # 正确：先.sort()再用, 或用 sorted()
@@ -338,11 +334,11 @@ wrong = [3,1,2].sort()  # None!
 
     <!-- ========== 字典 ========== -->
     <div class="ref-section" data-cat="dicts" id="sec-dicts">
-      <h2 class="ref-section-title">📖 字典</h2>
-      <p class="ref-section-desc">键值对结构，存储结构化数据</p>
+      <h2 class="ref-section-title">字典</h2>
+      <p class="ref-section-desc">按“键和值”存放每条新闻的多项属性</p>
       <div class="ref-grid">
         <div class="ref-card">
-          <h4>📝 基本操作</h4>
+          <h4>基本操作</h4>
           <div class="ref-syntax">d = {"name": "张三", "age": 20}
 d["name"]           → "张三"
 d.get("job", "无")  → "无" (安全)
@@ -351,14 +347,14 @@ del d["age"]        # 删除
 d.pop("age", None)  # 安全删除</div>
         </div>
         <div class="ref-card">
-          <h4>🔄 遍历</h4>
+          <h4>遍历字典</h4>
           <div class="ref-syntax">for k in d.keys():     # 遍历键
 for v in d.values():   # 遍历值
 for k,v in d.items():  # 键值对(最常用)
 "name" in d            # 判断键是否存在</div>
         </div>
         <div class="ref-card">
-          <h4>📊 统计计数模式</h4>
+          <h4>统计计数模式</h4>
           <div class="ref-syntax"># 统计词频/分类计数
 counts = {}
 for item in data:
@@ -370,11 +366,11 @@ for item in data:
 
     <!-- ========== 流程控制 ========== -->
     <div class="ref-section" data-cat="control" id="sec-control">
-      <h2 class="ref-section-title">🔀 流程控制</h2>
-      <p class="ref-section-desc">条件判断、循环、跳转</p>
+      <h2 class="ref-section-title">流程控制</h2>
+      <p class="ref-section-desc">条件判断、循环和跳转控制</p>
       <div class="ref-grid">
         <div class="ref-card">
-          <h4>🔀 if 条件判断</h4>
+          <h4>if 条件判断</h4>
           <div class="ref-syntax">if x > 90:
     print("优秀")
 elif x > 60:
@@ -386,7 +382,7 @@ else:
 result = "热门" if views>10000 else "普通"</div>
         </div>
         <div class="ref-card">
-          <h4>🔄 for 循环</h4>
+          <h4>for 循环</h4>
           <div class="ref-syntax">for item in my_list:
     print(item)
 
@@ -398,7 +394,7 @@ for i, item in enumerate(lst, 1):
     print(f"{i}. {item}")</div>
         </div>
         <div class="ref-card">
-          <h4>♻️ while 循环</h4>
+          <h4>while 循环</h4>
           <div class="ref-syntax">count = 5
 while count > 0:
     print(count)
@@ -406,18 +402,18 @@ while count > 0:
 
 # break：跳出循环
 # continue：跳过本次
-# ⚠️ 忘记更新变量 → 无限循环！</div>
+# 注意：忘记更新变量会陷入无限循环！</div>
         </div>
       </div>
     </div>
 
     <!-- ========== 函数 ========== -->
     <div class="ref-section" data-cat="functions" id="sec-functions">
-      <h2 class="ref-section-title">🧩 函数</h2>
-      <p class="ref-section-desc">封装可复用的代码块</p>
+      <h2 class="ref-section-title">函数</h2>
+      <p class="ref-section-desc">把需要重复执行的代码包成函数</p>
       <div class="ref-grid">
         <div class="ref-card">
-          <h4>📐 定义与调用</h4>
+          <h4>定义与调用</h4>
           <div class="ref-syntax">def greet(name):
     """函数文档字符串"""
     return f"你好，{name}！"
@@ -426,7 +422,7 @@ result = greet("张三")
 print(result)  → "你好，张三！"</div>
         </div>
         <div class="ref-card">
-          <h4>📋 参数类型</h4>
+          <h4>参数类型</h4>
           <div class="ref-syntax"># 位置参数
 def add(a, b): return a + b
 
@@ -439,7 +435,7 @@ def stats(lst):
     return min(lst), max(lst), sum(lst)/len(lst)</div>
         </div>
         <div class="ref-card">
-          <h4>λ lambda 匿名函数</h4>
+          <h4>lambda 匿名函数</h4>
           <div class="ref-syntax"># 简短的一行函数
 square = lambda x: x ** 2
 square(5)  → 25
@@ -452,11 +448,11 @@ sorted(lst, key=lambda n: n["views"])</div>
 
     <!-- ========== 文件操作 ========== -->
     <div class="ref-section" data-cat="files" id="sec-files">
-      <h2 class="ref-section-title">💾 文件操作</h2>
-      <p class="ref-section-desc">读写文本、CSV、JSON</p>
+      <h2 class="ref-section-title">文件操作</h2>
+      <p class="ref-section-desc">读写纯文本、CSV 和 JSON</p>
       <div class="ref-grid">
         <div class="ref-card">
-          <h4>📄 文本文件</h4>
+          <h4>文本文件</h4>
           <div class="ref-syntax"># 读取
 with open("data.txt", "r", encoding="utf-8") as f:
     content = f.read()          # 读取全部
@@ -471,7 +467,7 @@ with open("log.txt", "a", encoding="utf-8") as f:
     f.write("新的一行\n")</div>
         </div>
         <div class="ref-card">
-          <h4>📊 CSV 文件</h4>
+          <h4>CSV 文件</h4>
           <div class="ref-syntax">import csv
 
 # 读取
@@ -488,7 +484,7 @@ with open("out.csv", "w", encoding="utf-8-sig",
     writer.writerows(data)</div>
         </div>
         <div class="ref-card">
-          <h4>📋 JSON 文件</h4>
+          <h4>JSON 文件</h4>
           <div class="ref-syntax">import json
 
 # 读取
@@ -504,8 +500,8 @@ with open("out.json", "w", encoding="utf-8") as f:
 
     <!-- ========== 内置函数 ========== -->
     <div class="ref-section" data-cat="builtins" id="sec-builtins">
-      <h2 class="ref-section-title">⚡ 常用内置函数</h2>
-      <p class="ref-section-desc">不需要 import，直接使用</p>
+      <h2 class="ref-section-title">常用内置函数</h2>
+      <p class="ref-section-desc">不需要 import，直接就能调用</p>
       <div class="table-wrap">
       <table class="ref-table">
         <thead><tr><th>函数</th><th>用途</th><th>示例</th></tr></thead>
@@ -529,50 +525,34 @@ with open("out.json", "w", encoding="utf-8") as f:
 
     <!-- ========== 常见报错 ========== -->
     <div class="ref-section" data-cat="errors" id="sec-errors">
-      <h2 class="ref-section-title">🚨 常见报错速查</h2>
-      <p class="ref-section-desc">遇到了就来这里查，90%的初学者错误都在这里</p>
+      <h2 class="ref-section-title">常见报错速查</h2>
+      <p class="ref-section-desc">代码跑红时来这查，课上常见报错大部分都在这里</p>
 
-      <div class="error-card"><div class="error-name">SyntaxError: invalid syntax</div><div class="error-cause">语法错误 — 通常是忘了冒号 <code>:</code>、括号不匹配、引号不配对</div><div class="error-fix">✅ 检查 if/for/def/while 末尾是否有冒号</div></div>
+      <div class="error-card"><div class="error-name">SyntaxError: invalid syntax</div><div class="error-cause">语法错误：通常是忘了冒号 <code>:</code>、括号不匹配或引号没成对</div><div class="error-fix">排查：检查 if、for、def、while 末尾是否少了冒号，以及是否误用了中文括号引号</div></div>
 
-      <div class="error-card"><div class="error-name">IndentationError: unexpected indent</div><div class="error-cause">缩进错误 — 代码缩进不对齐，混用了 Tab 和空格</div><div class="error-fix">✅ 统一用 4 个空格缩进，IDE 中设置 Tab = 4 空格</div></div>
+      <div class="error-card"><div class="error-name">IndentationError: unexpected indent</div><div class="error-cause">缩进错误：代码缩进不一致，或者混用了 Tab 和空格</div><div class="error-fix">排查：统一用 4 个空格缩进，或者在编辑器里开启空格缩进自动转换</div></div>
 
-      <div class="error-card"><div class="error-name">NameError: name 'xxx' is not defined</div><div class="error-cause">变量未定义 — 变量名拼错，或者在赋值前就使用了</div><div class="error-fix">✅ 检查变量名拼写，确保先赋值后使用</div></div>
+      <div class="error-card"><div class="error-name">NameError: name 'xxx' is not defined</div><div class="error-cause">变量未定义：变量名拼写有误，或者还没赋值就先用了</div><div class="error-fix">排查：对照上下两行的变量名拼写，确认这个变量已经在前面定义好</div></div>
 
-      <div class="error-card"><div class="error-name">TypeError: can only concatenate str to str</div><div class="error-cause">类型不匹配 — 字符串和数字直接用 <code>+</code> 拼接</div><div class="error-fix">✅ 用 <code>f"文字{变量}"</code> 或 <code>str(数字)</code> 转换</div></div>
+      <div class="error-card"><div class="error-name">TypeError: can only concatenate str to str</div><div class="error-cause">类型不匹配：把字符串和数字直接用 <code>+</code> 拼在了一起</div><div class="error-fix">排查：改用 <code>f"文字{变量}"</code> 拼接，或者先套一层 <code>str(数字)</code></div></div>
 
-      <div class="error-card"><div class="error-name">IndexError: list index out of range</div><div class="error-cause">索引越界 — 访问了不存在的列表位置</div><div class="error-fix">✅ 索引最大值 = <code>len(lst) - 1</code>，用 <code>-1</code> 获取最后一个</div></div>
+      <div class="error-card"><div class="error-name">IndexError: list index out of range</div><div class="error-cause">索引越界：访问的列表下标超出了实际元素数量</div><div class="error-fix">排查：列表最大下标是 <code>len(lst) - 1</code>，取最后一项可以直接写 <code>-1</code></div></div>
 
-      <div class="error-card"><div class="error-name">KeyError: 'xxx'</div><div class="error-cause">字典键不存在 — 用 <code>d["不存在的键"]</code> 访问</div><div class="error-fix">✅ 用 <code>d.get("key", 默认值)</code> 安全访问</div></div>
+      <div class="error-card"><div class="error-name">KeyError: 'xxx'</div><div class="error-cause">字典里没有这个键：用 <code>d["键"]</code> 取了不存在的字段</div><div class="error-fix">排查：改用 <code>d.get("key", 默认值)</code>，缺字段时也不会报错中断</div></div>
 
-      <div class="error-card"><div class="error-name">ValueError: invalid literal for int()</div><div class="error-cause">类型转换失败 — 不能把非数字字符串转为 int</div><div class="error-fix">✅ 确保字符串是纯数字；有小数点先转 float 再转 int</div></div>
+      <div class="error-card"><div class="error-name">ValueError: invalid literal for int()</div><div class="error-cause">类型转换失败：把带小数点或汉字的字符串传给了 <code>int()</code></div><div class="error-fix">排查：先确认字符串里是纯整数；带小数点先转 <code>float()</code> 再转 <code>int()</code></div></div>
 
-      <div class="error-card"><div class="error-name">FileNotFoundError</div><div class="error-cause">文件路径错误 — 文件不在当前目录，或路径写错</div><div class="error-fix">✅ 用 <code>os.getcwd()</code> 检查当前目录，用绝对路径</div></div>
+      <div class="error-card"><div class="error-name">FileNotFoundError</div><div class="error-cause">找不到文件：文件名拼错了，或者工作目录里根本没有这个文件</div><div class="error-fix">排查：用 <code>os.getcwd()</code> 看清当前工作目录，或者直接写文件的完整路径</div></div>
 
-      <div class="error-card"><div class="error-name">ModuleNotFoundError</div><div class="error-cause">库未安装 — 没有用 pip 安装第三方库</div><div class="error-fix">✅ 在终端运行 <code>pip install 库名</code>（不是在 Python 里！）</div></div>
+      <div class="error-card"><div class="error-name">ModuleNotFoundError</div><div class="error-cause">找不到模块：还没有安装对应的第三方库，或者装到了别的 Python 环境里</div><div class="error-fix">排查：在终端运行 <code>pip install 库名</code>，并确认编辑器选对了同一套 Python 解释器</div></div>
 
-      <div class="error-card"><div class="error-name">AttributeError: 'xxx' has no attribute 'yyy'</div><div class="error-cause">方法名拼错 — Python 区分大小写，<code>.Upper()</code> ≠ <code>.upper()</code></div><div class="error-fix">✅ 检查方法名拼写和大小写</div></div>
+      <div class="error-card"><div class="error-name">AttributeError: 'xxx' has no attribute 'yyy'</div><div class="error-cause">方法名用错了：Python 区分大小写，比如 <code>.Upper()</code> 并不是 <code>.upper()</code></div><div class="error-fix">排查：核对大小写和拼写，以及变量本身是不是你以为的类型</div></div>
     </div>
 
   </section>
 </main>
 
 <script>
-  // Theme toggle
-  const themeToggle = document.getElementById("themeToggle");
-  const themeIcon = document.getElementById("themeIcon");
-  function applyTheme(isLight) {
-    document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
-    themeIcon.textContent = isLight ? '☀️' : '🌙';
-  }
-  const savedTheme = localStorage.getItem('bp-theme');
-  let isLightMode = savedTheme === 'light';
-  applyTheme(isLightMode);
-  themeToggle.addEventListener('click', () => {
-    isLightMode = !isLightMode;
-    applyTheme(isLightMode);
-    localStorage.setItem('bp-theme', isLightMode ? 'light' : 'dark');
-  });
-
   // Category filtering
   const catTabs = document.querySelectorAll('.cat-tab');
   const refSections = document.querySelectorAll('.ref-section');
@@ -592,7 +572,6 @@ with open("out.json", "w", encoding="utf-8") as f:
   const searchInput = document.getElementById('searchInput');
   searchInput.addEventListener('input', () => {
     const query = searchInput.value.toLowerCase().trim();
-    // Reset category tabs
     catTabs.forEach(t => t.classList.remove('active'));
     document.querySelector('[data-cat="all"]').classList.add('active');
 
@@ -606,16 +585,11 @@ with open("out.json", "w", encoding="utf-8") as f:
       sec.classList.toggle('hidden', !text.includes(query));
     });
   });
-
-  // Navbar scroll effect
-  window.addEventListener('scroll', () => {
-    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
-  });
 </script>
 
 <!-- 51.la Analytics -->
 <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
 <script>LA.init({id:"3PvxZ0x46g8M8f5V",ck:"3PvxZ0x46g8M8f5V",autoTrack:true,hashMode:true})</script>
-  <script src="nav.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>

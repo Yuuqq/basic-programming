@@ -179,10 +179,8 @@
       border-radius: 18px;
       border: 1px solid rgba(148,163,184,0.16);
       background:
-        radial-gradient(circle at 20% 20%, rgba(139,92,246,0.12), transparent 40%),
-        radial-gradient(circle at 80% 30%, rgba(14,165,233,0.1), transparent 40%),
-        radial-gradient(circle at 50% 80%, rgba(16,185,129,0.08), transparent 40%),
-        radial-gradient(circle at 70% 70%, rgba(245,158,11,0.06), transparent 35%),
+        radial-gradient(circle at 20% 20%, rgba(16,185,129,0.08), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(14,165,233,0.06), transparent 40%),
         rgba(6,13,18,0.18);
       position: relative;
       overflow: hidden;
@@ -199,9 +197,8 @@
     }
     [data-theme="light"] .kg-container {
       background:
-        radial-gradient(circle at 20% 20%, rgba(139,92,246,0.06), transparent 40%),
-        radial-gradient(circle at 80% 30%, rgba(14,165,233,0.05), transparent 40%),
-        radial-gradient(circle at 50% 80%, rgba(16,185,129,0.04), transparent 40%),
+        radial-gradient(circle at 20% 20%, rgba(16,185,129,0.04), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(14,165,233,0.04), transparent 40%),
         rgba(255,255,255,0.5);
     }
     [data-theme="light"] .kg-container::before {
@@ -372,11 +369,10 @@
 </head>
 <body>
 <div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-1" aria-hidden="true"></div><div class="bg-glow bg-glow-2" aria-hidden="true"></div><div class="bg-glow bg-glow-3" aria-hidden="true"></div>
 
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">🐍</div><span>基础编程</span></a></div>
+    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">Py</div><span>基础编程</span></a></div>
     <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -385,9 +381,9 @@
       <a href="knowledge-graph.html" class="active">知识图谱</a>
       <a href="multilayer-graph.html">多元图谱</a>
       <a href="snippet-gallery.html">代码片段</a>
-      <a href="prompt-engineering.html">AI防伪指南</a>
+      <a href="prompt-engineering.html">AI使用指南</a>
       <a href="python-cheatsheet.html">Python速查</a>
-      <button class="theme-toggle" id="themeToggle"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色模式" title="切换深浅色模式"><div class="theme-toggle-knob" id="themeIcon"></div></button>
     </div>
   </div>
 </nav>
@@ -395,7 +391,7 @@
 <main id="main-content">
   <section class="subpage-hero">
     <div class="container">
-      <div class="section-label">🌌 Knowledge Graph</div>
+      <div class="section-label">概念图谱</div>
       <h1>编程与传媒 <span class="accent">概念映射图谱</span></h1>
       <p class="subtitle" style="max-width:760px; margin:0 auto;">现在这张图覆盖了课程五个模块和 16 周主线。你可以点击节点、查看关系、按类别筛选、搜索关键词，并在右侧看到它对应的课程周次、模块位置与传播应用场景。</p>
     </div>

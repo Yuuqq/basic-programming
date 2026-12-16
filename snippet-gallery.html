@@ -18,10 +18,10 @@
     .snippet-card .badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
     .badge-beginner { background: rgba(16,185,129,0.15); color: var(--emerald); }
     .badge-intermediate { background: rgba(14,165,233,0.15); color: #0ea5e9; }
-    .badge-week { background: rgba(139,92,246,0.12); color: var(--purple); }
+    .badge-week { background: rgba(100,116,139,0.14); color: var(--text2); }
     .copy-btn { position: absolute; right: 32px; top: 100px; background: rgba(255,255,255,0.1); border: 1px solid var(--border); color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.85rem; }
     html[data-theme="light"] .copy-btn { color: #333; background: #fff; }
-    .copy-btn:hover { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .copy-btn:hover, .copy-btn.copied { background: var(--emerald); color: #fff; border-color: var(--emerald); }
     pre[class*="language-"] { border-radius: 12px; margin-top: 20px; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
     .section-divider { text-align: center; margin: 48px 0 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
     .section-divider h2 { font-size: 1.3rem; font-weight: 700; color: var(--text); }
@@ -31,12 +31,11 @@
 <body>
 <!-- Animated Background -->
 <div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-1" aria-hidden="true"></div><div class="bg-glow bg-glow-2" aria-hidden="true"></div><div class="bg-glow bg-glow-3" aria-hidden="true"></div>
 
 <!-- Navbar -->
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">🐍</div><span>基础编程</span></a></div>
+    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">Py</div><span>基础编程</span></a></div>
     <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -44,9 +43,9 @@
       <a href="index.html">← 返回主页</a>
       <a href="knowledge-graph.html">知识图谱</a>
       <a href="snippet-gallery.html" class="active">代码片段</a>
-      <a href="prompt-engineering.html">AI防伪指南</a>
+      <a href="prompt-engineering.html">AI使用指南</a>
       <a href="python-cheatsheet.html">Python速查</a>
-      <button class="theme-toggle" id="themeToggle"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色模式" title="切换深浅色模式"><div class="theme-toggle-knob" id="themeIcon"></div></button>
     </div>
   </div>
 </nav>
@@ -54,15 +53,15 @@
 <main id="main-content">
   <section class="subpage-hero">
     <div class="container">
-      <div class="section-label">💻 Code Snippets</div>
-      <h1>学术与新闻 <span class="accent">实战片段库</span></h1>
-      <p class="subtitle" style="max-width: 650px; margin: 0 auto;">防止重复造轮子。为你提供最高频的数据新闻与计算传播学实战代码模板，点击即可一键复制并融入你的作业与课题。</p>
+      <div class="section-label">代码模板</div>
+      <h1>课程常用 <span class="accent">实战代码片段</span></h1>
+      <p class="subtitle" style="max-width: 650px; margin: 0 auto; color: var(--text2); line-height: 1.75;">这里整理了数据采集和文本分析最常复用的 12 段基础模板。写作业时直接点右上角复制，改一下输入路径和字段名就能跑。</p>
     </div>
   </section>
 
   <section class="container">
 
-    <div class="section-divider" style="margin-top:0"><h2>📊 真实项目成果（Final Project Outcome）</h2><p>直接展示真实微博数据分析最后能产出的图表与面板</p></div>
+    <div class="section-divider" style="margin-top:0"><h2>期末项目图表参考</h2><p>真实微博数据跑通流程后，大概能做出下面这几类分析图</p></div>
 
     <div class="media-grid" style="margin-bottom:48px">
       <article class="media-card media-card-wide">
@@ -71,7 +70,7 @@
         </div>
         <div class="media-body">
           <h3>分析仪表板总览</h3>
-          <p>用真实微博样本把发文节奏、发布来源和互动结构整合到同一面板，适合作为期末汇报首页。</p>
+          <p>拿一组真实微博样本做例子，把发文节奏、发布来源和互动量汇总在同一张大图里，写汇报开篇很好用。</p>
           <span class="media-tag">真实微博数据</span>
         </div>
       </article>
@@ -82,7 +81,7 @@
         </div>
         <div class="media-body">
           <h3>时间模式分析</h3>
-          <p>学生可以用时序图回答“什么时候发得多”“哪些时段更活跃”这类传播问题。</p>
+          <p>按小时和日期画出发布折线图，直接看出“什么时段发得最多”“哪些时间互动最好”。</p>
           <span class="media-tag">时序分析</span>
         </div>
       </article>
@@ -93,7 +92,7 @@
         </div>
         <div class="media-body">
           <h3>互动分布特征</h3>
-          <p>把长尾分布、分位数和异常值变得直观，方便学生在项目报告里解释统计现象。</p>
+          <p>把转发点赞的长尾分布、中位数和极端高热帖子画出来，写报告解释现象时有数可依。</p>
           <span class="media-tag">互动统计</span>
         </div>
       </article>
@@ -104,21 +103,21 @@
         </div>
         <div class="media-body">
           <h3>高互动内容排行</h3>
-          <p>把发布时间、文本摘要和互动指标压缩成一张可展示的排行图，说明代码最终能服务内容解读。</p>
+          <p>挑出互动最高的几条原文，附上发布时间和点赞转发数，说明传播规律到底落在了什么具体内容上。</p>
           <span class="media-tag">内容分析</span>
         </div>
       </article>
     </div>
 
     <!-- ========== 初学者入门区 ========== -->
-    <div class="section-divider"><h2>🌱 初学者入门（Week 2–8）</h2><p>零基础也能直接用的核心模板</p></div>
+    <div class="section-divider"><h2>初学者入门（Week 2–8）</h2><p>零基础可以直接参照的常用模板</p></div>
 
     <div class="snippet-container">
 
       <!-- Snippet B1: Variables & Types -->
       <article class="snippet-card">
-        <h3>🎯 变量与数据类型速查 <span class="badge badge-beginner">入门必备</span><span class="badge badge-week">W2-3</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">Python 中最基础的概念：变量赋值、数据类型判断、类型转换。每次写新代码时都能用到的基本功。</p>
+        <h3>变量与数据类型速查 <span class="badge badge-beginner">入门必备</span><span class="badge badge-week">W2-3</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">Python 最早接触的几个概念：变量赋值、看变量类型、互相转换，外加好用的 f-string 拼接写法。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB1')">复制代码</button>
         <pre><code id="codeB1" class="language-python"># ===== 变量赋值 =====
 name = "张三"         # 字符串（str）
@@ -145,8 +144,8 @@ print(f"圆周率：{3.14159:.2f}")   # 保留2位小数 → 3.14</code></pre>
 
       <!-- Snippet B2: String Operations -->
       <article class="snippet-card">
-        <h3>✂️ 字符串切片与常用方法 <span class="badge badge-beginner">字符串基础</span><span class="badge badge-week">W3</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">新闻标题处理必备。掌握切片、查找、替换、分割，能处理90%的文本操作需求。</p>
+        <h3>字符串切片与常用方法 <span class="badge badge-beginner">字符串基础</span><span class="badge badge-week">W3</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">新闻标题处理常用。掌握切片、查找、替换、分割，平时大部分文本清理都够用了。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB2')">复制代码</button>
         <pre><code id="codeB2" class="language-python">title = " 【重磅】中国经济2024年增长5.2%！ "
 
@@ -174,8 +173,8 @@ result = " | ".join(tag_list)  # 列表→字符串 "经济 | 科技 | ..."</cod
 
       <!-- Snippet B3: List Operations -->
       <article class="snippet-card">
-        <h3>📋 列表常用操作模板 <span class="badge badge-beginner">数据结构</span><span class="badge badge-week">W4</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">列表是 Python 中最常用的数据容器。增删改查排序一网打尽。</p>
+        <h3>列表常用操作模板 <span class="badge badge-beginner">数据结构</span><span class="badge badge-week">W4</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">列表是 Python 里最常用来存多条数据的容器，这里放了常用的增删改查和排序写法。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB3')">复制代码</button>
         <pre><code id="codeB3" class="language-python">news = ["新闻A", "新闻B", "新闻C"]
 
@@ -205,8 +204,8 @@ titles_len = [len(t) for t in news]     # 批量处理</code></pre>
 
       <!-- Snippet B4: Dictionary -->
       <article class="snippet-card">
-        <h3>📖 字典 CRUD 速查模板 <span class="badge badge-beginner">数据结构</span><span class="badge badge-week">W5</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">字典用于存储结构化数据（新闻信息卡片、用户资料等），键值对是你的好朋友。</p>
+        <h3>字典常用操作模板 <span class="badge badge-beginner">数据结构</span><span class="badge badge-week">W5</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">字典按“键和值”存放每条新闻的标题、来源、阅读量等字段，用起来很顺手。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB4')">复制代码</button>
         <pre><code id="codeB4" class="language-python"># ===== 创建 =====
 news = {
@@ -238,8 +237,8 @@ print(count)  # {'人民日报': 2, '新华社': 2, '央视': 1}</code></pre>
 
       <!-- Snippet B5: For Loop -->
       <article class="snippet-card">
-        <h3>🔄 for 循环常见模式 <span class="badge badge-beginner">循环入门</span><span class="badge badge-week">W6</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">批量处理数据的核心武器。遍历列表、带序号遍历、并行遍历三大模式。</p>
+        <h3>for 循环常见模式 <span class="badge badge-beginner">循环入门</span><span class="badge badge-week">W6</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">批量处理数据的基本套路：逐条遍历、带序号遍历、以及用 zip 并行遍历两列数据。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB5')">复制代码</button>
         <pre><code id="codeB5" class="language-python">titles = ["经济向好", "科技突破", "体育赛事"]
 
@@ -272,22 +271,22 @@ for name, fan in zip(names, fans):
 
       <!-- Snippet B6: Conditional -->
       <article class="snippet-card">
-        <h3>🔀 条件判断决策模板 <span class="badge badge-beginner">流程控制</span><span class="badge badge-week">W7</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">让程序学会做决策：新闻分级、数据分类、推荐判断。</p>
+        <h3>条件判断模板 <span class="badge badge-beginner">流程控制</span><span class="badge badge-week">W7</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">让程序按规则分流数据，比如给阅读量分级，或者按关键词自动打类别标签。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB6')">复制代码</button>
         <pre><code id="codeB6" class="language-python"># ===== 多分支判断 =====
 def classify_heat(views):
     """新闻热度分级"""
     if views >= 100000:
-        return "🔥 爆款"
+        return "爆款"
     elif views >= 50000:
-        return "🌟 热门"
+        return "热门"
     elif views >= 10000:
-        return "📰 普通"
+        return "普通"
     else:
-        return "❄️ 冷门"
+        return "冷门"
 
-print(classify_heat(250000))  # 🔥 爆款
+print(classify_heat(250000))  # 爆款
 
 # ===== 三元表达式（一行搞定）=====
 status = "热门" if 120000 > 100000 else "普通"
@@ -304,7 +303,7 @@ def categorize(title):
 
       <!-- Snippet B7: Functions -->
       <article class="snippet-card">
-        <h3>🧩 函数定义与调用模板 <span class="badge badge-beginner">函数入门</span><span class="badge badge-week">W8</span></h3>
+        <h3>函数定义与调用模板 <span class="badge badge-beginner">函数入门</span><span class="badge badge-week">W8</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">写过 2 次以上的代码就该封装成函数。带默认参数和多返回值。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB7')">复制代码</button>
         <pre><code id="codeB7" class="language-python"># ===== 基本函数 =====
@@ -331,7 +330,7 @@ print(f"最低:{lo:,} 最高:{hi:,} 平均:{avg:,.0f}")</code></pre>
 
       <!-- Snippet B8: File I/O -->
       <article class="snippet-card">
-        <h3>💾 文件读写一键模板 <span class="badge badge-beginner">文件操作</span><span class="badge badge-week">W9</span></h3>
+        <h3>文件读写模板 <span class="badge badge-beginner">文件操作</span><span class="badge badge-week">W9</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">把数据保存到文件 / 从文件读取数据。CSV 和 JSON 是最常用的两种格式。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB8')">复制代码</button>
         <pre><code id="codeB8" class="language-python">import json, csv
@@ -364,8 +363,8 @@ with open("news.csv", "r", encoding="utf-8-sig") as f:
 
       <!-- Snippet B9: pandas -->
       <article class="snippet-card">
-        <h3>📊 pandas 数据分析速查 <span class="badge badge-beginner">数据分析入门</span><span class="badge badge-week">W10</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">用 pandas 做数据分析的最常用操作：筛选、统计、分组、排序。<code>pip install pandas</code></p>
+        <h3>pandas 数据分析速查 <span class="badge badge-beginner">数据分析入门</span><span class="badge badge-week">W10</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">用 pandas 做数据分析的常见操作：筛选、统计、分组、排序。<code>pip install pandas</code></p>
         <button class="copy-btn" onclick="copyCode(this, 'codeB9')">复制代码</button>
         <pre><code id="codeB9" class="language-python">import pandas as pd
 
@@ -376,7 +375,7 @@ df = pd.DataFrame([
     {"title": "新闻C", "source": "央视新闻", "views": 230000, "cat": "体育"},
 ])
 
-# 三板斧：先看数据长什么样
+# 拿到表后先看前几行和基本统计
 print(df.head())       # 前几行
 df.info()              # 数据类型
 print(df.describe())   # 数值统计
@@ -399,20 +398,20 @@ df_sorted = df.sort_values("views", ascending=False)
     </div>
 
     <!-- ========== 进阶实战区 ========== -->
-    <div class="section-divider"><h2>🚀 进阶实战（Week 11–14）</h2><p>数据采集与文本分析常用模板</p></div>
+    <div class="section-divider"><h2>进阶实战（Week 11–14）</h2><p>数据采集与文本分析常用模板</p></div>
 
     <div class="snippet-container">
 
       <!-- Snippet A1: ETL Request (original) -->
       <article class="snippet-card">
-        <h3>🛡️ ETL 网络请求与伪装 <span class="badge badge-intermediate">数据采集中级</span><span class="badge badge-week">W11</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">在抓取新闻网站或社交平台时，经常会遇到 403 Forbidden 错误。你需要使用 <code>headers</code> 来伪装成真实的浏览器。</p>
+        <h3>网络请求与常见请求头 <span class="badge badge-intermediate">数据采集中级</span><span class="badge badge-week">W11</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">抓取新闻网站或社交平台时，经常遇到 403 拒绝访问。加上常见浏览器的 <code>headers</code>，再去发请求就会稳很多。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeA1')">复制代码</button>
         <pre><code id="codeA1" class="language-python">import requests
 import time
 import random
 
-# 定义高鲁棒性请求函数
+# 带超时、异常捕获和随机间隔的请求函数
 def fetch_url(url):
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -433,8 +432,8 @@ def fetch_url(url):
 
       <!-- Snippet A2: Regex Cleaning (original) -->
       <article class="snippet-card">
-        <h3>🧹 正则表达式文本清洗 <span class="badge badge-intermediate">文本预处理</span><span class="badge badge-week">W14</span></h3>
-        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">无论抓取的是微博还是新闻标题，往往掺杂了大量表情符号、HTML标签或无用标点。使用一键函数将其净化为纯净中文序列。</p>
+        <h3>正则表达式文本清洗 <span class="badge badge-intermediate">文本预处理</span><span class="badge badge-week">W14</span></h3>
+        <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">抓回来的微博或新闻标题里，常夹杂网页标签、多余链接和杂乱符号。用这个函数可以先洗掉干扰项。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeA2')">复制代码</button>
         <pre><code id="codeA2" class="language-python">import re
 
@@ -454,7 +453,7 @@ def clean_text(text):
 
       <!-- Snippet A3: Jieba WordCloud (original) -->
       <article class="snippet-card">
-        <h3>☁️ Jieba分词与极简词云 <span class="badge badge-intermediate">内容可视化</span><span class="badge badge-week">W14</span></h3>
+        <h3>Jieba 分词与简单词云 <span class="badge badge-intermediate">内容可视化</span><span class="badge badge-week">W14</span></h3>
         <p style="color:var(--text-muted,var(--text2)); line-height: 1.6;">快速查看某一事件新闻标题或评论的核心议题分布。需提前安装 <code>jieba</code> 和 <code>wordcloud</code>。</p>
         <button class="copy-btn" onclick="copyCode(this, 'codeA3')">复制代码</button>
         <pre><code id="codeA3" class="language-python">import jieba
@@ -496,48 +495,10 @@ plt.show()</code></pre>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-<script>
-  // Theme toggle
-  const themeToggle = document.getElementById("themeToggle");
-  const themeIcon = document.getElementById("themeIcon");
-  function applyTheme(isLight) {
-    document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
-    themeIcon.textContent = isLight ? '☀️' : '🌙';
-  }
-  const savedTheme = localStorage.getItem('bp-theme');
-  let isLightMode = savedTheme === 'light';
-  applyTheme(isLightMode);
-  themeToggle.addEventListener('click', () => {
-    isLightMode = !isLightMode;
-    applyTheme(isLightMode);
-    localStorage.setItem('bp-theme', isLightMode ? 'light' : 'dark');
-  });
-
-  // Copy code logic
-  function copyCode(btn, codeId) {
-    const codeEl = document.getElementById(codeId);
-    navigator.clipboard.writeText(codeEl.innerText).then(() => {
-      const originalText = btn.innerText;
-      btn.innerText = '✅ 已复制';
-      btn.style.backgroundColor = 'var(--emerald)';
-      btn.style.color = '#fff';
-      setTimeout(() => {
-        btn.innerText = originalText;
-        btn.style.backgroundColor = '';
-        btn.style.color = '';
-      }, 2000);
-    });
-  }
-
-  // Navbar scroll
-  window.addEventListener('scroll', () => {
-    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
-  });
-</script>
 
 <!-- 51.la Analytics -->
 <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
 <script>LA.init({id:"3PvxZ0x46g8M8f5V",ck:"3PvxZ0x46g8M8f5V",autoTrack:true,hashMode:true})</script>
-  <script src="nav.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>

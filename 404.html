@@ -14,13 +14,13 @@
   <style>
     .nf-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 24px; text-align: center; }
     .nf-card { max-width: 560px; }
-    .nf-code { font-family: 'JetBrains Mono', monospace; font-size: 7rem; font-weight: 800; line-height: 1; background: var(--grad-hero); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 16px; }
+    .nf-code { font-family: 'JetBrains Mono', monospace; font-size: 7rem; font-weight: 800; line-height: 1; color: var(--emerald); margin-bottom: 16px; }
     .nf-title { font-size: 1.6rem; font-weight: 700; color: var(--text); margin-bottom: 12px; }
     .nf-desc { font-size: 1rem; color: var(--text2); margin-bottom: 28px; line-height: 1.7; }
     .nf-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .nf-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 12px; font-weight: 600; text-decoration: none; transition: all .2s; font-size: .95rem; border: 1px solid var(--border); }
-    .nf-btn.primary { background: var(--grad-hero); color: #fff; border-color: transparent; }
-    .nf-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,185,129,.25); }
+    .nf-btn.primary { background: var(--emerald-d); color: #fff; border-color: transparent; }
+    .nf-btn.primary:hover { background: var(--emerald); transform: translateY(-1px); box-shadow: var(--btn-shadow-h); }
     .nf-btn.secondary { color: var(--text); background: var(--card-bg); }
     .nf-btn.secondary:hover { border-color: var(--emerald); color: var(--emerald); }
     .nf-links { margin-top: 32px; font-size: .88rem; color: var(--text3); }
@@ -30,23 +30,20 @@
 </head>
 <body>
 <div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-1" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-2" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-3" aria-hidden="true"></div>
 
 <main class="nf-wrap">
   <div class="nf-card">
     <div class="nf-code">404</div>
-    <h1 class="nf-title">页面找不到了 🐍</h1>
-    <p class="nf-desc">你访问的链接可能已经被搬走，或者从未存在过。回到课程主页继续探索吧。</p>
+    <h1 class="nf-title">页面找不到了</h1>
+    <p class="nf-desc">这个链接可能已经挪走，或者平时并不存在。先回课程主页看看吧。</p>
     <div class="nf-actions">
       <a href="/" class="nf-btn primary">← 返回课程主页</a>
-      <a href="/knowledge-graph.html" class="nf-btn secondary">📊 知识图谱</a>
+      <a href="/knowledge-graph.html" class="nf-btn secondary">知识图谱</a>
     </div>
     <div class="nf-links">
       <a href="/snippet-gallery.html">代码片段</a>·
       <a href="/python-cheatsheet.html">Python速查</a>·
-      <a href="/prompt-engineering.html">AI防伪指南</a>·
+      <a href="/prompt-engineering.html">AI使用指南</a>·
       <a href="/python-automation-libs.html">自动化库</a>
     </div>
   </div>
