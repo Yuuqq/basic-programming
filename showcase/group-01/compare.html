@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-api-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电影对比 - 春节档观影决策平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="static/css/style.css" rel="stylesheet">
+    
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom shadow">
+        <div class="container">
+            <a class="navbar-brand" href="home.html">🧧</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="home.html"><i class="bi bi-house-door"></i> 首页</a></li>
+                    <li class="nav-item"><a class="nav-link" href="library.html"><i class="bi bi-grid-3x3-gap"></i> 电影库</a></li>
+                    <li class="nav-item"><a class="nav-link" href="yearly.html"><i class="bi bi-graph-up-arrow"></i> 年度分析</a></li>
+                    <li class="nav-item"><a class="nav-link" href="analysis.html"><i class="bi bi-bar-chart"></i> 口碑分析</a></li>
+                    <li class="nav-item"><a class="nav-link" href="profile.html"><i class="bi bi-person"></i> 个人中心</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        
+<div class="container py-3">
+    <h4 class="mb-3"><i class="bi bi-arrow-left-right"></i> 电影对比</h4>
+
+    <!-- 选择器 -->
+    <div class="content-card">
+        <div class="row align-items-center g-3">
+            <div class="col-md-5">
+                <select class="compare-select" id="sel1"><option value="">选择电影 A</option></select>
+            </div>
+            <div class="col-md-2 text-center">
+                <div class="vs-badge">VS</div>
+            </div>
+            <div class="col-md-5">
+                <select class="compare-select" id="sel2"><option value="">选择电影 B</option></select>
+            </div>
+        </div>
+        <div class="text-center mt-2">
+            <button class="btn btn-primary" id="compare-btn" disabled><i class="bi bi-arrow-left-right"></i> 开始对比</button>
+        </div>
+    </div>
+
+    <!-- 对比结果 -->
+    <div id="compare-result" style="display:none">
+        <!-- 信息对比 -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-6" id="cmp-m1"></div>
+            <div class="col-md-6" id="cmp-m2"></div>
+        </div>
+
+        <!-- 雷达图 -->
+        <div class="content-card mb-3">
+            <div class="section-title"><i class="bi bi-bullseye"></i> 多维度对比</div>
+            <div id="radar-chart" class="chart-box" style="height:350px"></div>
+        </div>
+
+        <!-- 评分分布对比 -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <div class="content-card">
+                    <div class="section-title" id="dist-title1"></div>
+                    <div id="dist-chart1" class="chart-box" style="height:260px"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="content-card">
+                    <div class="section-title" id="dist-title2"></div>
+                    <div id="dist-chart2" class="chart-box" style="height:260px"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI总结对比 -->
+        <div class="row g-3">
+            <div class="col-md-6"><div class="ai-card" id="ai-cmp1"></div></div>
+            <div class="col-md-6"><div class="ai-card" id="ai-cmp2"></div></div>
+        </div>
+    </div>
+</div>
+
+    </main>
+
+    <footer class="footer-custom text-center">
+        <div class="container">
+            <p class="mb-0 small">🏮 2021-2026 中国春节档电影 | 数据来源：豆瓣电影 🏮</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="static/js/user.js"></script>
+    <script>
+    // 全局搜索
+    (function(){
+        const input = document.getElementById('global-search');
+        const results = document.getElementById('search-results');
+        if(!input) return;
+        let timer;
+        input.addEventListener('input', function(){
+            clearTimeout(timer);
+            const q = this.value.trim();
+            if(!q){ results.style.display='none'; return; }
+            timer = setTimeout(()=>{
+                fetch('/api/search?q='+encodeURIComponent(q))
+                    .then(r=>r.json())
+                    .then(data=>{
+                        if(!data.length){
+                            results.innerHTML = '<div class="search-empty">未找到相关电影</div>';
+                            results.style.display='block';
+                            return;
+                        }
+                        results.innerHTML = data.map(m=>{
+                            var bg = m.label_type==='success'?'#155724':m.label_type==='warning'?'#856404':'#8B0000';
+                            var posterSrc = '';
+                            if (m.海报) {
+                                posterSrc = m.海报.startsWith('http') ? m.海报 : 'posters/' + encodeURIComponent(m.海报);
+                            }
+                            return '<a href="/movie/'+m.movie_id+'" class="search-result-item">'
+                                +'<div class="search-result-poster">'
+                                +(posterSrc ? '<img src="'+posterSrc+'" alt="'+escapeHtml(m.片名)+'">' : '<div class="search-poster-placeholder">🎬</div>')
+                                +'</div>'
+                                +'<div class="search-result-info">'
+                                +'<div class="search-result-title">'+escapeHtml(m.片名)+'</div>'
+                                +'<div class="search-result-meta">'+m.年份+'年 · '+escapeHtml(m.导演.split('/')[0].trim())+'</div>'
+                                +'</div>'
+                                +'<div class="search-result-score" style="background:'+bg+'">'+m.豆瓣评分+'</div>'
+                                +'</a>';
+                        }).join('');
+                        results.style.display='block';
+                    });
+            }, 300);
+        });
+        input.addEventListener('blur', function(){ setTimeout(function(){results.style.display='none';}, 200); });
+        input.addEventListener('focus', function(){ if(this.value.trim()) this.dispatchEvent(new Event('input')); });
+        // ESC关闭
+        input.addEventListener('keydown', function(e){
+            if(e.key==='Escape'){ this.value=''; results.style.display='none'; }
+        });
+    })();
+
+    // 工具函数
+    // XSS 防护：HTML 转义
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+    function posterUrl(poster) {
+        if (!poster) return '';
+        // 如果已经是完整 URL（如 GitHub raw 链接），直接返回
+        if (poster.startsWith('http')) return poster;
+        // 否则构造本地路径
+        return 'posters/' + encodeURIComponent(poster);
+    }
+    function starsHtml(score) {
+        var full = Math.floor(score / 2);
+        var half = (score % 2 >= 1) ? 1 : 0;
+        var empty = 5 - full - half;
+        var h = '';
+        for(var i=0;i<full;i++) h+='<i class="bi bi-star-fill text-warning"></i>';
+        for(var i=0;i<half;i++) h+='<i class="bi bi-star-half text-warning"></i>';
+        for(var i=0;i<empty;i++) h+='<i class="bi bi-star text-warning"></i>';
+        return h;
+    }
+    function labelBadge(label, type) {
+        var bg = type==='success'?'#155724':type==='warning'?'#856404':'#8B0000';
+        return '<span style="display:inline-flex;align-items:center;justify-content:center;background:'+bg+';color:#fff;font-size:0.75rem;padding:3px 10px;border-radius:4px;min-width:70px;text-align:center;height:28px">'+label+'</span>';
+    }
+    function recStars(n) {
+        var h='';
+        for(var i=0;i<5;i++) h += '<i class="bi bi-star'+(i<n?'-fill':'')+' '+(i<n?'text-warning':'text-muted')+'"></i>';
+        return h;
+    }
+    function truncate(s, len) {
+        if(!s) return '';
+        return s.length > len ? s.substring(0, len) + '...' : s;
+    }
+    </script>
+    
+<script>
+let allMovies = [];
+
+fetch('/api/movies').then(r=>r.json()).then(data => {
+    allMovies = data;
+    const opts = data.map(m => `<option value="${m.movie_id}">${m.片名} (${m.年份}) ${m.豆瓣评分}分</option>`).join('');
+    document.getElementById('sel1').innerHTML = '<option value="">选择电影 A</option>' + opts;
+    document.getElementById('sel2').innerHTML = '<option value="">选择电影 B</option>' + opts;
+
+    // 从URL参数预选
+    const params = new URLSearchParams(location.search);
+    if (params.get('id1')) document.getElementById('sel1').value = params.get('id1');
+    if (params.get('id2')) document.getElementById('sel2').value = params.get('id2');
+    checkBtn();
+});
+
+document.getElementById('sel1').addEventListener('change', checkBtn);
+document.getElementById('sel2').addEventListener('change', checkBtn);
+document.getElementById('compare-btn').addEventListener('click', doCompare);
+
+function checkBtn() {
+    const v1 = document.getElementById('sel1').value;
+    const v2 = document.getElementById('sel2').value;
+    document.getElementById('compare-btn').disabled = !(v1 && v2 && v1 !== v2);
+}
+
+function doCompare() {
+    const id1 = document.getElementById('sel1').value;
+    const id2 = document.getElementById('sel2').value;
+    if (!id1 || !id2 || id1 === id2) return;
+
+    fetch('/api/compare?id1='+id1+'&id2='+id2).then(r=>r.json()).then(d => {
+        document.getElementById('compare-result').style.display = 'block';
+        renderCompare(d.movie1, d.movie2);
+    });
+}
+
+function renderCompare(m1, m2) {
+    // 信息卡
+    function infoHtml(m) {
+        const ai = m.AI总结;
+        return `
+            <div class="content-card">
+                <div class="row">
+                    <div class="col-4 text-center">
+                        <img src="${posterUrl(m.海报)}" style="width:100%;border-radius:8px" alt="${m.片名}">
+                    </div>
+                    <div class="col-8">
+                        <h5 class="mb-1">${m.片名} <small class="text-muted">${m.年份}</small></h5>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span style="font-size:1.5rem;font-weight:900;color:var(--primary)">${m.豆瓣评分}</span>
+                            ${labelBadge(m.label, 'none'.replace('none', m.豆瓣评分>=7.5?'success':m.豆瓣评分>=6.5?'warning':'danger'))}
+                        </div>
+                        <div style="font-size:0.82rem;color:#6b7280">
+                            <div>导演：${m.导演||'暂无'}</div>
+                            <div>主演：${truncate(m.主演||'暂无',40)}</div>
+                            <div>类型：${m.类型||'暂无'} · ${m.片长||''}</div>
+                            <div>评论：${m.评论总数}条</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+    }
+    document.getElementById('cmp-m1').innerHTML = infoHtml(m1);
+    document.getElementById('cmp-m2').innerHTML = infoHtml(m2);
+
+    // 雷达图
+    function radarVal(m) {
+        const s = m.情感数据;
+        return [
+            m.豆瓣评分,                              // 评分 0-10
+            (s.positive * 10).toFixed(1),            // 正面 0-10
+            ((1 - s.negative) * 10).toFixed(1),      // 低负面 0-10
+            Math.min(10, m.评论总数 / 50).toFixed(1),// 评论活跃度
+            m.AI总结.推荐指数 * 2,                    // 推荐 0-10
+        ];
+    }
+    const radarChart = echarts.init(document.getElementById('radar-chart'));
+    radarChart.setOption({
+        tooltip: {},
+        legend: { data: [m1.片名, m2.片名], top: 0 },
+        radar: {
+            indicator: [
+                { name: '豆瓣评分', max: 10 },
+                { name: '正面评价', max: 10 },
+                { name: '低负面率', max: 10 },
+                { name: '评论活跃', max: 10 },
+                { name: '推荐指数', max: 10 },
+            ],
+            radius: '65%'
+        },
+        series: [{
+            type: 'radar',
+            data: [
+                { value: radarVal(m1), name: m1.片名, itemStyle:{color:'#4f46e5'}, areaStyle:{color:'rgba(79,70,229,0.15)'} },
+                { value: radarVal(m2), name: m2.片名, itemStyle:{color:'#f97316'}, areaStyle:{color:'rgba(249,115,22,0.15)'} },
+            ]
+        }]
+    });
+    window.addEventListener('resize', ()=>radarChart.resize());
+
+    // 评分分布
+    function distChart(m, containerId, titleId, color) {
+        const rd = m.评分分布;
+        document.getElementById(titleId).textContent = m.片名 + ' 评分分布';
+        const c = echarts.init(document.getElementById(containerId));
+        c.setOption({
+            tooltip: { trigger: 'axis' },
+            grid: { left: 35, right: 15, bottom: 25, top: 10 },
+            xAxis: { type: 'category', data: ['1星','2星','3星','4星','5星'] },
+            yAxis: { type: 'value' },
+            series: [{
+                type: 'bar',
+                data: [rd['1']||0, rd['2']||0, rd['3']||0, rd['4']||0, rd['5']||0],
+                barWidth: '45%',
+                itemStyle: { color: color, borderRadius: [4,4,0,0] },
+                label: { show: true, position: 'top', fontSize: 10 }
+            }]
+        });
+        window.addEventListener('resize', ()=>c.resize());
+    }
+    distChart(m1, 'dist-chart1', 'dist-title1', '#4f46e5');
+    distChart(m2, 'dist-chart2', 'dist-title2', '#f97316');
+
+    // AI总结对比
+    function aiHtml(m) {
+        const ai = m.AI总结;
+        return `
+            <div class="ai-title"><i class="bi bi-robot"></i> ${m.片名} AI总结</div>
+            <div class="ai-text mb-2">${ai.一句话评价}</div>
+            <div class="mb-1"><strong>推荐指数：</strong>${recStars(ai.推荐指数)}</div>
+            <div class="mb-1"><strong style="color:#059669">好评：</strong>
+                ${ai.推荐理由.map(r=>`<span class="keyword-tag tag-good">${r.关键词}</span>`).join('')}</div>
+            <div><strong style="color:#dc2626">差评：</strong>
+                ${ai.避雷提醒.map(r=>`<span class="keyword-tag tag-bad">${r.关键词}</span>`).join('')}</div>`;
+    }
+    document.getElementById('ai-cmp1').innerHTML = aiHtml(m1);
+    document.getElementById('ai-cmp2').innerHTML = aiHtml(m2);
+}
+</script>
+
+
+<script src="../back-bar.js" data-group="第 1 组" defer></script>
+</body>
+</html>

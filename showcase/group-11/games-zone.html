@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎮 南瓜小游戏专区</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #FFF5E6 0%, #FFE4B5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background: linear-gradient(135deg, #FFB347, #FF9F1C);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 159, 28, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .home-btn {
+            background: white;
+            color: #FF9F1C;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .home-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .coins-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #FF9F1C;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .coin-icon {
+            font-size: 22px;
+            animation: coinSpin 2s infinite ease-in-out;
+        }
+
+        @keyframes coinSpin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+
+        /* 主内容区 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .page-title h1 {
+            font-size: clamp(32px, 6vw, 48px);
+            color: #FF9F1C;
+            margin-bottom: 15px;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .page-title p {
+            font-size: 18px;
+            color: #888;
+        }
+
+        /* 游戏卡片网格 */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* 游戏卡片 */
+        .game-card {
+            background: white;
+            border-radius: 25px;
+            padding: 35px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 159, 28, 0.15);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 179, 71, 0.05), rgba(255, 159, 28, 0.05));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(255, 159, 28, 0.3);
+            border-color: #FFB347;
+        }
+
+        .game-card:hover::before {
+            opacity: 1;
+        }
+
+        .game-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            display: block;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .game-card:hover .game-icon {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .game-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #5A4A6A;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-description {
+            font-size: 15px;
+            color: #888;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-tags {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #FFE5B4, #FFDAB9);
+            color: #FF9F1C;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .start-game-btn {
+            padding: 12px 35px;
+            background: linear-gradient(135deg, #FFB347, #FF9F1C);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 12px rgba(255, 159, 28, 0.3);
+        }
+
+        .start-game-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 18px rgba(255, 159, 28, 0.5);
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: fixed;
+            font-size: 50px;
+            opacity: 0.1;
+            pointer-events: none;
+            animation: floatDecoration 8s infinite ease-in-out;
+        }
+
+        .decoration:nth-child(1) { top: 15%; left: 5%; animation-delay: 0s; }
+        .decoration:nth-child(2) { top: 40%; right: 8%; animation-delay: 2s; }
+        .decoration:nth-child(3) { bottom: 25%; left: 10%; animation-delay: 4s; }
+        .decoration:nth-child(4) { bottom: 15%; right: 5%; animation-delay: 6s; }
+
+        @keyframes floatDecoration {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(15deg); }
+        }
+
+        /* 底部信息 */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #888;
+            font-size: 14px;
+            margin-top: 50px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .game-card {
+                padding: 25px;
+            }
+
+            .game-icon {
+                font-size: 60px;
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .coins-display {
+                font-size: 16px;
+                padding: 8px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰元素 -->
+    <div class="decoration">🎮</div>
+    <div class="decoration">✨</div>
+    <div class="decoration">🎃</div>
+    <div class="decoration">💖</div>
+
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <button class="home-btn" onclick="goToHome()">返回上一页</button>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <div id="userDisplay" style="color: white; font-size: 14px; font-weight: bold;">
+                <span id="usernameText">加载中...</span>
+            </div>
+            <div class="coins-display">
+                <span class="coin-icon">🎃</span>
+                <span>南瓜币：<span id="pumpkinCoins">0</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        <div class="page-title">
+            <h1>🎮 南瓜小游戏专区</h1>
+            <p>选择一个游戏，开始你的温暖冒险之旅吧！</p>
+        </div>
+
+        <!-- 游戏卡片网格 -->
+        <div class="games-grid">
+            <!-- 翻牌记忆游戏 -->
+            <div class="game-card" onclick="startGame('memory')">
+                <span class="game-icon">🃏</span>
+                <div class="game-title">翻牌记·记忆配对</div>
+                <div class="game-description">
+                    挑战你的记忆力！翻开卡牌，找到相同的图案配对。<br>
+                    收集图鉴，解锁可爱角色！
+                </div>
+                <div class="game-tags">
+                    <span class="tag">记忆力</span>
+                    <span class="tag">配对</span>
+                    <span class="tag">图鉴</span>
+                </div>
+                <button class="start-game-btn">开始游戏</button>
+            </div>
+
+            <!-- 南瓜跑酷游戏 -->
+            <div class="game-card" onclick="startGame('runner')">
+                <span class="game-icon">🏃</span>
+                <div class="game-title">南瓜跑酷</div>
+                <div class="game-description">
+                    帮助南瓜贝贝穿越四季，躲避障碍，收集金币！<br>
+                    体验春夏秋冬的温暖冒险！
+                </div>
+                <div class="game-tags">
+                    <span class="tag">跑酷</span>
+                    <span class="tag">四季</span>
+                    <span class="tag">冒险</span>
+                </div>
+                <button class="start-game-btn">开始游戏</button>
+            </div>
+
+            <!-- 南瓜消消乐 -->
+            <div class="game-card" onclick="startGame('match')">
+                <span class="game-icon">🧩</span>
+                <div class="game-title">南瓜消消乐</div>
+                <div class="game-description">
+                    交换相邻方块，三个以上相同即可消除！<br>
+                    连消越多得分越高，还有彩虹炸弹和南瓜炸弹哦！
+                </div>
+                <div class="game-tags">
+                    <span class="tag">消除</span>
+                    <span class="tag">益智</span>
+                    <span class="tag">连消</span>
+                </div>
+                <button class="start-game-btn">开始游戏</button>
+            </div>
+
+            <!-- 地下城探险 -->
+            <div class="game-card" onclick="startGame('dungeon')">
+                <span class="game-icon">🏰</span>
+                <div class="game-title">地下城探险</div>
+                <div class="game-description">
+                    随机地牢，回合制探险，5层Boss挑战！<br>
+                    选择职业，收集装备，征服地下城！
+                </div>
+                <div class="game-tags">
+                    <span class="tag">地牢</span>
+                    <span class="tag">回合制</span>
+                    <span class="tag">RPG</span>
+                </div>
+                <button class="start-game-btn">开始游戏</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部信息 -->
+    <div class="footer">
+        <p>🎮 南瓜小游戏专区 | 用温暖治愈每一天</p>
+        <p style="margin-top: 10px;">
+            玩游戏可获得南瓜币奖励哦！🎃 |
+            <a href="#" onclick="clearGameData(); return false;" style="color: #FF6B6B; text-decoration: underline;">🗑️ 清空游戏记录</a>
+        </p>
+    </div>
+
+    <script>
+        // API基础URL
+        const API_BASE = '/api';
+        
+        // ========== 存储隔离模块 ==========
+        const Storage = {
+            _prefix: '',
+            init() {
+                const isGuest = localStorage.getItem('is_guest');
+                const userInfo = localStorage.getItem('user_info');
+                if (isGuest === 'true') { this._prefix = 'guest_'; }
+                else if (userInfo) {
+                    try { const u = JSON.parse(userInfo); this._prefix = 'user_' + u.id + '_'; }
+                    catch(e) { this._prefix = 'guest_'; }
+                } else { this._prefix = 'guest_'; }
+                this._migrate();
+            },
+            _k(key) { return this._prefix + key; },
+            get(key) { return localStorage.getItem(this._k(key)); },
+            set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+            remove(key) { localStorage.removeItem(this._k(key)); },
+            getInt(key, def) { const v = this.get(key); return v ? parseInt(v, 10) : (def || 0); },
+            getJSON(key) { const v = this.get(key); if (!v) return null; try { return JSON.parse(v); } catch(e) { return null; } },
+            setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+            _migrate() {
+                const keys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 'psychology_test_data', 'last_checkin_date', 'has_checked_in_before', 'match_game_data'];
+                keys.forEach(key => {
+                    const old = localStorage.getItem(key);
+                    if (old !== null && localStorage.getItem(this._k(key)) === null) {
+                        localStorage.setItem(this._k(key), old);
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+        };
+        
+        // 从存储读取南瓜币数量
+        function loadPumpkinCoins() {
+            const coins = Storage.getInt('pumpkin_coins', 0);
+            document.getElementById('pumpkinCoins').textContent = coins;
+        }
+
+        // 加载用户信息
+        function loadUserInfo() {
+            const userInfo = localStorage.getItem('user_info');
+            const isGuest = localStorage.getItem('is_guest');
+            const usernameText = document.getElementById('usernameText');
+            
+            if (isGuest === 'true') {
+                usernameText.textContent = '👤 游客';
+            } else if (userInfo) {
+                const user = JSON.parse(userInfo);
+                usernameText.textContent = `👤 ${user.username}`;
+            } else {
+                usernameText.textContent = '未登录';
+            }
+        }
+
+        // 跳转到游戏大厅
+        function goToHome() {
+            history.back();
+        }
+
+        // 清空游戏记录
+        function clearGameData() {
+            if (confirm('⚠️ 警告：此操作将清空所有游戏记录！\n\n包括：\n- 翻牌游戏图鉴和成绩\n- 跑酷游戏最高分\n- 消消乐关卡进度\n\n注意：不会清空南瓜币\n\n确定要继续吗？')) {
+                Storage.remove('memory_game_data');
+                Storage.remove('runner_game_data');
+                Storage.remove('match_game_data');
+                
+                alert('✅ 游戏记录已清空！');
+            }
+        }
+
+        // 开始游戏
+        function startGame(gameType) {
+            event.currentTarget.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                event.currentTarget.style.transform = '';
+            }, 150);
+
+            switch(gameType) {
+                case 'memory':
+                    window.location.href = 'pumpkin-memory-game.html';
+                    break;
+                case 'runner':
+                    window.location.href = 'runner-game.html';
+                    break;
+                case 'match':
+                    window.location.href = 'pumpkin-match-game.html';
+                    break;
+                case 'dungeon':
+                    window.location.href = 'pumpkin-dungeon-game.html';
+                    break;
+                default:
+                    console.log('未知游戏类型:', gameType);
+            }
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            Storage.init();
+            loadPumpkinCoins();
+            loadUserInfo();
+        });
+
+        // 监听 storage 事件，当其他页面修改南瓜币时同步更新
+        window.addEventListener('storage', function(e) {
+            if (e.key === Storage._k('pumpkin_coins')) {
+                loadPumpkinCoins();
+            }
+        });
+    </script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

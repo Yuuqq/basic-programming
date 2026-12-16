@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎃 南瓜贝贝游戏大厅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #FFF5E6 0%, #FFE4B5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 顶部南瓜币显示 */
+        .header {
+            background: linear-gradient(135deg, #FFB347, #FF9F1C);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 159, 28, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .coins-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #FF9F1C;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .coins-display:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 159, 28, 0.4);
+        }
+
+        .coin-icon {
+            font-size: 28px;
+            animation: coinSpin 2s infinite ease-in-out;
+        }
+
+        @keyframes coinSpin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+
+        /* 签到模块 */
+        .checkin-section {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .checkin-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .checkin-card:hover:not(.checked-in) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 159, 28, 0.4);
+        }
+
+        .checkin-card.checked-in {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .checkin-icon {
+            font-size: 32px;
+            animation: pumpkinBounce 2s infinite ease-in-out;
+        }
+
+        @keyframes pumpkinBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-5px) rotate(-5deg); }
+            75% { transform: translateY(-5px) rotate(5deg); }
+        }
+
+        .checkin-info {
+            text-align: left;
+        }
+
+        .checkin-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #FF9F1C;
+            margin-bottom: 3px;
+        }
+
+        .checkin-reward {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .checkin-status {
+            font-size: 16px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .checkin-card.checked-in .checkin-status {
+            color: #999;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5);
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 主内容区 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #5A4A6A;
+        }
+
+        .welcome-text h1 {
+            font-size: clamp(28px, 5vw, 42px);
+            margin-bottom: 10px;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .welcome-text p {
+            font-size: 16px;
+            color: #888;
+        }
+
+        /* 游戏卡片网格 */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* 游戏卡片 */
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 159, 28, 0.15);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 179, 71, 0.1), rgba(255, 159, 28, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(255, 159, 28, 0.3);
+            border-color: #FFB347;
+        }
+
+        .game-card:hover::before {
+            opacity: 1;
+        }
+
+        .game-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: block;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .game-card:hover .game-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .game-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #5A4A6A;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-description {
+            font-size: 14px;
+            color: #888;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .play-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #FFB347, #FF9F1C);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 12px rgba(255, 159, 28, 0.3);
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 18px rgba(255, 159, 28, 0.5);
+        }
+
+        /* 特殊卡片样式 */
+        .game-card.coming-soon {
+            opacity: 0.7;
+        }
+
+        .game-card.coming-soon .play-btn {
+            background: linear-gradient(135deg, #ccc, #999);
+            cursor: not-allowed;
+        }
+
+        .coming-soon-badge {
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: #FF6B6B;
+            color: white;
+            padding: 5px 40px;
+            font-size: 12px;
+            font-weight: bold;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .game-card {
+                padding: 25px;
+            }
+
+            .game-icon {
+                font-size: 56px;
+            }
+
+            .coins-display {
+                font-size: 20px;
+                padding: 10px 25px;
+            }
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: fixed;
+            font-size: 40px;
+            opacity: 0.1;
+            pointer-events: none;
+            animation: floatDecoration 6s infinite ease-in-out;
+        }
+
+        .decoration:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+        .decoration:nth-child(2) { top: 30%; right: 8%; animation-delay: 1s; }
+        .decoration:nth-child(3) { bottom: 20%; left: 10%; animation-delay: 2s; }
+        .decoration:nth-child(4) { bottom: 10%; right: 5%; animation-delay: 3s; }
+
+        @keyframes floatDecoration {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* 底部信息 */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: #FF9F1C;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: #FFB347;
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰元素 -->
+    <div class="decoration">🎃</div>
+    <div class="decoration">⭐</div>
+    <div class="decoration">🍂</div>
+    <div class="decoration">✨</div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 顶部南瓜币显示 -->
+    <div class="header">
+        <div class="user-info-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; position: relative; z-index: 1;">
+            <div id="userDisplay" style="color: white; font-size: 16px; font-weight: bold;">
+                <span id="usernameText">加载中...</span>
+            </div>
+            <button id="logoutBtn" onclick="handleLogout()" style="background: rgba(255,255,255,0.3); color: white; border: 1px solid white; padding: 5px 15px; border-radius: 15px; cursor: pointer; font-size: 14px; transition: all 0.3s;">退出登录</button>
+        </div>
+        <div class="coins-display">
+            <span class="coin-icon">🎃</span>
+            <span>南瓜币：<span id="coinCount">0</span></span>
+        </div>
+        
+        <!-- 每日签到模块 -->
+        <div class="checkin-section">
+            <div class="checkin-card" id="checkinCard" onclick="handleCheckIn()">
+                <span class="checkin-icon">🎃</span>
+                <div class="checkin-info">
+                    <div class="checkin-title" id="checkinTitle">🎃 陪南瓜</div>
+                    <div class="checkin-reward">签到奖励：+100 南瓜币</div>
+                </div>
+                <div class="checkin-status" id="checkinStatus">点击签到</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        <div class="welcome-text">
+            <h1>🎮 欢迎来到南瓜贝贝游戏世界</h1>
+            <p>选择一个游戏，开始你的温暖冒险之旅吧！</p>
+        </div>
+
+        <!-- 专区卡片网格 -->
+        <div class="games-grid">
+            <!-- 南瓜小游戏专区 -->
+            <div class="game-card" onclick="goToZone('games')">
+                <span class="game-icon">🎮</span>
+                <div class="game-title">南瓜小游戏专区</div>
+                <div class="game-description">
+                    翻牌记忆、跑酷冒险等多种趣味游戏<br>
+                    挑战你的反应力和记忆力！
+                </div>
+                <button class="play-btn">进入游戏专区</button>
+            </div>
+
+            <!-- 南瓜心理测试专区 -->
+            <div class="game-card" onclick="goToZone('psychology')">
+                <span class="game-icon">💭</span>
+                <div class="game-title">南瓜心理测试专区</div>
+                <div class="game-description">
+                    探索内心世界，发现真实的自己<br>
+                    多款趣味心理测试等你来挑战！
+                </div>
+                <button class="play-btn">进入测试专区</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部信息 -->
+    <div class="footer">
+        <p>🎃 南瓜贝贝游戏大厅 | 用温暖治愈每一天</p>
+        <p style="margin-top: 10px;">
+            <a href="#" onclick="showAbout(); return false;">关于我们</a> | 
+            <a href="#" onclick="showHelp(); return false;">帮助说明</a> |
+            <a href="#" onclick="clearAllData(); return false;" style="color: #FF6B6B;">🗑️ 清空所有记录</a> |
+            <a href="#" id="deleteAccountLink" onclick="deleteAccount(); return false;" style="color: #CC0000;">⚠️ 注销账号</a>
+        </p>
+    </div>
+
+    <script>
+        // API基础URL
+        const API_BASE = '/api';
+        
+        // ========== 存储隔离模块 ==========
+        // 游客数据使用 guest_ 前缀，登录用户使用 user_{id}_ 前缀
+        // 确保游客和登录用户数据互不干扰
+        const Storage = {
+            _prefix: '',
+            _ready: false,
+            
+            init() {
+                const isGuest = localStorage.getItem('is_guest');
+                const userInfo = localStorage.getItem('user_info');
+                
+                if (isGuest === 'true') {
+                    this._prefix = 'guest_';
+                } else if (userInfo) {
+                    try {
+                        const user = JSON.parse(userInfo);
+                        this._prefix = 'user_' + user.id + '_';
+                    } catch(e) {
+                        this._prefix = 'guest_';
+                    }
+                } else {
+                    this._prefix = 'guest_';
+                    if (!localStorage.getItem('is_guest')) {
+                        localStorage.setItem('is_guest', 'true');
+                    }
+                }
+                
+                this._ready = true;
+                this._migrate();
+            },
+            
+            _k(key) {
+                return this._prefix + key;
+            },
+            
+            get(key) {
+                return localStorage.getItem(this._k(key));
+            },
+            
+            set(key, value) {
+                localStorage.setItem(this._k(key), String(value));
+            },
+            
+            remove(key) {
+                localStorage.removeItem(this._k(key));
+            },
+            
+            getInt(key, def) {
+                const v = this.get(key);
+                return v ? parseInt(v, 10) : (def || 0);
+            },
+            
+            getJSON(key) {
+                const v = this.get(key);
+                if (!v) return null;
+                try { return JSON.parse(v); } catch(e) { return null; }
+            },
+            
+            setJSON(key, value) {
+                this.set(key, JSON.stringify(value));
+            },
+            
+            // 迁移旧的非前缀键到当前前缀
+            _migrate() {
+                const dataKeys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 
+                                  'psychology_test_data', 'last_checkin_date', 'has_checked_in_before'];
+                dataKeys.forEach(key => {
+                    const oldVal = localStorage.getItem(key);
+                    if (oldVal !== null && localStorage.getItem(this._k(key)) === null) {
+                        localStorage.setItem(this._k(key), oldVal);
+                        localStorage.removeItem(key);
+                    }
+                });
+            },
+            
+            // 将当前数据复制到另一个前缀（用于登录迁移）
+            copyTo(targetPrefix, keys) {
+                keys.forEach(key => {
+                    const val = localStorage.getItem(this._k(key));
+                    if (val !== null) {
+                        localStorage.setItem(targetPrefix + key, val);
+                    }
+                });
+            },
+            
+            // 清除当前用户的所有数据键
+            clearAll() {
+                const dataKeys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 
+                                  'psychology_test_data', 'last_checkin_date', 'has_checked_in_before'];
+                dataKeys.forEach(key => this.remove(key));
+            },
+            
+            // 更新前缀（登录/退出后调用）
+            updatePrefix(isGuest, userId) {
+                this._prefix = isGuest ? 'guest_' : ('user_' + userId + '_');
+            }
+        };
+        
+        // 从存储读取南瓜币数量
+        function loadCoins() {
+            const coins = Storage.getInt('pumpkin_coins', 0);
+            document.getElementById('coinCount').textContent = coins;
+        }
+
+        // 加载用户信息
+        function loadUserInfo() {
+            const userInfo = localStorage.getItem('user_info');
+            const isGuest = localStorage.getItem('is_guest');
+            const usernameText = document.getElementById('usernameText');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const deleteLink = document.getElementById('deleteAccountLink');
+            
+            if (isGuest === 'true') {
+                usernameText.textContent = '👤 游客模式';
+                logoutBtn.textContent = '🔐 登录';
+                logoutBtn.style.display = 'block';
+                logoutBtn.onclick = function() {
+                    window.location.href = 'welcome.html';
+                };
+                if (deleteLink) deleteLink.style.display = 'none';
+            } else if (userInfo) {
+                const user = JSON.parse(userInfo);
+                usernameText.textContent = `👤 ${user.username}`;
+                logoutBtn.textContent = '退出登录';
+                logoutBtn.style.display = 'block';
+                logoutBtn.onclick = handleLogout;
+                if (deleteLink) deleteLink.style.display = 'inline';
+            } else {
+                usernameText.textContent = '未登录';
+                logoutBtn.style.display = 'none';
+                if (deleteLink) deleteLink.style.display = 'none';
+            }
+        }
+
+        // 退出登录
+        function handleLogout() {
+            if (confirm('确定要退出登录吗？')) {
+                // 先同步当前数据到云端
+                syncDataToCloud().then(() => {
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('user_info');
+                    localStorage.setItem('is_guest', 'true');
+                    Storage.updatePrefix(true, null);
+                    
+                    alert('已退出登录');
+                    window.location.href = 'welcome.html';
+                });
+            }
+        }
+
+        // 同步数据到云端（使用增量南瓜币同步）
+        async function syncDataToCloud() {
+            const token = localStorage.getItem('auth_token');
+            const isGuest = localStorage.getItem('is_guest');
+            
+            if (!token || isGuest === 'true') {
+                return;
+            }
+            
+            // 读取当前本地数据
+            const currentCoins = Storage.getInt('pumpkin_coins', 0);
+            const lastSynced = Storage.getInt('_last_synced_coins', currentCoins);
+            const coinDelta = currentCoins - lastSynced;
+            
+            const localData = {
+                coins: { coins: currentCoins },
+                memory_game: Storage.getJSON('memory_game_data'),
+                runner_game: Storage.getJSON('runner_game_data'),
+                psychology_tests: Storage.getJSON('psychology_test_data')
+            };
+            
+            // 仅在有签到数据时才发送，避免空签到数据覆盖云端
+            const checkinDate = Storage.get('last_checkin_date');
+            const checkinChecked = Storage.get('has_checked_in_before');
+            if (checkinDate || checkinChecked) {
+                localData.checkin = {
+                    last_date: checkinDate,
+                    has_checked: checkinChecked
+                };
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/game-data/sync`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ 
+                        local_data: localData,
+                        coin_delta: coinDelta
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 更新同步后的南瓜币基准值
+                    if (data.synced_data && data.synced_data.coins) {
+                        const syncedCoins = typeof data.synced_data.coins === 'object' 
+                            ? data.synced_data.coins.coins 
+                            : data.synced_data.coins;
+                        Storage.set('_last_synced_coins', syncedCoins.toString());
+                        Storage.set('pumpkin_coins', syncedCoins.toString());
+                        loadCoins();
+                    }
+                    console.log('✅ 数据同步成功');
+                }
+            } catch (error) {
+                console.error('❌ 数据同步失败:', error);
+            }
+        }
+
+        // ========== 每日签到功能 ==========
+        
+        function getTodayString() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function isCheckedInToday() {
+            const lastCheckIn = Storage.get('last_checkin_date');
+            return lastCheckIn === getTodayString();
+        }
+
+        function updateCheckInStatus() {
+            const checkinCard = document.getElementById('checkinCard');
+            const checkinStatus = document.getElementById('checkinStatus');
+            const checkinTitle = document.getElementById('checkinTitle');
+            
+            if (isCheckedInToday()) {
+                checkinCard.classList.add('checked-in');
+                checkinStatus.textContent = '✅ 已签到';
+                checkinTitle.textContent = '🎃 明天再来哦';
+            } else {
+                checkinCard.classList.remove('checked-in');
+                checkinStatus.textContent = '点击签到';
+                checkinTitle.textContent = '🎃 陪南瓜';
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function getRandomQuote(isFirstTime) {
+            const firstTimeQuotes = [
+                '🎃 哇！新朋友！南瓜开心到转圈圈～',
+                '🎃 天哪！新朋友！南瓜要放烟花庆祝！',
+                '🎃 啊啊啊！新朋友驾到！南瓜蹦了三下！',
+                '🎃 新朋友！南瓜激动得叶子都翘起来了！',
+                '🎃 嗷呜！新朋友！南瓜想给你一个大大的拥抱！'
+            ];
+            const regularQuotes = [
+                '🎃 南瓜说：今天也来陪我了，谢谢～',
+                '✨ 南瓜贝贝：和你一起的每一天都闪着光',
+                '☀️ 南瓜：签到成功！希望明天也能见到你',
+                '💖 南瓜贝贝：你是我最珍贵的朋友'
+            ];
+            
+            if (isFirstTime) {
+                return firstTimeQuotes[Math.floor(Math.random() * firstTimeQuotes.length)];
+            } else {
+                return regularQuotes[Math.floor(Math.random() * regularQuotes.length)];
+            }
+        }
+
+        function handleCheckIn() {
+            if (isCheckedInToday()) {
+                showToast('🎃 今天已经签到过啦，明天再来吧！');
+                return;
+            }
+            
+            const hasCheckedInBefore = Storage.get('has_checked_in_before') === 'true';
+            const isFirstTime = !hasCheckedInBefore;
+            
+            const currentCoins = Storage.getInt('pumpkin_coins', 0);
+            const newCoins = currentCoins + 100;
+            Storage.set('pumpkin_coins', newCoins.toString());
+            
+            Storage.set('last_checkin_date', getTodayString());
+            Storage.set('has_checked_in_before', 'true');
+            
+            loadCoins();
+            updateCheckInStatus();
+            
+            const quote = getRandomQuote(isFirstTime);
+            showToast(quote);
+            
+            if (!isFirstTime) {
+                setTimeout(() => {
+                    showToast('🎉 获得 100 南瓜币！');
+                }, 2200);
+            }
+            
+            syncDataToCloud();
+        }
+
+        // 跳转到专区
+        function goToZone(zoneType) {
+            event.currentTarget.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                event.currentTarget.style.transform = '';
+            }, 150);
+
+            switch(zoneType) {
+                case 'games':
+                    window.location.href = 'games-zone.html';
+                    break;
+                case 'psychology':
+                    window.location.href = 'psychology-tests.html';
+                    break;
+                default:
+                    console.log('未知专区类型:', zoneType);
+            }
+        }
+
+        function showAbout() {
+            alert('🎃 南瓜贝贝游戏大厅\n\n这是一个温暖治愈的游戏集合，\n希望能给你带来快乐的时光！\n\n开发者：南瓜贝贝团队');
+        }
+
+        function showHelp() {
+            alert('📖 使用帮助\n\n1. 点击上方游戏卡片即可开始游戏\n2. 在游戏中收集南瓜币\n3. 南瓜币会保存在浏览器中\n4. 登录后可云端同步进度\n\n祝你玩得开心！');
+        }
+
+        // 清空所有记录（同时清除云端数据）
+        async function clearAllData() {
+            if (confirm('⚠️ 警告：此操作将清空所有游戏数据！\n\n包括：\n- 所有南瓜币\n- 翻牌游戏图鉴和成绩\n- 跑酷游戏最高分\n- 心理测试记录\n- 签到记录\n\n确定要继续吗？')) {
+                // 清除本地数据
+                Storage.clearAll();
+                Storage.set('pumpkin_coins', '0');
+                Storage.set('_last_synced_coins', '0');
+                
+                // 清除云端数据（登录用户）
+                const token = localStorage.getItem('auth_token');
+                const isGuest = localStorage.getItem('is_guest');
+                if (token && isGuest !== 'true') {
+                    try {
+                        await fetch(`${API_BASE}/game-data/clear`, {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bearer ${token}`
+                            }
+                        });
+                        console.log('✅ 云端数据已清除');
+                    } catch (error) {
+                        console.error('❌ 云端数据清除失败:', error);
+                    }
+                }
+                
+                loadCoins();
+                updateCheckInStatus();
+                
+                alert('✅ 所有记录已清空！');
+            }
+        }
+
+        // 注销账号
+        async function deleteAccount() {
+            const isGuest = localStorage.getItem('is_guest');
+            
+            if (isGuest === 'true') {
+                alert('⚠️ 您当前处于游客模式，没有可注销的账号。');
+                return;
+            }
+            
+            const userInfo = localStorage.getItem('user_info');
+            if (!userInfo) {
+                alert('⚠️ 未检测到登录状态。');
+                return;
+            }
+            
+            const user = JSON.parse(userInfo);
+            
+            if (!confirm(`⚠️ 危险操作：注销账号\n\n您即将永久注销账号「${user.username}」\n\n注销后将无法恢复，所有数据将被永久删除：\n- 所有南瓜币\n- 游戏图鉴和成绩\n- 心理测试记录\n- 签到记录\n\n确定要注销吗？`)) {
+                return;
+            }
+            
+            // 二次确认
+            if (!confirm('⚠️ 再次确认：真的要注销账号「' + user.username + '」吗？\n\n此操作不可撤销！')) {
+                return;
+            }
+            
+            const token = localStorage.getItem('auth_token');
+            
+            try {
+                const response = await fetch(`${API_BASE}/user/delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 清除所有本地数据
+                    Storage.clearAll();
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('user_info');
+                    localStorage.setItem('is_guest', 'true');
+                    Storage.updatePrefix(true, null);
+                    
+                    alert('✅ 账号已成功注销，所有数据已清除。\n\n感谢您的陪伴，再见！🎃');
+                    window.location.href = 'welcome.html';
+                } else {
+                    alert('❌ 注销失败：' + (data.message || '未知错误'));
+                }
+            } catch (error) {
+                alert('❌ 网络错误，请确保服务器已启动后再试。');
+                console.error('注销账号失败:', error);
+            }
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('load', async () => {
+            // 初始化存储隔离
+            Storage.init();
+            
+            loadCoins();
+            loadUserInfo();
+            updateCheckInStatus();
+            
+            // 登录用户：先同步本地数据到云端（增量），再拉取云端数据
+            const token = localStorage.getItem('auth_token');
+            const isGuest = localStorage.getItem('is_guest');
+            if (token && isGuest !== 'true') {
+                // 第一步：同步本地增量到云端
+                await syncDataToCloud();
+                // 第二步：从云端拉取最新数据
+                await pullDataFromCloud();
+            }
+        });
+
+        // 从云端拉取数据（不会覆盖本地更高的南瓜币）
+        async function pullDataFromCloud() {
+            const token = localStorage.getItem('auth_token');
+            
+            try {
+                const response = await fetch(`${API_BASE}/game-data/get`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    console.log('✅ 从云端加载数据成功', data.data);
+                    
+                    // 更新本地数据 - 南瓜币取较大值（sync已经处理了增量，这里只是确认）
+                    if (data.data.coins !== undefined) {
+                        const coinsValue = typeof data.data.coins === 'object' 
+                            ? data.data.coins.coins 
+                            : data.data.coins;
+                        const localCoins = Storage.getInt('pumpkin_coins', 0);
+                        const finalCoins = Math.max(coinsValue, localCoins);
+                        Storage.set('pumpkin_coins', finalCoins.toString());
+                        Storage.set('_last_synced_coins', finalCoins.toString());
+                        loadCoins();
+                    }
+                    if (data.data.memory_game) {
+                        Storage.setJSON('memory_game_data', data.data.memory_game);
+                    }
+                    if (data.data.runner_game) {
+                        Storage.setJSON('runner_game_data', data.data.runner_game);
+                    }
+                    if (data.data.psychology_tests) {
+                        Storage.setJSON('psychology_test_data', data.data.psychology_tests);
+                    }
+                    if (data.data.checkin) {
+                        if (data.data.checkin.last_date) {
+                            Storage.set('last_checkin_date', data.data.checkin.last_date);
+                        }
+                        if (data.data.checkin.has_checked !== undefined) {
+                            Storage.set('has_checked_in_before', data.data.checkin.has_checked.toString());
+                        }
+                        updateCheckInStatus();
+                    }
+                }
+            } catch (error) {
+                console.error('❌ 从云端加载数据失败:', error);
+            }
+        }
+
+        // 监听 storage 事件，当其他页面修改南瓜币时同步更新
+        window.addEventListener('storage', function(e) {
+            if (e.key === Storage._k('pumpkin_coins')) {
+                loadCoins();
+            }
+        });
+
+        // 定期同步数据（每30秒）
+        setInterval(() => {
+            const token = localStorage.getItem('auth_token');
+            const isGuest = localStorage.getItem('is_guest');
+            if (token && isGuest !== 'true') {
+                syncDataToCloud();
+            }
+        }, 30000);
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '1') {
+                goToZone('games');
+            } else if (e.key === '2') {
+                goToZone('psychology');
+            }
+        });
+    </script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

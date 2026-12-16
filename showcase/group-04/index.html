@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新华社多平台传播效果对比 · 多页面</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8faff;
+            color: #1e2a3a;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部 */
+        header {
+            background: linear-gradient(145deg, #ffffff, #f0f4ff);
+            padding: 40px 20px 30px;
+            text-align: center;
+            border-radius: 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(200, 212, 230, 0.3);
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            font-weight: 600;
+            color: #0b1a2e;
+            letter-spacing: -0.5px;
+        }
+        header .subtitle {
+            font-size: 1.1em;
+            color: #3b4b62;
+            margin-top: 6px;
+        }
+        header .team-info {
+            margin-top: 14px;
+            color: #2a3b52;
+        }
+        header .team-info span {
+            display: inline-block;
+            margin: 0 8px;
+            padding: 4px 16px;
+            background: rgba(60,80,120,0.06);
+            border-radius: 40px;
+            border: 1px solid rgba(60,80,120,0.06);
+        }
+
+        /* 导航按钮 */
+        .nav-bar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: white;
+            border: 1px solid #dce3ef;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-size: 1em;
+            font-weight: 500;
+            color: #1e3349;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .nav-btn:hover {
+            background: #f0f4ff;
+            border-color: #a0b8d4;
+        }
+        .nav-btn.active {
+            background: #1e3349;
+            color: white;
+            border-color: #1e3349;
+        }
+
+        /* 页面容器 */
+        .page {
+            display: none;
+            animation: fadePage 0.3s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadePage {
+            from { opacity: 0.3; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 卡片 */
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px 32px;
+            margin-bottom: 28px;
+            border: 1px solid #eef2f8;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        .card h2 {
+            color: #1a2b40;
+            font-size: 1.7em;
+            font-weight: 600;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #dce3ef;
+            display: inline-block;
+        }
+        .card h3 {
+            color: #1e3349;
+            font-size: 1.2em;
+            margin: 18px 0 10px;
+        }
+        .card p {
+            margin-bottom: 14px;
+            color: #1e2f41;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 6px;
+        }
+        .stat-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 18px 16px;
+            text-align: center;
+            border: 1px solid #e9edf4;
+            transition: 0.15s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: #cbd5e1;
+        }
+        .stat-card h3 {
+            font-size: 0.85em;
+            color: #3b4d66;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: 600;
+            color: #0f1e30;
+        }
+        .stat-label {
+            font-size: 0.8em;
+            color: #5b6f89;
+        }
+
+        /* 平台对比 */
+        .platform-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 16px;
+        }
+        .platform-section {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 20px 22px;
+            border: 1px solid #eef2f8;
+        }
+        .platform-section.weibo { border-top: 4px solid #2563eb; }
+        .platform-section.weibo h3 { color: #1e3a8a; }
+        .platform-section.wechat { border-top: 4px solid #dc2626; }
+        .platform-section.wechat h3 { color: #991b1b; }
+        .platform-section h3 {
+            font-size: 1.3em;
+            font-weight: 500;
+            margin-bottom: 14px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #eef2f8;
+        }
+        .platform-section ul {
+            margin-left: 18px;
+            color: #1f3145;
+        }
+        .platform-section ul li { margin-bottom: 4px; }
+        .chart-wrapper {
+            position: relative;
+            height: 200px;
+            margin-top: 12px;
+        }
+
+        /* 图表网格 */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+            gap: 24px;
+            margin-top: 16px;
+        }
+        .chart-container {
+            background: #fbfdff;
+            padding: 18px 18px 16px;
+            border-radius: 16px;
+            border: 1px solid #eef2f8;
+        }
+        .chart-container h3 {
+            font-weight: 500;
+            margin-bottom: 12px;
+            font-size: 1.05em;
+        }
+        .chart-container .chart-wrapper {
+            height: 240px;
+        }
+        .full-width { grid-column: 1 / -1; }
+
+        /* 结论列表 */
+        .conclusion-list {
+            list-style: none;
+            padding: 0;
+        }
+        .conclusion-list li {
+            padding: 14px 20px 14px 48px;
+            margin-bottom: 10px;
+            background: #f9fbfe;
+            border-left: 4px solid #9aafc9;
+            border-radius: 12px;
+            position: relative;
+        }
+        .conclusion-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 18px;
+            top: 14px;
+            color: #3b5c7a;
+            font-weight: 600;
+            font-size: 1.2em;
+        }
+
+        /* 流程步骤 */
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+        .step {
+            background: #fafcff;
+            padding: 16px 10px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #e9eef6;
+        }
+        .step-number {
+            display: inline-block;
+            width: 34px;
+            height: 34px;
+            background: #d2ddea;
+            border-radius: 50%;
+            line-height: 34px;
+            font-weight: 600;
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+        .step h4 { font-weight: 500; margin-bottom: 4px; }
+        .step p { font-size: 0.85em; color: #3d536b; margin: 0; }
+
+        /* 技术标签 */
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .tech-tag {
+            background: #eef3fa;
+            color: #1f3349;
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-size: 0.85em;
+            border: 1px solid #dce4ef;
+        }
+
+        /* 策略卡片 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .info-grid > div {
+            background: #f9fcff;
+            border-radius: 16px;
+            padding: 18px 20px;
+            border: 1px solid #e7edf6;
+        }
+        .info-grid h4 { color: #1d3147; font-weight: 500; margin-bottom: 10px; }
+        .info-grid ul { margin-left: 18px; color: #1f3349; }
+
+        footer {
+            text-align: center;
+            padding: 24px 20px;
+            margin-top: 32px;
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid #eef2f8;
+        }
+        footer p { color: #5a6f88; font-size: 0.9em; }
+
+        @media (max-width: 700px) {
+            .platform-comparison { grid-template-columns: 1fr; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .nav-btn { padding: 8px 18px; font-size: 0.9em; }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        body { opacity: 0; transition: opacity 0.4s; }
+    </style>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:9999;background:rgba(15,23,42,0.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(16,185,129,0.35);padding:10px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;font-family:sans-serif"><span style="color:#e2e8f0;font-weight:700;font-size:14px;margin-right:8px">第 4 组 · 新华社多平台传播分析</span><a href="index.html" style="padding:6px 14px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:600;background:#10b981;color:#fff;">📊 综合分析看板</a><a href="wechat.html" style="padding:6px 14px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:600;background:rgba(255,255,255,0.1);color:#cbd5e1;">💬 微信公众号看板</a><a href="weibo.html" style="padding:6px 14px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:600;background:rgba(255,255,255,0.1);color:#cbd5e1;">🔥 微博数据看板</a></div>
+
+<div class="container">
+    <!-- 头部 -->
+    <header>
+        <h1>新华社 · 双平台传播效果对比</h1>
+        <p class="subtitle">微博 vs 微信公众号 ｜ 2026年5月数据分析</p>
+        <div class="team-info">
+            <span>曾慈鸿（微博）</span>
+            <span>第 4 组</span>
+        </div>
+    </header>
+
+    <!-- 导航按钮 -->
+    <div class="nav-bar">
+        <button class="nav-btn active" data-page="page1">概览</button>
+        <button class="nav-btn" data-page="page2">双平台对比</button>
+        <button class="nav-btn" data-page="page3">深度洞察</button>
+    </div>
+
+    <!-- ========== 页面1：概览 ========== -->
+    <div id="page1" class="page active">
+        <section class="card">
+            <h2>核心数据概览</h2>
+            <div class="stats-grid">
+                <div class="stat-card"><h3>微博数据总量</h3><div class="stat-value">1,238</div><div class="stat-label">条微博</div></div>
+                <div class="stat-card"><h3>公众号文章数</h3><div class="stat-value">303</div><div class="stat-label">篇文章</div></div>
+                <div class="stat-card"><h3>微博总互动</h3><div class="stat-value">18.5M</div><div class="stat-label">次互动</div></div>
+                <div class="stat-card"><h3>公众号总阅读</h3><div class="stat-value">4.04M</div><div class="stat-label">次阅读</div></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>项目背景与目标</h2>
+            <p>新华社作为中国最具影响力的官方媒体机构之一，在微博和微信公众号两大主流社交平台上拥有庞大的用户群体。本项目聚焦2026年5月的数据，通过数据采集、清洗、分析和可视化，系统性地对比新华社在微博和微信公众号上的传播特点，揭示不同平台的运营策略差异，为新媒体时代的跨平台传播优化提供数据支持和决策参考。</p>
+            <p><strong>研究目标：</strong> 通过量化分析两个平台的内容特征、互动数据和主题分布，找出各自的优势领域和优化空间，探索更适合各平台特性的内容创作和传播策略。</p>
+        </section>
+
+        <section class="card">
+            <h2>数据处理流程</h2>
+            <h3 style="color:#1e3349;">微博数据处理</h3>
+            <div class="process-steps">
+                <div class="step"><div class="step-number">1</div><h4>数据采集</h4><p>weiboSpider 1,238条</p></div>
+                <div class="step"><div class="step-number">2</div><h4>数据清洗</h4><p>去空值、类型转换</p></div>
+                <div class="step"><div class="step-number">3</div><h4>特征提取</h4><p>话题、时间、互动</p></div>
+                <div class="step"><div class="step-number">4</div><h4>可视化</h4><p>多维度图表</p></div>
+            </div>
+            <h3 style="color:#1e3349; margin-top:24px;">微信公众号数据处理</h3>
+            <div class="process-steps">
+                <div class="step"><div class="step-number">1</div><h4>数据采集</h4><p>wesaver 303篇</p></div>
+                <div class="step"><div class="step-number">2</div><h4>数据清洗</h4><p>删除空值、异常</p></div>
+                <div class="step"><div class="step-number">3</div><h4>关键词提取</h4><p>jieba分词+词云</p></div>
+                <div class="step"><div class="step-number">4</div><h4>主题聚类</h4><p>TF-IDF + KMeans</p></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>技术栈</h2>
+            <p>采用现代化数据科学工具链，结合AI辅助编程工具，高效完成从数据处理到可视化的全流程开发。</p>
+            <div class="tech-tags">
+                <span class="tech-tag">Python 3.13</span>
+                <span class="tech-tag">Pandas</span>
+                <span class="tech-tag">jieba</span>
+                <span class="tech-tag">scikit-learn</span>
+                <span class="tech-tag">wordcloud</span>
+                <span class="tech-tag">matplotlib</span>
+                <span class="tech-tag">NumPy</span>
+                <span class="tech-tag">Chart.js</span>
+                <span class="tech-tag">HTML5/CSS3</span>
+                <span class="tech-tag">weiboSpider</span>
+                <span class="tech-tag">Lingma AI</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== 页面2：双平台对比 ========== -->
+    <div id="page2" class="page">
+        <section class="card">
+            <h2>双平台详细对比</h2>
+            <div class="platform-comparison">
+                <div class="platform-section weibo">
+                    <h3>微博平台（5月）</h3>
+                    <p><strong>发布频率：</strong>日均约39.9条（1,238条/31天）</p>
+                    <p><strong>平均互动：</strong>每条14,942次</p>
+                    <p><strong>内容类型：</strong></p>
+                    <ul><li>纯文本：710条（57.4%）</li><li>含图片：528条（42.6%）</li></ul>
+                    <p style="margin-top:12px;"><strong>发布工具：</strong></p>
+                    <ul><li>微博视频号：680条（54.9%）</li><li>微博网页版：530条（42.8%）</li></ul>
+                    <p style="margin-top:12px;"><strong>主题分布：</strong></p>
+                    <ul><li>社会热点类：约45%</li><li>娱乐明星类：约25%</li><li>时政新闻类：约20%</li><li>其他：约10%</li></ul>
+                    <div class="chart-wrapper"><canvas id="weiboToolChart"></canvas></div>
+                </div>
+                <div class="platform-section wechat">
+                    <h3>微信公众号（5月）</h3>
+                    <p><strong>发布频率：</strong>日均约9.8篇（303篇/31天）</p>
+                    <p><strong>平均阅读：</strong>每篇13,316次</p>
+                    <p><strong>互动率：</strong>13.61%</p>
+                    <p style="margin-top:12px;"><strong>主题分布：</strong></p>
+                    <ul><li>社会综合类：264篇（87.1%）</li><li>时政外交类：23篇（7.6%）</li><li>新闻简报类：16篇（5.3%）</li></ul>
+                    <div class="chart-wrapper"><canvas id="wechatTopicChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>互动数据对比分析</h2>
+            <div class="charts-grid">
+                <div class="chart-container full-width">
+                    <h3>双平台平均互动量对比</h3>
+                    <div class="chart-wrapper"><canvas id="comparisonChart"></canvas></div>
+                </div>
+                <div class="chart-container">
+                    <h3>微博发布时间分布（小时）</h3>
+                    <div class="chart-wrapper"><canvas id="weiboHourlyChart"></canvas></div>
+                </div>
+                <div class="chart-container">
+                    <h3>微博星期分布</h3>
+                    <div class="chart-wrapper"><canvas id="weiboWeekdayChart"></canvas></div>
+                </div>
+                <div class="chart-container full-width">
+                    <h3>微博热门话题 TOP 10</h3>
+                    <div class="chart-wrapper"><canvas id="hashtagChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== 页面3：深度洞察 ========== -->
+    <div id="page3" class="page">
+        <section class="card">
+            <h2>关键洞察与结论</h2>
+            <ul class="conclusion-list">
+                <li><strong>发布频率差异显著：</strong> 微博日均发布约39.9条，远高于微信公众号的日均9.8篇，体现了微博作为即时信息平台的快速响应特性，而公众号更注重内容的深度和质量。</li>
+                <li><strong>互动效果对比：</strong> 微博平均每篇互动量（14,942次）略高于公众号的平均阅读量（13,316次），但公众号拥有明确的阅读量数据，可实现13.61%的精准互动率计算。</li>
+                <li><strong>内容侧重各有特色：</strong> 微信公众号以社会综合类内容为主（87.1%），辅以时政外交和固定栏目；微博则更偏向娱乐化、碎片化的热点追踪，两者形成互补的内容生态。</li>
+                <li><strong>明星效应显著：</strong> 微博平台上涉及肖战、刘宇宁等明星的内容获得极高互动，最高点赞达361,798次，最高转发达1,000,000次（汶川地震纪念）。</li>
+                <li><strong>发布工具影响巨大：</strong> 微博视频号的平均互动数（19,187）是网页版（9,204）的2倍以上，建议优先使用视频号发布内容以提升传播效果。</li>
+                <li><strong>最佳发布时间：</strong> 微博早晨7点是发布高峰时段，周六是最活跃的发布日，周末发布的内容可能获得更多曝光。</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>传播策略建议</h2>
+            <div class="info-grid">
+                <div><h4>微博平台优化</h4><ul><li>优先使用视频号发布</li><li>把握早晨7点和周末</li><li>适当结合明星元素</li><li>建立系列化话题标签</li></ul></div>
+                <div><h4>公众号优化</h4><ul><li>保持深度内容优势</li><li>适当增加发布频次</li><li>强化主题分类规划</li><li>提升标题吸引力</li></ul></div>
+                <div><h4>跨平台协同</h4><ul><li>内容互补</li><li>重要事件同步</li><li>差异化定位</li><li>数据互通优化</li></ul></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>总结</h2>
+            <p>微博与微信公众号在传播生态中扮演着不同但互补的角色。微博以高频、快速、娱乐化见长，适合热点追踪和即时互动；微信公众号则以深度、垂直、固定栏目为优势，适合沉淀优质内容。建议根据平台特性制定差异化策略，并加强跨平台协同，以实现传播效果最大化。</p>
+        </section>
+    </div>
+
+    <footer>
+        <p>演示用示例数据 ｜ 仅用于学术研究与教学展示</p>
+        <p style="margin-top:6px;">© 2026 新华社多平台传播效果对比分析项目组 · 数据来源：新华社微博 & 微信公众号</p>
+    </footer>
+</div>
+
+<script>
+    // ---- 导航切换 ----
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const pages = {
+        page1: document.getElementById('page1'),
+        page2: document.getElementById('page2'),
+        page3: document.getElementById('page3')
+    };
+
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            navBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const pageId = this.dataset.page;
+            Object.keys(pages).forEach(key => {
+                pages[key].classList.toggle('active', key === pageId);
+            });
+            // 重绘图表（延迟确保canvas可见）
+            setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 100);
+        });
+    });
+
+    // ---- 滚动动画 (卡片入场) ----
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.style.opacity = '1';
+        });
+    }, { threshold: 0.1 });
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transition = 'opacity 0.5s ease';
+            observer.observe(el);
+        });
+        document.body.style.opacity = '1';
+        initCharts();
+    });
+
+    // ---- Chart.js 图表 (只初始化一次) ----
+    let chartsInited = false;
+    function initCharts() {
+        if (chartsInited) return;
+        chartsInited = true;
+
+        Chart.defaults.font.family = "'Microsoft YaHei','PingFang SC',sans-serif";
+        Chart.defaults.animation.duration = 1000;
+
+        // 1. 微博工具
+        new Chart(document.getElementById('weiboToolChart'), {
+            type: 'doughnut',
+            data: { labels: ['微博视频号','微博网页版','其他'], datasets: [{ data: [680,530,28], backgroundColor: ['#2563eb','#60a5fa','#93c5fd'], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } } }
+        });
+
+        // 2. 公众号主题
+        new Chart(document.getElementById('wechatTopicChart'), {
+            type: 'pie',
+            data: { labels: ['社会综合类','时政外交类','新闻简报类'], datasets: [{ data: [264,23,16], backgroundColor: ['#dc2626','#f87171','#fca5a5'], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } } }
+        });
+
+        // 3. 双平台对比
+        new Chart(document.getElementById('comparisonChart'), {
+            type: 'bar',
+            data: {
+                labels: ['平均互动/阅读','最高单篇互动','总互动量(M)'],
+                datasets: [
+                    { label: '微博', data: [14942, 1067218, 18.5], backgroundColor: '#2563eb', borderRadius: 6 },
+                    { label: '微信公众号', data: [13316, 0, 4.04], backgroundColor: '#dc2626', borderRadius: 6 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, grid: { color: '#eef2f8' } } } }
+        });
+
+        // 4. 小时分布
+        new Chart(document.getElementById('weiboHourlyChart'), {
+            type: 'line',
+            data: {
+                labels: Array.from({length:24},(_,i)=>i+':00'),
+                datasets: [{ label: '发布数量', data: [42,35,30,26,32,48,72,110,88,76,65,60,54,58,65,70,63,51,45,39,35,32,30,37], borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.04)', tension: 0.3, fill: false, pointRadius: 2 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#eef2f8' } } } }
+        });
+
+        // 5. 星期
+        new Chart(document.getElementById('weiboWeekdayChart'), {
+            type: 'bar',
+            data: { labels: ['周一','周二','周三','周四','周五','周六','周日'], datasets: [{ label: '发布数量', data: [168,180,175,170,178,195,172], backgroundColor: '#3b82f6', borderRadius: 4 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#eef2f8' } } } }
+        });
+
+        // 6. 话题
+        new Chart(document.getElementById('hashtagChart'), {
+            type: 'bar',
+            data: {
+                labels: ['#行走大美中国#','#新华读报#','#美食时间#','#聚焦神23发射#','#618夏日歌会#','#母亲节#','#白玉兰入围名单#','#手把手教你做手工#','#神21乘组回家#','#每日健身时间#'],
+                datasets: [{ label: '出现次数', data: [48,21,16,14,13,7,8,7,9,5], backgroundColor: '#3b82f6', borderRadius: 4 }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: '#eef2f8' } } } }
+        });
+    }
+</script>
+
+<script src="../back-bar.js" data-group="第 4 组" defer></script>
+</body>
+</html>

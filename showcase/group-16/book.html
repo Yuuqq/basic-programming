@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书籍详情 - 广东初高中推荐阅读书目资源库</title>
+    <link rel="stylesheet" href="static/style.css">
+    <script src="static-api-shim.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📚 广东初高中推荐阅读书目资源库</h1>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="#" onclick="history.back(); return false;">返回</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="book-detail-container">
+            <div class="book-detail-card" id="book-card-root">
+                <div class="book-detail-header">
+                    <h1 class="book-title" id="b-title">加载中...</h1>
+                    <div class="book-meta">
+                        <span class="grade-badge" id="b-grade"></span>
+                        <span class="category-badge" id="b-category"></span>
+                    </div>
+                </div>
+                <div class="book-author-large" id="b-author-wrap" style="display:none"><strong>作者：</strong><span id="b-author"></span></div>
+                <div class="book-actions-large">
+                    <button class="btn-action btn-favorite-large" id="favBtn">⭐ 收藏</button>
+                    <button class="btn-action btn-read-large" id="readBtn">✓ 标记已读</button>
+                </div>
+                <div class="book-description" id="b-desc"></div>
+                <div class="book-section" id="b-sec-wrap" style="display:none">
+                    <h3>📑 所属章节</h3>
+                    <p id="b-sec"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 广东初高中推荐阅读书目资源库</p>
+        </div>
+    </footer>
+
+    <script>
+        let userStatus = { favorites: [], read: [] };
+        let currentBook = null;
+        function esc(s) {
+            return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+        function updateButtonStatus() {
+            if (!currentBook) return;
+            const bookKey = `${currentBook.title}_${currentBook.grade}`;
+            const favBtn = document.getElementById('favBtn');
+            const readBtn = document.getElementById('readBtn');
+            if (userStatus.favorites.includes(bookKey)) {
+                favBtn.classList.add('active'); favBtn.innerHTML = '⭐ 已收藏';
+            } else {
+                favBtn.classList.remove('active'); favBtn.innerHTML = '⭐ 收藏';
+            }
+            if (userStatus.read.includes(bookKey)) {
+                readBtn.classList.add('active'); readBtn.innerHTML = '✓ 已读';
+            } else {
+                readBtn.classList.remove('active'); readBtn.innerHTML = '✓ 标记已读';
+            }
+        }
+        async function toggleFavorite() {
+            if (!currentBook) return;
+            const { title, grade } = currentBook;
+            const bookKey = `${title}_${grade}`;
+            const isFav = userStatus.favorites.includes(bookKey);
+            await fetch('/api/favorites', {
+                method: isFav ? 'DELETE' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, grade })
+            });
+            userStatus.favorites = isFav ? userStatus.favorites.filter(k => k !== bookKey) : [...userStatus.favorites, bookKey];
+            updateButtonStatus();
+        }
+        async function toggleRead() {
+            if (!currentBook) return;
+            const { title, grade } = currentBook;
+            const bookKey = `${title}_${grade}`;
+            const isRead = userStatus.read.includes(bookKey);
+            await fetch('/api/read', {
+                method: isRead ? 'DELETE' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, grade })
+            });
+            userStatus.read = isRead ? userStatus.read.filter(k => k !== bookKey) : [...userStatus.read, bookKey];
+            updateButtonStatus();
+        }
+        window.onload = async function() {
+            const id = new URLSearchParams(window.location.search).get('id') || '1';
+            const [bRes, uRes] = await Promise.all([fetch('/api/book/' + id), fetch('/api/user/status')]);
+            if (!bRes.ok) { document.getElementById('b-title').textContent = '书籍不存在'; return; }
+            currentBook = await bRes.json();
+            userStatus = await uRes.json();
+            document.title = `《${currentBook.title}》 - 书籍详情`;
+            document.getElementById('b-title').textContent = `《${currentBook.title}》`;
+            document.getElementById('b-grade').textContent = currentBook.grade || '';
+            const catEl = document.getElementById('b-category');
+            catEl.textContent = currentBook.category || '';
+            catEl.className = 'category-badge ' + (currentBook.category === '必读' ? 'required' : 'extended');
+            if (currentBook.author) {
+                document.getElementById('b-author').textContent = currentBook.author;
+                document.getElementById('b-author-wrap').style.display = 'block';
+            }
+            const blocks = [
+                ['📖 内容简介', currentBook.intro],
+                ['🎨 创作背景', currentBook.background],
+                ['👤 作者生平', currentBook.author_life],
+                ['📝 应试考点', currentBook.exam_points]
+            ].filter(x => x[1]);
+            document.getElementById('b-desc').innerHTML = blocks.map(x => `<h3>${x[0]}</h3><div class="description-content">${esc(x[1])}</div>`).join('');
+            if (currentBook.section) {
+                document.getElementById('b-sec').textContent = currentBook.section;
+                document.getElementById('b-sec-wrap').style.display = 'block';
+            }
+            document.getElementById('favBtn').onclick = toggleFavorite;
+            document.getElementById('readBtn').onclick = toggleRead;
+            updateButtonStatus();
+        };
+    </script>
+
+<script src="../back-bar.js" data-group="第 16 组" defer></script>
+</body>
+</html>

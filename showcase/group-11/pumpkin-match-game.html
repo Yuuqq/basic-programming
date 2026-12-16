@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎃南瓜贝贝的消消乐</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Microsoft YaHei', 'Comic Sans MS', cursive;
+  background: linear-gradient(135deg, #FFE5B4, #FFDAB9, #FFCBA4, #FFB84C, #FFA07A);
+  background-size: 600% 600%;
+  animation: gradientShift 20s ease infinite;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  overflow-x: hidden; padding: 10px; touch-action: none;
+}
+@keyframes gradientShift {
+  0%{background-position:0% 50%}25%{background-position:50% 100%}
+  50%{background-position:100% 50%}75%{background-position:50% 0%}100%{background-position:0% 50%}
+}
+.bg-particle{position:fixed;pointer-events:none;opacity:.2;animation:floatP 12s infinite ease-in-out;z-index:0;font-size:28px}
+@keyframes floatP{0%,100%{transform:translateY(0) translateX(0) rotate(0deg);opacity:.15}33%{transform:translateY(-80px) translateX(40px) rotate(120deg);opacity:.35}66%{transform:translateY(-40px) translateX(-30px) rotate(240deg);opacity:.25}}
+
+.game-container{background:linear-gradient(135deg,#FFF8DC,#FFEFD5,#FFE4B5);border-radius:30px;padding:20px;max-width:520px;width:100%;box-shadow:0 15px 50px rgba(255,154,86,.3),0 0 0 4px #FFB84C,0 0 0 8px #FFDAB9;position:relative;z-index:1;margin-top:50px}
+
+.title{text-align:center;background:linear-gradient(135deg,#FF9A56,#FF7F50,#FF6347);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:1.8em;margin-bottom:5px}
+.subtitle{text-align:center;color:#FF7F50;font-size:.95em;margin-bottom:12px}
+
+.info-bar{display:flex;justify-content:space-around;align-items:center;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,245,230,.9));padding:12px;border-radius:18px;margin-bottom:12px;border:3px dashed #FFB84C}
+.info-item{text-align:center;color:#FF7F50;font-weight:bold}
+.info-label{font-size:.85em;margin-bottom:3px}
+.info-value{font-size:1.2em}
+.info-value.warning{color:#FF4500;animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+.board-wrapper{display:flex;justify-content:center;margin-bottom:12px}
+.board{display:grid;gap:3px;padding:8px;background:rgba(255,183,77,.2);border-radius:16px;border:3px solid #FFDAB9}
+.cell{width:100%;aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,5vw,32px);cursor:pointer;transition:transform .15s,background .2s;background:rgba(255,255,255,.6);position:relative;user-select:none;-webkit-user-select:none}
+.cell:hover{transform:scale(1.08);background:rgba(255,255,255,.9)}
+.cell.selected{transform:scale(1.12);background:rgba(255,200,100,.8);box-shadow:0 0 15px rgba(255,165,0,.6);animation:selectedPulse .8s infinite ease-in-out}
+@keyframes selectedPulse{0%,100%{box-shadow:0 0 10px rgba(255,165,0,.5)}50%{box-shadow:0 0 20px rgba(255,165,0,.9)}}
+.cell.hint{animation:hintBlink .4s ease-in-out 4 !important}
+@keyframes hintBlink{
+  0%,100%{background:rgba(255,255,255,.6);box-shadow:none}
+  50%{background:#FF4500;box-shadow:0 0 18px #FF4500,0 0 36px rgba(255,69,0,.5)}
+}
+.cell.matched{animation:matchPop .35s ease-out forwards}
+@keyframes matchPop{0%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}100%{transform:scale(0);opacity:0}}
+.cell.special-glow{box-shadow:0 0 12px rgba(255,215,0,.7);background:rgba(255,245,200,.9)}
+
+.progress-bar{width:100%;height:16px;background:rgba(255,255,255,.6);border-radius:10px;margin-bottom:10px;overflow:hidden;border:2px solid #FFDAB9}
+.progress-fill{height:100%;background:linear-gradient(90deg,#FFB347,#FF9F1C,#FF7F50);border-radius:10px;transition:width .5s ease;position:relative}
+.progress-fill::after{content:'';position:absolute;right:0;top:0;width:20px;height:100%;border-radius:10px;background:rgba(255,255,255,.4)}
+
+.btn-group{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{padding:10px 24px;font-size:1em;border:none;border-radius:25px;cursor:pointer;font-family:inherit;font-weight:bold;transition:all .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,#FFB347,#FF9F1C);color:#fff;box-shadow:0 4px 12px rgba(255,159,28,.4)}
+.btn-primary:hover{box-shadow:0 6px 18px rgba(255,159,28,.6)}
+.btn-secondary{background:#fff;color:#FF9F1C;border:2px solid #FFB347}
+.btn-danger{background:linear-gradient(135deg,#FF6B6B,#FF5252);color:#fff;box-shadow:0 4px 12px rgba(255,107,107,.4)}
+.btn-sm{padding:6px 14px;font-size:.85em}
+
+.float-score{position:absolute;font-size:18px;font-weight:bold;pointer-events:none;z-index:200;white-space:nowrap;animation:floatUp 1s ease-out forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(1.2)}}
+
+.quote-popup{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.95);padding:20px 30px;border-radius:20px;box-shadow:0 10px 40px rgba(255,165,0,.3);z-index:300;text-align:center;animation:quoteIn .5s ease-out;border:3px dashed #FFB84C;max-width:80%}
+@keyframes quoteIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.quote-popup .quote-text{font-size:1.1em;color:#FF7F50;line-height:1.8;margin-bottom:10px}
+.quote-popup .quote-emoji{font-size:2em}
+
+/* ====== 开始界面（全页覆盖，不遮挡游戏容器） ====== */
+.full-overlay{
+  position:fixed;inset:0;background:rgba(255,245,230,.98);z-index:400;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px;overflow-y:auto;
+}
+.full-overlay h2{color:#FF9F1C;font-size:2em;margin-bottom:8px}
+.full-overlay p{color:#888;font-size:.95em;margin-bottom:15px;line-height:1.6}
+.full-overlay.hidden{display:none}
+
+/* 规则说明卡片 */
+.rules-card{background:rgba(255,255,255,.8);padding:14px 20px;border-radius:15px;margin-bottom:15px;font-size:.9em;color:#8B6914;line-height:1.8;text-align:left;max-width:360px}
+.rules-card b{color:#FF7F50}
+
+/* 关卡概览 */
+.level-overview{margin:15px 0;max-width:380px;width:100%}
+.level-overview h3{color:#FF9F1C;font-size:1.1em;margin-bottom:10px}
+.level-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lv-card{
+  background:#fff;border:2px solid #FFDAB9;border-radius:12px;padding:10px 6px;
+  cursor:pointer;transition:all .2s;text-align:center;
+}
+.lv-card:hover{border-color:#FF9F1C;transform:translateY(-2px);box-shadow:0 4px 12px rgba(255,159,28,.3)}
+.lv-card .lv-num{font-size:1.1em;font-weight:bold;color:#FF9F1C}
+.lv-card .lv-target{font-size:.75em;color:#CD853F;margin-top:2px}
+.lv-card .lv-stars{font-size:.85em;margin-top:2px}
+.lv-card.locked{opacity:.4;cursor:not-allowed}
+.lv-card.locked:hover{transform:none;box-shadow:none;border-color:#FFDAB9}
+
+/* 音量按钮 */
+.sound-btn{
+  position:fixed;top:10px;right:15px;z-index:101;
+  background:rgba(255,255,255,.7);border:2px solid #FFDAB9;border-radius:50%;
+  width:40px;height:40px;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.sound-btn:hover{transform:scale(1.1);border-color:#FF9F1C}
+.sound-btn.muted{opacity:.5}
+
+.home-btn{position:fixed;top:10px;left:15px;background:linear-gradient(135deg,#FF6B6B,#FF5252);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:bold;color:#fff;border:none;cursor:pointer;z-index:101;box-shadow:0 3px 10px rgba(255,107,107,.4);transition:all .3s}
+.home-btn:hover{transform:scale(1.05)}
+
+.powerups{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+.powerup-btn{width:44px;height:44px;border-radius:12px;border:2px solid #FFDAB9;background:rgba(255,255,255,.7);cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative}
+.powerup-btn:hover{transform:scale(1.1);border-color:#FFB347}
+.powerup-btn.active{border-color:#FF9F1C;background:rgba(255,200,100,.5);box-shadow:0 0 10px rgba(255,165,0,.4)}
+.powerup-btn .count{position:absolute;top:-4px;right:-4px;background:#FF6B6B;color:#fff;font-size:11px;font-weight:bold;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.powerup-btn.disabled{opacity:.4;cursor:not-allowed}
+
+.combo-display{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);font-size:2em;font-weight:bold;color:#FF6347;pointer-events:none;z-index:250;animation:comboAnim 1s ease-out forwards;text-shadow:0 2px 8px rgba(255,99,71,.4)}
+@keyframes comboAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+
+.level-complete{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(255,245,230,.96);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:500;animation:quoteIn .5s ease-out}
+.level-complete h2{color:#FF9F1C;font-size:2em;margin-bottom:5px}
+.level-complete .stars{font-size:2.5em;margin:10px 0}
+.level-complete .level-quote{color:#FF7F50;font-size:1.05em;line-height:1.8;margin:10px 0;max-width:80%;text-align:center;font-style:italic}
+
+.screen-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(255,245,230,.98);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:500;text-align:center;padding:20px}
+.screen-overlay h2{color:#FF9F1C;font-size:1.6em;margin-bottom:8px}
+.screen-overlay p{color:#888;font-size:.95em;margin-bottom:15px;line-height:1.6}
+
+/* 南瓜币显示 */
+.coins-display{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#FFD700,#FFA500);padding:8px 16px;border-radius:20px;font-size:16px;font-weight:bold;color:white;box-shadow:0 3px 10px rgba(255,165,0,0.5);z-index:102;display:flex;align-items:center;gap:6px;animation:coinGlow 2s infinite ease-in-out;opacity:.9}
+@keyframes coinGlow{0%,100%{box-shadow:0 4px 15px rgba(255,165,0,0.5)}50%{box-shadow:0 6px 25px rgba(255,165,0,0.8)}}
+.coins-display .coin-icon{font-size:22px;animation:coinSpin 2s infinite ease-in-out}
+@keyframes coinSpin{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(180deg)}}
+</style>
+</head>
+<body>
+
+<!-- 南瓜币显示 -->
+<div class="coins-display" id="coinsDisplay">
+    <span class="coin-icon">🎃</span>
+    <span>南瓜币：<span id="pumpkinCoins">0</span></span>
+</div>
+
+<button class="home-btn" id="homeBtn" onclick="goToHome()" style="display:none">返回上一页</button>
+<button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+
+<!-- 开始界面（全页覆盖） -->
+<div class="full-overlay" id="startScreen">
+  <button onclick="goToHome()" style="position:absolute;top:20px;left:20px;background:linear-gradient(135deg,#FF6B6B,#FF5252);color:white;border:none;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:bold;cursor:pointer;z-index:1000;box-shadow:0 4px 15px rgba(255,107,107,.5);transition:all .3s ease;">返回上一页</button>
+  <h2>🎃 南瓜消消乐</h2>
+  <p>交换相邻的方块，三个以上相同即可消除<br>连消越多，得分越高！</p>
+  <div class="rules-card">
+    <b>🌻🌸🍊🍂🥧🎃</b> 六种温暖元素<br>
+    ✨ 消除4个 → 生成 <b>🌈 彩虹炸弹</b><br>
+    💥 消除5个 → 生成 <b>💥 南瓜炸弹</b><br>
+    🌈 彩虹+任意 → 消除全屏同色<br>
+    💥 南瓜+任意 → 清除5×5区域
+  </div>
+
+  <!-- 关卡概览 -->
+  <div class="level-overview">
+    <h3>🗺️ 关卡概览</h3>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+
+  <div class="btn-group" style="margin-top:10px">
+    <button class="btn btn-primary" onclick="startGame('easy')">🌱 休闲模式</button>
+    <button class="btn btn-primary" onclick="startGame('hard')">⚡ 挑战模式</button>
+    <button class="btn btn-primary" onclick="startGame('endless')">♾️ 无尽模式</button>
+  </div>
+</div>
+
+<div class="game-container" id="gameContainer">
+  <div class="title" id="gameTitle" style="display:none">🎃 南瓜消消乐</div>
+  <div class="subtitle" id="gameSubtitle" style="display:none">交换方块，消除温暖 ✨</div>
+  <div class="info-bar" id="infoBar" style="display:none">
+    <div class="info-item"><div class="info-label">关卡</div><div class="info-value" id="levelDisplay">1</div></div>
+    <div class="info-item"><div class="info-label">得分</div><div class="info-value" id="scoreDisplay">0</div></div>
+    <div class="info-item"><div class="info-label">目标</div><div class="info-value" id="targetDisplay">500</div></div>
+    <div class="info-item"><div class="info-label">步数</div><div class="info-value" id="movesDisplay">30</div></div>
+  </div>
+  <div class="progress-bar" id="progressBar" style="display:none"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="powerups" id="powerups" style="display:none">
+    <div class="powerup-btn" id="pw-rainbow" onclick="activatePowerup('rainbow')" title="彩虹：消除全屏同色">🌈<span class="count" id="pw-rainbow-count">1</span></div>
+    <div class="powerup-btn" id="pw-bomb" onclick="activatePowerup('bomb')" title="炸弹：清除5×5区域">💣<span class="count" id="pw-bomb-count">1</span></div>
+    <div class="powerup-btn" id="pw-hint" onclick="activatePowerup('hint')" title="提示：显示可消除的交换">💡<span class="count" id="pw-hint-count">3</span></div>
+    <div class="powerup-btn" id="pw-shuffle" onclick="activatePowerup('shuffle')" title="洗牌：重新打乱棋盘">🔀<span class="count" id="pw-shuffle-count">1</span></div>
+  </div>
+  <div class="board-wrapper"><div class="board" id="board" style="display:none"></div></div>
+  <div class="btn-group" id="gameBtns" style="display:none">
+    <button class="btn btn-secondary btn-sm" onclick="showHint()">💡 提示</button>
+    <button class="btn btn-danger btn-sm" onclick="restartGame()">🔄 重新开始</button>
+    <button class="btn btn-secondary btn-sm" onclick="backToStart()">🏠 返回首页</button>
+  </div>
+</div>
+
+<script>
+// ====== 音效系统 ======
+const SFX = {
+  ctx: null, bgmGain: null, bgmOsc: null, muted: false, bgmPlaying: false,
+
+  init() {
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  },
+
+  ensure() {
+    if (!this.ctx) this.init();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  // 播放一个音符
+  playTone(freq, dur, type='sine', vol=0.15) {
+    if (this.muted) return;
+    this.ensure();
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(); o.stop(this.ctx.currentTime + dur);
+  },
+
+  // 各种音效
+  click()   { this.playTone(880, 0.08, 'sine', 0.1); },
+  match()   { this.playTone(660, 0.12, 'sine', 0.12); this.playTone(880, 0.15, 'sine', 0.1); },
+  combo(n)  { const f = 440 + n * 100; this.playTone(f, 0.15, 'triangle', 0.13); this.playTone(f*1.5, 0.2, 'triangle', 0.1); },
+  special() { this.playTone(523, 0.1, 'sine', 0.12); this.playTone(659, 0.1, 'sine', 0.12); this.playTone(784, 0.15, 'sine', 0.15); this.playTone(1047, 0.25, 'sine', 0.12); },
+  hint()    { this.playTone(1200, 0.08, 'sine', 0.08); this.playTone(1400, 0.08, 'sine', 0.08); },
+  fail()    { this.playTone(330, 0.2, 'sawtooth', 0.08); this.playTone(220, 0.3, 'sawtooth', 0.06); },
+  win()     {
+    [523,659,784,1047].forEach((f,i) => setTimeout(() => this.playTone(f, 0.25, 'sine', 0.12), i*120));
+  },
+  swap()    { this.playTone(600, 0.06, 'sine', 0.08); },
+  invalidSwap() { this.playTone(200, 0.15, 'square', 0.06); this.playTone(180, 0.15, 'square', 0.05); },
+  powerup() { this.playTone(700, 0.08, 'triangle', 0.1); this.playTone(900, 0.08, 'triangle', 0.1); this.playTone(1100, 0.12, 'triangle', 0.12); },
+  shuffle() { for(let i=0;i<6;i++) setTimeout(()=>this.playTone(300+i*80, 0.08, 'sine', 0.06), i*50); },
+
+  // 背景音乐 - 简单循环旋律
+  startBGM() {
+    if (this.muted || this.bgmPlaying) return;
+    this.ensure();
+    this.bgmPlaying = true;
+    const melody = [392,440,494,523,494,440,392,330, 392,440,523,659,523,440,392,330];
+    let idx = 0;
+    const playNote = () => {
+      if (!this.bgmPlaying || this.muted) return;
+      const f = melody[idx % melody.length];
+      this.playTone(f, 0.35, 'sine', 0.03);
+      idx++;
+      this._bgmTimer = setTimeout(playNote, 450);
+    };
+    playNote();
+  },
+
+  stopBGM() {
+    this.bgmPlaying = false;
+    if (this._bgmTimer) clearTimeout(this._bgmTimer);
+  }
+};
+
+function toggleSound() {
+  SFX.muted = !SFX.muted;
+  const btn = document.getElementById('soundBtn');
+  btn.textContent = SFX.muted ? '🔇' : '🔊';
+  btn.classList.toggle('muted', SFX.muted);
+  if (SFX.muted) SFX.stopBGM();
+  else if (gameActive) SFX.startBGM();
+}
+
+// ====== 游戏配置 ======
+const ROWS = 8, COLS = 8;
+const EMOJIS = ['🌻','🌸','🍊','🍂','🥧','🎃'];
+const SPECIAL_RAINBOW = '🌈';
+const SPECIAL_BOMB = '💥';
+
+// 语录：治愈 + 幽默 + 可爱，混搭
+const WARM_QUOTES = [
+  // 治愈系
+  "你笑起来真好看 🌻",
+  "慢慢来，比较快 🍊",
+  "温暖会迟到，但不会缺席 🍂",
+  "你已经很棒啦 🌸",
+  "做自己的小太阳 🎃",
+  "只要还在走，就不算迷路 🍂",
+  "愿你眼里有光，心中有爱 🌻",
+  "温柔且有力量 🍊",
+  "每一刻都是最好的时光 🥧",
+  // 幽默搞笑系
+  "你的手速让我想起了单身20年 🎮",
+  "据说连消5次可以召唤南瓜之神 🎃...骗你的",
+  "消消乐也叫：当代打工人解压圣经 📖",
+  "连消这么猛，是不是偷偷开挂了？👀",
+  "这操作，隔壁小朋友都看呆了 🧒",
+  "温馨提示：沉迷消消乐可能导致手指起茧 😂",
+  "南瓜：你礼貌吗？上来就消我 🎃",
+  "这局要是录下来，能当教程 🎬",
+  // 可爱系
+  "贝贝在给你加油哦！南瓜冲鸭！🎃💪",
+  "你消的每一组，都是一颗小星星 ⭐",
+  "今天也是元气满满的一天呢！☀️",
+  "哇塞！这也太厉害了吧！(☆▽☆)",
+  "南瓜贝贝觉得你超棒的！🥰",
+  "哎呀，手滑了？没关系再来~ 🤗",
+  "你消灭的不是方块，是烦恼！✨",
+  "连消达人就是你！没有之一！🏆",
+];
+
+// 关卡配置（8关）
+const LEVELS = [
+  { target:500,  easy:35, hard:25, name:'萌新报道' },
+  { target:1200, easy:33, hard:23, name:'小试牛刀' },
+  { target:2200, easy:30, hard:21, name:'渐入佳境' },
+  { target:3500, easy:28, hard:19, name:'炉火纯青' },
+  { target:5000, easy:26, hard:17, name:'登峰造极' },
+  { target:7000, easy:24, hard:15, name:'南瓜大师' },
+  { target:9500, easy:22, hard:13, name:'传说之路' },
+  { target:13000,easy:20, hard:11, name:'无上荣耀' },
+];
+
+// ====== 存储隔离模块 ======
+const Storage = {
+  _prefix: '',
+  init() {
+    const isGuest = localStorage.getItem('is_guest');
+    const userInfo = localStorage.getItem('user_info');
+    if (isGuest === 'true') { this._prefix = 'guest_'; }
+    else if (userInfo) {
+      try { const u = JSON.parse(userInfo); this._prefix = 'user_' + u.id + '_'; }
+      catch(e) { this._prefix = 'guest_'; }
+    } else { this._prefix = 'guest_'; }
+    this._migrate();
+  },
+  _k(key) { return this._prefix + key; },
+  get(key) { return localStorage.getItem(this._k(key)); },
+  set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+  remove(key) { localStorage.removeItem(this._k(key)); },
+  getInt(key, def) { const v = this.get(key); return v ? parseInt(v, 10) : (def || 0); },
+  getJSON(key) { const v = this.get(key); if (!v) return null; try { return JSON.parse(v); } catch(e) { return null; } },
+  setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+  _migrate() {
+    const keys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 'psychology_test_data', 'last_checkin_date', 'has_checked_in_before', 'match_game_data'];
+    keys.forEach(key => {
+      const old = localStorage.getItem(key);
+      if (old !== null && localStorage.getItem(this._k(key)) === null) {
+        localStorage.setItem(this._k(key), old);
+        localStorage.removeItem(key);
+      }
+    });
+  }
+};
+
+// ====== 南瓜币系统 ======
+let pumpkinCoins = 0;
+
+function loadPumpkinCoins() {
+    pumpkinCoins = Storage.getInt('pumpkin_coins', 0);
+    updateCoinDisplay();
+}
+
+function updateCoinDisplay() {
+    const coinElement = document.getElementById('pumpkinCoins');
+    if (coinElement) {
+        coinElement.textContent = pumpkinCoins;
+    }
+}
+
+// 增加南瓜币（每次从localStorage重新读取，确保跨页面叠加正确）
+function addPumpkinCoins(amount) {
+    if (amount > 0) {
+        pumpkinCoins = Storage.getInt('pumpkin_coins', 0);
+        pumpkinCoins += amount;
+        Storage.set('pumpkin_coins', pumpkinCoins);
+        updateCoinDisplay();
+        console.log(`🎃 获得 ${amount} 南瓜币，总计: ${pumpkinCoins}`);
+    }
+}
+
+// ====== 游戏状态 ======
+let board = [], score = 0, level = 1, moves = 30, target = 500;
+let selected = null, isAnimating = false, gameMode = 'easy', gameActive = false;
+let combo = 0;
+let powerups = { rainbow:1, bomb:1, hint:3, shuffle:1 };
+let activePowerup = null;
+let bestStars = {};
+
+function loadBestStars() {
+  bestStars = Storage.getJSON('match_game_data') || {};
+}
+
+// ====== 工具函数 ======
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ====== 关卡概览 ======
+function renderLevelGrid() {
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const lvNum = i + 1;
+    const unlocked = lvNum === 1 || bestStars[lvNum - 1] > 0; // 上一关通过才能解锁
+    const stars = bestStars[lvNum] || 0;
+    const card = document.createElement('div');
+    card.className = 'lv-card' + (unlocked ? '' : ' locked');
+    card.innerHTML = `
+      <div class="lv-num">第${lvNum}关</div>
+      <div class="lv-target">${lv.name}<br>🎯${lv.target}</div>
+      <div class="lv-stars">${stars > 0 ? '⭐'.repeat(stars) + '☆'.repeat(3-stars) : '☆☆☆'}</div>
+    `;
+    if (unlocked) {
+      card.addEventListener('click', () => {
+        SFX.click();
+        startGame(gameMode || 'easy', lvNum);
+      });
+    }
+    grid.appendChild(card);
+  });
+}
+
+// ====== 棋盘初始化 ======
+function initBoard() {
+  board = [];
+  for (let r = 0; r < ROWS; r++) {
+    board[r] = [];
+    for (let c = 0; c < COLS; c++) {
+      let emoji;
+      do {
+        emoji = EMOJIS[rand(0, EMOJIS.length - 1)];
+      } while (
+        (c >= 2 && board[r][c-1] === emoji && board[r][c-2] === emoji) ||
+        (r >= 2 && board[r-1][c] === emoji && board[r-2][c] === emoji)
+      );
+      board[r][c] = emoji;
+    }
+  }
+}
+
+function renderBoard() {
+  const el = document.getElementById('board');
+  el.innerHTML = '';
+  el.style.gridTemplateColumns = `repeat(${COLS},1fr)`;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.row = r; cell.dataset.col = c;
+      cell.textContent = board[r][c];
+      if (board[r][c] === SPECIAL_RAINBOW || board[r][c] === SPECIAL_BOMB) cell.classList.add('special-glow');
+      cell.addEventListener('click', () => onCellClick(r, c));
+      el.appendChild(cell);
+    }
+  }
+}
+
+function getCell(r, c) { return document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`); }
+
+// ====== 交互逻辑 ======
+function onCellClick(r, c) {
+  if (isAnimating) return;
+  if (activePowerup) { handlePowerup(r, c); return; }
+  if (!selected) {
+    selected = { r, c };
+    getCell(r, c).classList.add('selected');
+    SFX.click();
+  } else {
+    const { r: sr, c: sc } = selected;
+    getCell(sr, sc).classList.remove('selected');
+    if (sr === r && sc === c) { selected = null; return; }
+    const isAdj = (Math.abs(sr - r) + Math.abs(sc - c)) === 1;
+    if (isAdj) {
+      trySwap(sr, sc, r, c);
+    } else {
+      selected = { r, c };
+      getCell(r, c).classList.add('selected');
+      SFX.click();
+      return;
+    }
+    selected = null;
+  }
+}
+
+async function trySwap(r1, c1, r2, c2) {
+  isAnimating = true;
+  SFX.swap();
+  [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+  renderBoard();
+
+  const isSpecial1 = board[r1][c1] === SPECIAL_RAINBOW || board[r1][c1] === SPECIAL_BOMB;
+  const isSpecial2 = board[r2][c2] === SPECIAL_RAINBOW || board[r2][c2] === SPECIAL_BOMB;
+
+  if (isSpecial1 || isSpecial2) {
+    // Special item activated!
+    moves--;
+    updateUI();
+    combo = 0;
+    SFX.special();
+
+    let specialR, specialC, otherR, otherC;
+    if (isSpecial1) {
+      specialR = r1; specialC = c1; otherR = r2; otherC = c2;
+    } else {
+      specialR = r2; specialC = c2; otherR = r1; otherC = c1;
+    }
+    await handleSpecialChain(specialR, specialC, board[otherR][otherC]);
+
+    if (!hasValidMoves()) {
+      await sleep(300);
+      SFX.shuffle();
+      shuffleBoard();
+      showQuote('没有可消除的组合了，帮你洗了个牌 🔀');
+    }
+    checkGameStatus();
+    isAnimating = false;
+    return;
+  }
+
+  const matches = findAllMatches();
+  if (matches.length === 0) {
+    await sleep(200);
+    [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+    renderBoard();
+    SFX.invalidSwap();
+    isAnimating = false;
+    return;
+  }
+
+  moves--;
+  updateUI();
+  combo = 0;
+  await processMatches();
+
+  if (!hasValidMoves()) {
+    await sleep(300);
+    SFX.shuffle();
+    shuffleBoard();
+    showQuote('没有可消除的组合了，帮你洗了个牌 🔀');
+  }
+  checkGameStatus();
+  isAnimating = false;
+}
+
+// ====== 特殊道具链式反应 ======
+async function handleSpecialChain(specialR, specialC, activatorColor) {
+  const cleared = new Set();
+  const addPos = (r, c) => { if (r >= 0 && r < ROWS && c >= 0 && c < COLS) cleared.add(`${r},${c}`); };
+  const isCleared = (r, c) => cleared.has(`${r},${c}`);
+
+  // Trigger the initial special
+  const triggerSpecial = (sr, sc, actColor) => {
+    const sp = board[sr][sc];
+    if (sp === SPECIAL_RAINBOW) {
+      const color = (actColor && EMOJIS.includes(actColor)) ? actColor : EMOJIS[rand(0, EMOJIS.length - 1)];
+      addPos(sr, sc);
+      for (let rr = 0; rr < ROWS; rr++)
+        for (let cc = 0; cc < COLS; cc++)
+          if (board[rr][cc] === color) addPos(rr, cc);
+    } else if (sp === SPECIAL_BOMB) {
+      addPos(sr, sc);
+      for (let dr = -2; dr <= 2; dr++)
+        for (let dc = -2; dc <= 2; dc++)
+          addPos(sr + dr, sc + dc);
+    }
+  };
+
+  triggerSpecial(specialR, specialC, activatorColor);
+
+  // Chain: any specials caught in the blast also trigger
+  const processed = new Set();
+  let queue = Array.from(cleared);
+  while (queue.length > 0) {
+    const next = [];
+    for (const pos of queue) {
+      if (processed.has(pos)) continue;
+      processed.add(pos);
+      const [r, c] = pos.split(',').map(Number);
+      const val = board[r][c];
+      if ((val === SPECIAL_RAINBOW || val === SPECIAL_BOMB) && !(r === specialR && c === specialC)) {
+        const prev = cleared.size;
+        triggerSpecial(r, c, activatorColor);
+        if (cleared.size > prev) {
+          SFX.special();
+        }
+      }
+    }
+    queue = Array.from(cleared).filter(p => !processed.has(p));
+  }
+
+  // Score
+  const pts = cleared.size * 15 * Math.max(1, combo);
+  score += pts;
+
+  // 特殊道具链式反应获得南瓜币
+  addPumpkinCoins(Math.max(5, Math.floor(cleared.size / 3)));
+
+  // Float score on the special position
+  const firstCell = getCell(specialR, specialC);
+  if (firstCell) {
+    const rect = firstCell.getBoundingClientRect();
+    const container = document.getElementById('gameContainer');
+    const cRect = container.getBoundingClientRect();
+    const float = document.createElement('div');
+    float.className = 'float-score';
+    float.textContent = `+${pts} 💫`;
+    float.style.color = '#FF4500';
+    float.style.left = (rect.left - cRect.left + rect.width / 2) + 'px';
+    float.style.top = (rect.top - cRect.top) + 'px';
+    container.appendChild(float);
+    setTimeout(() => float.remove(), 1000);
+  }
+
+  // Animate
+  const clearArr = Array.from(cleared).map(s => { const [r, c] = s.split(',').map(Number); return { r, c }; });
+  clearArr.forEach(({ r, c }) => { const cell = getCell(r, c); if (cell) cell.classList.add('matched'); });
+  await sleep(400);
+
+  // Clear
+  clearArr.forEach(({ r, c }) => { board[r][c] = null; });
+
+  await dropTiles();
+  await sleep(150);
+  fillEmpty();
+  renderBoard();
+  await sleep(200);
+  updateUI();
+
+  // Cascade remaining matches
+  combo = 0;
+  await processMatches();
+}
+
+// ====== 匹配检测 ======
+function findAllMatches() {
+  const matched = new Set();
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS - 2; c++) {
+      const v = board[r][c];
+      if (!v || v === SPECIAL_RAINBOW || v === SPECIAL_BOMB) continue;
+      if (v === board[r][c+1] && v === board[r][c+2]) {
+        let end = c + 2;
+        while (end + 1 < COLS && board[r][end+1] === v) end++;
+        for (let i = c; i <= end; i++) matched.add(`${r},${i}`);
+      }
+    }
+  }
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS - 2; r++) {
+      const v = board[r][c];
+      if (!v || v === SPECIAL_RAINBOW || v === SPECIAL_BOMB) continue;
+      if (v === board[r+1][c] && v === board[r+2][c]) {
+        let end = r + 2;
+        while (end + 1 < ROWS && board[end+1][c] === v) end++;
+        for (let i = r; i <= end; i++) matched.add(`${i},${c}`);
+      }
+    }
+  }
+  return Array.from(matched).map(s => { const [r,c] = s.split(',').map(Number); return {r,c}; });
+}
+
+// ====== 消除与下落 ======
+async function processMatches() {
+  let matches = findAllMatches();
+  while (matches.length > 0) {
+    combo++;
+    if (combo >= 2) { showCombo(combo); SFX.combo(combo); }
+    else { SFX.match(); }
+
+    let pts = matches.length * 10 * combo;
+    if (matches.length >= 5) pts += matches.length * 5;
+    if (matches.length >= 7) pts += matches.length * 10;
+    score += pts;
+    showFloatScore(matches, pts, combo);
+
+    // 消除获得南瓜币奖励
+    if (matches.length >= 7) addPumpkinCoins(8);
+    else if (matches.length >= 5) addPumpkinCoins(5);
+    else if (matches.length >= 4) addPumpkinCoins(3);
+    else addPumpkinCoins(2);
+
+    const specials = generateSpecials(matches);
+    if (specials.length > 0) SFX.special();
+
+    matches.forEach(({r,c}) => { const cell = getCell(r,c); if(cell) cell.classList.add('matched'); });
+    await sleep(350);
+    matches.forEach(({r,c}) => { board[r][c] = null; });
+    specials.forEach(({r,c,type}) => { board[r][c] = type; });
+
+    await dropTiles();
+    await sleep(150);
+    fillEmpty();
+    renderBoard();
+    await sleep(200);
+    updateUI();
+    matches = findAllMatches();
+  }
+
+  if (combo >= 3) {
+    const quote = WARM_QUOTES[rand(0, WARM_QUOTES.length - 1)];
+    showQuote(quote);
+  }
+}
+
+function generateSpecials(matches) {
+  const specials = [];
+  const rows = {}, cols = {};
+  matches.forEach(({r,c}) => { if(!rows[r])rows[r]=[]; rows[r].push(c); if(!cols[c])cols[c]=[]; cols[c].push(r); });
+
+  for (const r in rows) {
+    const cs = rows[r].sort((a,b)=>a-b);
+    let start = 0;
+    for (let i = 1; i <= cs.length; i++) {
+      if (i === cs.length || cs[i] !== cs[i-1]+1) {
+        const len = i - start;
+        if (len >= 5) specials.push({r:parseInt(r),c:cs[start+Math.floor(len/2)],type:SPECIAL_BOMB});
+        else if (len >= 4) specials.push({r:parseInt(r),c:cs[start+Math.floor(len/2)],type:SPECIAL_RAINBOW});
+        start = i;
+      }
+    }
+  }
+  for (const c in cols) {
+    const rs = cols[c].sort((a,b)=>a-b);
+    let start = 0;
+    for (let i = 1; i <= rs.length; i++) {
+      if (i === rs.length || rs[i] !== rs[i-1]+1) {
+        const len = i - start;
+        if (len >= 5) specials.push({r:rs[start+Math.floor(len/2)],c:parseInt(c),type:SPECIAL_BOMB});
+        else if (len >= 4) specials.push({r:rs[start+Math.floor(len/2)],c:parseInt(c),type:SPECIAL_RAINBOW});
+        start = i;
+      }
+    }
+  }
+  return specials;
+}
+
+async function dropTiles() {
+  for (let c = 0; c < COLS; c++) {
+    let wp = ROWS - 1;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (board[r][c] !== null) { if (wp !== r) { board[wp][c] = board[r][c]; board[r][c] = null; } wp--; }
+    }
+  }
+  renderBoard();
+}
+
+function fillEmpty() {
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (board[r][c] === null) board[r][c] = EMOJIS[rand(0,EMOJIS.length-1)];
+}
+
+// ====== 有效步检测 ======
+function hasValidMoves() {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (board[r][c] === SPECIAL_RAINBOW || board[r][c] === SPECIAL_BOMB) return true;
+      if (c+1<COLS) { [board[r][c],board[r][c+1]]=[board[r][c+1],board[r][c]]; if(findAllMatches().length>0){[board[r][c],board[r][c+1]]=[board[r][c+1],board[r][c]];return true;} [board[r][c],board[r][c+1]]=[board[r][c+1],board[r][c]]; }
+      if (r+1<ROWS) { [board[r][c],board[r+1][c]]=[board[r+1][c],board[r][c]]; if(findAllMatches().length>0){[board[r][c],board[r+1][c]]=[board[r+1][c],board[r][c]];return true;} [board[r][c],board[r+1][c]]=[board[r+1][c],board[r][c]]; }
+    }
+  }
+  return false;
+}
+
+function findHintMove() {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (c+1<COLS) { [board[r][c],board[r][c+1]]=[board[r][c+1],board[r][c]]; if(findAllMatches().length>0){[board[r][c],board[r][c+1]]=[board[r][c+1],board[r][c]]; return [{r,c},{r,c:c+1}];} [board[r][c],board[r][c+1]]=[board[r][c+1],board[r][c]]; }
+      if (r+1<ROWS) { [board[r][c],board[r+1][c]]=[board[r+1][c],board[r][c]]; if(findAllMatches().length>0){[board[r][c],board[r+1][c]]=[board[r+1][c],board[r][c]]; return [{r,c},{r:r+1,c}];} [board[r][c],board[r+1][c]]=[board[r+1][c],board[r][c]]; }
+    }
+  }
+  return null;
+}
+
+// ====== 洗牌 ======
+function shuffleBoard() {
+  const all = [];
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (board[r][c] !== SPECIAL_RAINBOW && board[r][c] !== SPECIAL_BOMB) all.push(board[r][c]);
+  for (let i = all.length-1; i > 0; i--) { const j = rand(0,i); [all[i],all[j]]=[all[j],all[i]]; }
+  let idx = 0;
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (board[r][c] !== SPECIAL_RAINBOW && board[r][c] !== SPECIAL_BOMB) board[r][c] = all[idx++];
+  renderBoard();
+  if (findAllMatches().length > 0) {
+    setTimeout(async () => { isAnimating = true; combo = 0; await processMatches(); isAnimating = false; }, 300);
+  }
+}
+
+// ====== UI 效果 ======
+function showFloatScore(matches, pts, comboN) {
+  const cell = getCell(matches[0].r, matches[0].c);
+  if (!cell) return;
+  const rect = cell.getBoundingClientRect();
+  const container = document.getElementById('gameContainer');
+  const cRect = container.getBoundingClientRect();
+  const float = document.createElement('div');
+  float.className = 'float-score';
+  float.textContent = `+${pts}${comboN >= 2 ? ' 🔥x' + comboN : ''}`;
+  float.style.color = comboN >= 3 ? '#FF4500' : comboN >= 2 ? '#FF9F1C' : '#FFB347';
+  float.style.left = (rect.left - cRect.left + rect.width/2) + 'px';
+  float.style.top = (rect.top - cRect.top) + 'px';
+  container.appendChild(float);
+  setTimeout(() => float.remove(), 1000);
+}
+
+function showCombo(n) {
+  const container = document.getElementById('gameContainer');
+  const el = document.createElement('div');
+  el.className = 'combo-display';
+  const labels = ['','','Nice!','Great!','Amazing!','Fantastic!','Incredible!'];
+  el.textContent = `${n}连消 ${labels[Math.min(n,6)] || '🌟'}`;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+function showQuote(text) {
+  const container = document.getElementById('gameContainer');
+  const popup = document.createElement('div');
+  popup.className = 'quote-popup';
+  popup.innerHTML = `<div class="quote-emoji">🎃</div><div class="quote-text">${text}</div>`;
+  container.appendChild(popup);
+  setTimeout(() => popup.remove(), 2500);
+}
+
+function updateUI() {
+  document.getElementById('scoreDisplay').textContent = score;
+  if (gameMode === 'endless') {
+    document.getElementById('movesDisplay').textContent = '∞';
+    document.getElementById('movesDisplay').classList.remove('warning');
+  } else {
+    document.getElementById('movesDisplay').textContent = moves;
+    const movesEl = document.getElementById('movesDisplay');
+    if (moves <= 5) movesEl.classList.add('warning'); else movesEl.classList.remove('warning');
+    const pct = Math.min(100, (score / target) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+}
+
+// ====== 道具系统 ======
+function updatePowerupUI() {
+  ['rainbow','bomb','hint','shuffle'].forEach(key => {
+    document.getElementById(`pw-${key}-count`).textContent = powerups[key];
+    const btn = document.getElementById(`pw-${key}`);
+    if (powerups[key] <= 0) btn.classList.add('disabled'); else btn.classList.remove('disabled');
+  });
+}
+
+function activatePowerup(type) {
+  if (powerups[type] <= 0 || isAnimating) return;
+  if (activePowerup === type) { activePowerup = null; document.getElementById(`pw-${type}`).classList.remove('active'); return; }
+  if (activePowerup) document.getElementById(`pw-${activePowerup}`).classList.remove('active');
+  activePowerup = type;
+  document.getElementById(`pw-${type}`).classList.add('active');
+  SFX.click();
+}
+
+async function handlePowerup(r, c) {
+  if (!activePowerup || powerups[activePowerup] <= 0) { activePowerup = null; return; }
+  isAnimating = true;
+  const type = activePowerup;
+  document.getElementById(`pw-${type}`).classList.remove('active');
+  activePowerup = null;
+  powerups[type]--;
+  updatePowerupUI();
+  SFX.powerup();
+
+  if (type === 'rainbow') {
+    const color = (EMOJIS.includes(board[r][c])) ? board[r][c] : EMOJIS[rand(0,EMOJIS.length-1)];
+    const toRemove = [];
+    for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++) if(board[rr][cc]===color) toRemove.push({r:rr,c:cc});
+    if (!toRemove.some(p => p.r === r && p.c === c)) toRemove.push({r,c});
+    toRemove.forEach(({r,c}) => { const cell = getCell(r,c); if(cell) cell.classList.add('matched'); });
+    await sleep(350);
+    toRemove.forEach(({r,c}) => { board[r][c] = null; });
+    score += toRemove.length * 15;
+  } else if (type === 'bomb') {
+    const toRemove = [];
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) { const nr=r+dr,nc=c+dc; if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS) toRemove.push({r:nr,c:nc}); }
+    toRemove.forEach(({r,c}) => { const cell = getCell(r,c); if(cell) cell.classList.add('matched'); });
+    await sleep(350);
+    toRemove.forEach(({r,c}) => { board[r][c] = null; });
+    score += toRemove.length * 12;
+  } else if (type === 'hint') {
+    const hint = findHintMove();
+    if (hint) {
+      SFX.hint();
+      hint.forEach(({r,c}) => { const cell = getCell(r,c); if(cell) cell.classList.add('hint'); });
+      await sleep(1600);
+      hint.forEach(({r,c}) => { const cell = getCell(r,c); if(cell) cell.classList.remove('hint'); });
+    }
+    isAnimating = false;
+    return;
+  } else if (type === 'shuffle') {
+    SFX.shuffle();
+    shuffleBoard();
+    isAnimating = false;
+    return;
+  }
+
+  await dropTiles(); await sleep(150); fillEmpty(); renderBoard(); updateUI();
+  combo = 0; await processMatches(); checkGameStatus(); isAnimating = false;
+}
+
+function showHint() {
+  if (isAnimating) return;
+  const hint = findHintMove();
+  if (!hint) return;
+  SFX.hint();
+  hint.forEach(({r,c}) => { const cell = getCell(r,c); if(cell) cell.classList.add('hint'); });
+  setTimeout(() => { hint.forEach(({r,c}) => { const cell = getCell(r,c); if(cell) cell.classList.remove('hint'); }); }, 1600);
+}
+
+// ====== 游戏流程 ======
+function startGame(mode, lvNum) {
+  gameMode = mode;
+  level = lvNum || 1;
+  score = 0; combo = 0;
+  powerups = { rainbow:1, bomb:1, hint:3, shuffle:1 };
+  gameActive = true;
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('homeBtn').style.display = '';
+  document.getElementById('gameTitle').style.display = '';
+  document.getElementById('gameSubtitle').style.display = '';
+  document.getElementById('infoBar').style.display = '';
+  document.getElementById('progressBar').style.display = gameMode === 'endless' ? 'none' : '';
+  document.getElementById('powerups').style.display = '';
+  document.getElementById('board').style.display = '';
+  document.getElementById('gameBtns').style.display = '';
+
+  SFX.ensure();
+  SFX.startBGM();
+  startLevel();
+}
+
+function startLevel() {
+  if (gameMode === 'endless') {
+    target = Infinity;
+    moves = 999999;
+    score = 0; combo = 0;
+    document.getElementById('levelDisplay').textContent = '∞';
+    document.getElementById('targetDisplay').textContent = '∞';
+  } else {
+    const levelIdx = Math.min(level - 1, LEVELS.length - 1);
+    const lv = LEVELS[levelIdx];
+    target = lv.target;
+    moves = gameMode === 'easy' ? lv.easy : lv.hard;
+    score = 0; combo = 0;
+
+    if (level > 1) {
+      powerups.rainbow = Math.min(powerups.rainbow + 1, 3);
+      powerups.bomb = Math.min(powerups.bomb + 1, 3);
+      powerups.hint = Math.min(powerups.hint + 1, 5);
+      powerups.shuffle = Math.min(powerups.shuffle + 1, 2);
+    }
+
+    document.getElementById('levelDisplay').textContent = level;
+    document.getElementById('targetDisplay').textContent = target;
+  }
+  updatePowerupUI();
+  initBoard(); renderBoard(); updateUI();
+}
+
+function checkGameStatus() {
+  if (gameMode === 'endless') {
+    // 无尽模式：没有可消除组合时游戏结束
+    if (!hasValidMoves()) {
+      gameActive = false;
+      SFX.fail();
+      const container = document.getElementById('gameContainer');
+      const overlay = document.createElement('div');
+      overlay.className = 'level-complete';
+      overlay.id = 'levelCompleteOverlay';
+      overlay.innerHTML = `
+        <h2>♾️ 无尽模式结束</h2>
+        <div class="level-quote">"${WARM_QUOTES[rand(0, WARM_QUOTES.length - 1)]}"</div>
+        <div style="margin-top:8px;color:#888;font-size:.9em">最终得分：${score}</div>
+        <div class="btn-group" style="margin-top:20px">
+          <button class="btn btn-primary" onclick="restartGame()">再来一局</button>
+          <button class="btn btn-secondary" onclick="backToStart()">返回首页</button>
+        </div>
+      `;
+      container.appendChild(overlay);
+    }
+    return;
+  }
+
+  if (score >= target) {
+    gameActive = false;
+    const stars = moves >= 15 ? 3 : moves >= 8 ? 2 : 1;
+    // 保存最佳星级
+    if (!bestStars[level] || stars > bestStars[level]) {
+      bestStars[level] = stars;
+      Storage.setJSON('match_game_data', bestStars);
+    }
+    SFX.win();
+    // 通关南瓜币奖励（根据星级）
+    const levelBonus = stars >= 3 ? 30 : stars >= 2 ? 20 : 10;
+    addPumpkinCoins(levelBonus);
+    const quote = WARM_QUOTES[rand(0, WARM_QUOTES.length - 1)];
+    const container = document.getElementById('gameContainer');
+    const overlay = document.createElement('div');
+    overlay.className = 'level-complete';
+    overlay.id = 'levelCompleteOverlay';
+    overlay.innerHTML = `
+      <h2>🎉 第${level}关 完成！</h2>
+      <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+      <div class="level-quote">"${quote}"</div>
+      <div style="margin-top:8px;color:#888;font-size:.9em">剩余步数：${moves} | 得分：${score}</div>
+      <div style="margin-top:5px;color:#FF9F1C;font-size:.95em;font-weight:bold">🎃 通关奖励：+${levelBonus} 南瓜币</div>
+      <div class="btn-group" style="margin-top:20px">
+        <button class="btn btn-primary" onclick="nextLevel()">下一关 →</button>
+      </div>
+    `;
+    container.appendChild(overlay);
+  } else if (moves <= 0) {
+    gameActive = false;
+    SFX.fail();
+    const funnyFail = [
+      "南瓜哭了，但它不会放弃你 🎃💧",
+      "这局只是热身，对吧？😏",
+      "贝贝：没事没事，再来一局！💪",
+      "据说失败99次就能召唤成功 🤞",
+    ];
+    const container = document.getElementById('gameContainer');
+    const overlay = document.createElement('div');
+    overlay.className = 'level-complete';
+    overlay.id = 'levelCompleteOverlay';
+    overlay.innerHTML = `
+      <h2>💪 别灰心！</h2>
+      <div class="stars">🍂</div>
+      <div class="level-quote">"${funnyFail[rand(0,funnyFail.length-1)]}"</div>
+      <div style="margin-top:8px;color:#888;font-size:.9em">得分：${score} / 目标：${target}</div>
+      <div class="btn-group" style="margin-top:20px">
+        <button class="btn btn-primary" onclick="retryLevel()">再试一次</button>
+        <button class="btn btn-secondary" onclick="restartGame()">重新开始</button>
+      </div>
+    `;
+    container.appendChild(overlay);
+  }
+}
+
+function nextLevel() {
+  const overlay = document.getElementById('levelCompleteOverlay');
+  if (overlay) overlay.remove();
+  level++;
+  gameActive = true;
+  startLevel();
+}
+
+function retryLevel() {
+  const overlay = document.getElementById('levelCompleteOverlay');
+  if (overlay) overlay.remove();
+  gameActive = true;
+  startLevel();
+}
+
+function restartGame() {
+  const overlay = document.getElementById('levelCompleteOverlay');
+  if (overlay) overlay.remove();
+  gameActive = true;
+  startLevel();
+}
+
+// 返回上一页（游戏专区）
+function goToHome() {
+  if (gameActive && !confirm('确定要返回吗？当前对局进度将丢失。')) return;
+  const overlay = document.getElementById('levelCompleteOverlay');
+  if (overlay) overlay.remove();
+  SFX.stopBGM();
+  gameActive = false;
+  history.back();
+}
+
+function backToStart() {
+  if (gameActive && !confirm('确定要返回首页吗？当前对局进度将丢失。')) return;
+  const overlay = document.getElementById('levelCompleteOverlay');
+  if (overlay) overlay.remove();
+  SFX.stopBGM();
+  gameActive = false;
+  document.getElementById('homeBtn').style.display = 'none';
+  document.getElementById('gameTitle').style.display = 'none';
+  document.getElementById('gameSubtitle').style.display = 'none';
+  document.getElementById('infoBar').style.display = 'none';
+  document.getElementById('progressBar').style.display = 'none';
+  document.getElementById('powerups').style.display = 'none';
+  document.getElementById('board').style.display = 'none';
+  document.getElementById('gameBtns').style.display = 'none';
+  renderLevelGrid();
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+// ====== 背景粒子 ======
+(function createParticles() {
+  const emojis = ['🍂','🌻','🌸','✨','🎃'];
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'bg-particle';
+    p.textContent = emojis[rand(0,emojis.length-1)];
+    p.style.left = rand(5,95)+'%'; p.style.top = rand(10,90)+'%';
+    p.style.animationDelay = rand(0,10)+'s'; p.style.animationDuration = rand(10,20)+'s';
+    document.body.appendChild(p);
+  }
+})();
+
+// 初始化关卡概览
+Storage.init();
+loadBestStars();
+loadPumpkinCoins();
+renderLevelGrid();
+
+// 监听storage事件，跨标签页同步南瓜币
+window.addEventListener('storage', function(e) {
+    if (e.key === Storage._k('pumpkin_coins')) {
+        loadPumpkinCoins();
+    }
+});
+</script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>

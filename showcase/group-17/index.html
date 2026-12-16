@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 17 组 · 宿舍抉择玄学小工具</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #1e293b 100%);
+      color: #f8fafc; min-height: 100vh; padding: 28px 20px 72px;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; }
+    .hero { text-align: center; margin-bottom: 26px; }
+    .pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.4);
+      font-size: 12px; font-weight: 700; margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .hero p { color: #cbd5e1; font-size: .95rem; max-width: 720px; margin: 0 auto; line-height: 1.6; }
+    .main-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(15,23,42,0.72); border: 1px solid rgba(167,139,250,0.25);
+      border-radius: 20px; padding: 22px; backdrop-filter: blur(12px);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .t-btn {
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+      color: #e2e8f0; border-radius: 999px; padding: 8px 14px; font-size: .85rem; font-weight: 600; cursor: pointer;
+    }
+    .t-btn.active { background: linear-gradient(135deg, #8b5cf6, #ec4899); border-color: transparent; color: #fff; }
+    .result-box {
+      min-height: 112px; border-radius: 16px; border: 1.5px dashed rgba(244,114,182,0.5);
+      background: rgba(139,92,246,0.12); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 18px; text-align: center; margin-bottom: 16px;
+    }
+    .result-main { font-size: 1.45rem; font-weight: 800; color: #fde68a; }
+    .result-sub { font-size: .85rem; color: #cbd5e1; margin-top: 6px; }
+    .draw-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff;
+      font-size: 1rem; font-weight: 800; cursor: pointer; transition: transform .15s;
+    }
+    .draw-btn:active { transform: scale(0.98); }
+    textarea, input {
+      width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.85); color: #f8fafc; font-size: .88rem;
+    }
+    label { display: block; font-size: .82rem; color: #cbd5e1; margin-top: 12px; font-weight: 600; }
+    .hist-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .hist-row { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px 12px; font-size: .84rem; }
+    .hist-row span.cat { color: #c4b5fd; font-weight: 700; margin-right: 6px; }
+    video { width: 100%; border-radius: 12px; background: #000; border: 1px solid rgba(255,255,255,0.12); }
+    h2 { font-size: 1.1rem; color: #ddd6fe; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="pill">第 17 组 · 趣味随机与校园生活</span>
+    <h1>🔮 宿舍抉择玄学小工具</h1>
+    <p>以“趣味玄学 + 随机算法”解决大学生宿舍高频选择困难（干饭抉择、值日抽签、周末二选一/行程摇号、小组分工与每日运势）。原作品为桌面可执行程序，下方提供完整功能的 Web 在线交互版与桌面端演示录像。</p>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="tabs" id="tabs">
+        <button class="t-btn active" data-tab="food">🍚 干饭抉择</button>
+        <button class="t-btn" data-tab="duty">🧹 值日抽签</button>
+        <button class="t-btn" data-tab="weekend">🎡 周末摇号</button>
+        <button class="t-btn" data-tab="team">👥 小组分工</button>
+        <button class="t-btn" data-tab="fortune">✨ 每日玄学签</button>
+      </div>
+
+      <div class="result-box">
+        <div class="result-main" id="res-main">✨ 点击下方按钮开始玄学抉择</div>
+        <div class="result-sub" id="res-sub">所有抽签结果将自动存入下方历史记录</div>
+      </div>
+
+      <div id="panel-food">
+        <label>干饭候选库（每行一个选项，可自由增删）</label>
+        <textarea id="in-food" rows="5">食堂一楼 隆江猪脚饭
+食堂二楼 石锅拌饭
+食堂二楼 麻辣香锅
+思源广场 潮汕牛肉粿条
+校外外卖 麦当劳麦辣鸡腿堡
+清淡首选 轻食鸡胸肉沙拉</textarea>
+        <button class="draw-btn" style="margin-top:12px" onclick="drawSingle('干饭抉择', 'in-food')">🎲 一键抉择今日吃什么</button>
+      </div>
+
+      <div id="panel-duty" style="display:none">
+        <label>宿舍成员名单（逗号或换行分隔）</label>
+        <input id="in-mates" value="1号床, 2号床, 3号床, 4号床">
+        <label>值日任务清单</label>
+        <input id="in-tasks" value="扫地拖地, 倒垃圾, 清理洗手台, 整理阳台">
+        <button class="draw-btn" style="margin-top:14px" onclick="drawMatch('宿舍值日抽签', 'in-mates', 'in-tasks')">🧹 公平随机分配值日</button>
+      </div>
+
+      <div id="panel-weekend" style="display:none">
+        <label>周末行程候选（每行一项）</label>
+        <textarea id="in-weekend" rows="5">去奶茶店坐坐聊天
+去南澳岛海边吹风看日落
+宿舍集体看一部高分喜剧电影
+去体育馆打羽毛球流汗
+去图书馆抢座开启高效自习
+去市中心密室逃脱或桌游店</textarea>
+        <button class="draw-btn" style="margin-top:12px" onclick="drawSingle('周末行程', 'in-weekend')">🎡 摇号决定周末安排</button>
+      </div>
+
+      <div id="panel-team" style="display:none">
+        <label>小组成员名单</label>
+        <input id="in-team-members" value="成员A, 成员B, 成员C, 成员D">
+        <label>项目任务列表</label>
+        <input id="in-team-jobs" value="数据采集爬虫, 数据清洗与分析, 网页可视化开发, PPT汇报与报告撰写">
+        <button class="draw-btn" style="margin-top:14px" onclick="drawMatch('小组任务分配', 'in-team-members', 'in-team-jobs')">👥 一键随机分派任务</button>
+      </div>
+
+      <div id="panel-fortune" style="display:none">
+        <p style="font-size:.9rem;color:#cbd5e1;margin-bottom:14px">抽取今日宿舍专属玄学运势签，看看今天宜做什么、忌做什么！</p>
+        <button class="draw-btn" onclick="drawFortune()">🔮 抽取今日宿舍玄学运势</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <h2>🎬 桌面端原程序演示视频</h2>
+        <video controls preload="metadata" playsinline src="demo.mp4"></video>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h2 style="margin:0">📜 历史抽签记录</h2>
+          <button onclick="clearHist()" style="background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px">重置记录</button>
+        </div>
+        <div class="hist-list" id="hist-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LS_KEY = 'stu_group17_history';
+const SEED_HISTORY = [{"time": "2026-06-04 20:43:42", "category": "周末行程", "result": "去学校附近景点逛逛、去网吧开黑、去密室逃脱、去看电影", "detail": ""}, {"time": "2026-06-04 20:44:06", "category": "周末二选一", "result": "去奶茶店坐坐聊天", "detail": ""}, {"time": "2026-06-04 20:44:28", "category": "干饭抉择", "result": "食堂二楼 石锅拌饭", "detail": ""}];
+let history = (() => {
+  try {
+    const r = localStorage.getItem(LS_KEY);
+    if (r) return JSON.parse(r);
+  } catch(e) {}
+  return SEED_HISTORY.slice();
+})();
+
+function saveHist() { localStorage.setItem(LS_KEY, JSON.stringify(history)); }
+function nowStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function pushHistory(cat, res, detail) {
+  history.unshift({ time: nowStr(), category: cat, result: res, detail: detail || '' });
+  history = history.slice(0, 30);
+  saveHist(); renderHist();
+}
+function renderHist() {
+  const el = document.getElementById('hist-list');
+  el.innerHTML = history.map(h => `<div class="hist-row"><div><span class="cat">[${h.category}]</span><strong>${h.result}</strong></div><div style="font-size:11px;color:#94a3b8;margin-top:3px">${h.time}${h.detail ? ' · '+h.detail : ''}</div></div>`).join('');
+}
+function animateResult(finalMain, finalSub, cat, detail) {
+  const m = document.getElementById('res-main'), s = document.getElementById('res-sub');
+  let ticks = 0;
+  const spin = ['🎲 玄学推演中...','🔮 命运齿轮转动中...','✨ 正在锁定最佳答案...'];
+  const timer = setInterval(() => {
+    m.textContent = spin[ticks % spin.length];
+    s.textContent = '马上揭晓结果';
+    ticks++;
+    if (ticks >= 6) {
+      clearInterval(timer);
+      m.textContent = finalMain;
+      s.textContent = finalSub;
+      pushHistory(cat, finalMain, detail);
+    }
+  }, 70);
+}
+window.drawSingle = (cat, inputId) => {
+  const opts = document.getElementById(inputId).value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  if (!opts.length) return alert('请先输入候选选项');
+  const pick = opts[Math.floor(Math.random() * opts.length)];
+  animateResult(pick, `命中概率 1/${opts.length} · 天意如此！`, cat, '');
+};
+window.drawMatch = (cat, mId, tId) => {
+  const ms = document.getElementById(mId).value.split(/[,，\n]+/).map(x=>x.trim()).filter(Boolean);
+  const ts = document.getElementById(tId).value.split(/[,，\n]+/).map(x=>x.trim()).filter(Boolean);
+  if (!ms.length || !ts.length) return alert('请填写成员与任务');
+  const shuffled = ts.slice().sort(() => Math.random() - 0.5);
+  const pairs = ms.map((m, i) => `${m} → ${shuffled[i % shuffled.length]}`);
+  animateResult(pairs.join(' ｜ '), '已公平随机配对完成', cat, '');
+};
+window.drawFortune = () => {
+  const fortunes = [
+    ['上上签 · 欧气爆棚', '宜：写代码一遍过、食堂打到最大块排骨；忌：熬夜刷手机'],
+    ['上吉签 · 稳步推进', '宜：和室友拼单奶茶、图书馆抢到靠窗座位；忌：临时改方案'],
+    ['中吉签 · 慢工细活', '宜：整理桌面、认真备份代码；忌：饿着肚子做决定'],
+    ['隐藏彩蛋 · 早睡护发签', '今日宜 23:30 前熄灯休息，明天效率 +100%！']
+  ];
+  const f = fortunes[Math.floor(Math.random() * fortunes.length)];
+  animateResult(f[0], f[1], '每日玄学签', f[1]);
+};
+window.clearHist = () => { history = SEED_HISTORY.slice(); saveHist(); renderHist(); };
+
+document.querySelectorAll('.t-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.t-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  ['food','duty','weekend','team','fortune'].forEach(p => {
+    document.getElementById('panel-'+p).style.display = b.dataset.tab === p ? 'block' : 'none';
+  });
+});
+renderHist();
+</script>
+<script src="../back-bar.js" data-group="第 17 组" defer></script>
+</body>
+</html>

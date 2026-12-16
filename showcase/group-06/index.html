@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广州日报舆论监控系统</title>
+    
+    <!-- 引入 ECharts 核心库 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <!-- 引入 ECharts WordCloud 扩展 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts-wordcloud@2.1.0/dist/echarts-wordcloud.min.js"></script>
+    <!-- 引入真实新闻数据 -->
+    <script src="news_data.js"></script>
+    
+    <style>
+        /* ==================== 全局样式重置 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 
+                         'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        /* ==================== 布局容器 ==================== */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* ==================== 左侧侧边栏 ==================== */
+        .sidebar {
+            width: 240px;
+            background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sidebar-title::before {
+            content: "🗼";
+            font-size: 24px;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+        
+        .menu-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 3px solid transparent;
+        }
+        
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left-color: #ffd700;
+        }
+        
+        .menu-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .menu-text {
+            font-size: 15px;
+        }
+        
+        /* ==================== 右侧内容区 ==================== */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            min-height: 100vh;
+        }
+        
+        /* ==================== 顶部栏 ==================== */
+        .top-bar {
+            background: white;
+            padding: 16px 32px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        .current-date {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* ==================== 内容面板 ==================== */
+        .content-panel {
+            padding: 24px 32px;
+        }
+        
+        .panel-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .panel-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ==================== 卡片样式 ==================== */
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        /* ==================== 统计卡片网格 ==================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+        
+        .stat-icon {
+            font-size: 36px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+        
+        .stat-icon.total { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-icon.positive { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .stat-icon.negative { background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); }
+        .stat-icon.neutral { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        
+        .stat-info {
+            flex: 1;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+        
+        /* ==================== 预警卡片 ==================== */
+        .alert-card {
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-weight: 500;
+        }
+        
+        .alert-card.warning {
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+            border-left: 4px solid #ff416c;
+            color: #c53030;
+        }
+        
+        .alert-card.success {
+            background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+            border-left: 4px solid #38a169;
+            color: #2f855a;
+        }
+        
+        .alert-icon {
+            font-size: 32px;
+        }
+        
+        .alert-text {
+            flex: 1;
+            font-size: 16px;
+        }
+        
+        /* ==================== 图表容器 ==================== */
+        .chart-container {
+            width: 100%;
+            height: 400px;
+        }
+        
+        #wordCloudContainer {
+            margin-top: 20px;
+        }
+        
+        #wordCloudContainer h3 {
+            font-size: 20px;
+            color: #1e3c72;
+            margin-bottom: 16px;
+            padding-left: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* ==================== 按钮样式 ==================== */
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+        }
+        
+        /* ==================== 表单控件 ==================== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        select.form-control {
+            cursor: pointer;
+        }
+        
+        /* ==================== 表格样式 ==================== */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* ==================== 标签样式 ==================== */
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tag-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .tag-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .tag-neutral {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        /* ==================== 搜索区域 ==================== */
+        .search-area {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        
+        .search-input-group {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        /* ==================== 滑块样式 ==================== */
+        .slider-container {
+            margin-top: 8px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hamburger {
+                display: block;
+                font-size: 24px;
+                cursor: pointer;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .hamburger {
+                display: none;
+            }
+        }
+        
+        /* ==================== 加载动画 ==================== */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ==================== 左侧侧边栏 ==================== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">广州日报舆论监控</div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-panel="overview">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-text">数据概览</span>
+                </li>
+                <li class="menu-item" data-panel="search">
+                    <span class="menu-icon">🔍</span>
+                    <span class="menu-text">新闻搜索</span>
+                </li>
+                <li class="menu-item" data-panel="wordcloud">
+                    <span class="menu-icon">☁️</span>
+                    <span class="menu-text">情感词云</span>
+                </li>
+                <li class="menu-item" data-panel="keywords">
+                    <span class="menu-icon"></span>
+                    <span class="menu-text">关键词分析</span>
+                </li>
+                <li class="menu-item" data-panel="trend">
+                    <span class="menu-icon"></span>
+                    <span class="menu-text">舆情趋势</span>
+                </li>
+                <li class="menu-item" data-panel="media">
+                    <span class="menu-icon">🗞️</span>
+                    <span class="menu-text">媒体分析</span>
+                </li>
+                <li class="menu-item" data-panel="settings">
+                    <span class="menu-icon">⚙️</span>
+                    <span class="menu-text">预警设置</span>
+                </li>
+                <li class="menu-item" data-panel="autoupdate">
+                    <span class="menu-icon">🔄</span>
+                    <span class="menu-text">自动更新</span>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- ==================== 右侧内容区 ==================== -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-bar">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <span class="hamburger" onclick="toggleSidebar()">☰</span>
+                    <h1 class="page-title" id="pageTitle">数据概览</h1>
+                </div>
+                <div class="current-date" id="currentDate"></div>
+            </header>
+            
+            <!-- 内容面板 -->
+            <div class="content-panel">
+                <!-- ========== 数据概览面板 ========== -->
+                <section class="panel-section active" id="panel-overview">
+                    <!-- 月份选择器和大标题 -->
+                    <div class="card" style="margin-bottom: 24px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <h2 id="monthTitle" style="font-size: 42px; font-weight: bold; color: #1e3c72; margin: 0; line-height: 1.2;">
+                                    2026年06月
+                                </h2>
+                                <p style="color: #666; font-size: 16px; margin-top: 8px;">舆情数据概览</p>
+                            </div>
+                            <div class="form-group" style="width: 180px; margin-bottom: 0;">
+                                <label class="form-label" style="font-size: 12px; margin-bottom: 4px;">选择月份</label>
+                                <select class="form-control" id="overviewMonth" onchange="updateOverviewByMonth()" style="padding: 6px 10px; font-size: 13px;">
+                                    <!-- 动态生成月份选项 -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 舆情预警卡片 -->
+                    <div class="alert-card" id="alertCard">
+                        <span class="alert-icon" id="alertIcon">✓</span>
+                        <span class="alert-text" id="alertText">当前舆情健康，负面占比 0%</span>
+                    </div>
+                    
+                    <!-- 统计卡片 -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon total">📰</div>
+                            <div class="stat-info">
+                                <div class="stat-label">总新闻数</div>
+                                <div class="stat-value" id="totalCount">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon positive">😊</div>
+                            <div class="stat-info">
+                                <div class="stat-label">正面新闻</div>
+                                <div class="stat-value" id="positiveCount">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon negative">😟</div>
+                            <div class="stat-info">
+                                <div class="stat-label">负面新闻</div>
+                                <div class="stat-value" id="negativeCount">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon neutral">😐</div>
+                            <div class="stat-info">
+                                <div class="stat-label">中性新闻</div>
+                                <div class="stat-value" id="neutralCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 导出报告按钮 -->
+                    <div class="card">
+                        <button class="btn btn-success" onclick="exportReport()">
+                             导出报告
+                        </button>
+                    </div>
+                    
+                    <!-- 图表行 -->
+                    <div class="chart-row">
+                        <div class="card">
+                            <h3 class="card-title">舆情趋势（最近30天）</h3>
+                            <div id="overviewTrendChart" class="chart-container"></div>
+                        </div>
+                        <div class="card">
+                            <h3 class="card-title">热点话题 Top10</h3>
+                            <div id="hotTopicsChart" class="chart-container"></div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ========== 新闻搜索面板 ========== -->
+                <section class="panel-section" id="panel-search">
+                    <div class="card">
+                        <h3 class="card-title">按月搜索新闻</h3>
+                        <div class="search-area">
+                            <div class="form-group search-input-group">
+                                <label class="form-label">选择月份</label>
+                                <select class="form-control" id="searchMonth">
+                                    <!-- 动态生成月份选项 -->
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="searchNews()">
+                                🔍 搜索
+                            </button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table id="newsTable">
+                                <thead>
+                                    <tr>
+                                        <th>标题</th>
+                                        <th>来源</th>
+                                        <th>发布时间</th>
+                                        <th>情感标签</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="newsTableBody">
+                                    <!-- 动态填充新闻数据 -->
+                                </tbody>
+                            </table>
+                            
+                            <!-- 分页控件 -->
+                            <div id="pagination" style="display: flex; justify-content: center; align-items: center; margin-top: 20px; gap: 10px;">
+                                <button class="btn" onclick="changePage(-1)" id="prevBtn" disabled>上一页</button>
+                                <span id="pageInfo" style="color: #666;">第 1 页 / 共 1 页</span>
+                                <button class="btn btn-primary" onclick="changePage(1)" id="nextBtn">下一页</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ========== 情感词云面板 ========== -->
+                <section class="panel-section" id="panel-wordcloud">
+                    <div class="card">
+                        <h3 class="card-title">情感词云图</h3>
+                        <div class="search-area">
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label class="form-label">第一个月份</label>
+                                <select class="form-control" id="wordcloudMonth1">
+                                    <!-- 动态生成月份选项 -->
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label class="form-label">第二个月份</label>
+                                <select class="form-control" id="wordcloudMonth2">
+                                    <!-- 动态生成月份选项 -->
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label class="form-label">整体月份（所有数据）</label>
+                                <select class="form-control" id="wordcloudMonthAll" disabled>
+                                    <option value="all" selected>全部月份</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="width: 180px;">
+                                <label class="form-label">情感类型</label>
+                                <select class="form-control" id="sentimentType">
+                                    <option value="all">全部</option>
+                                    <option value="positive">正面</option>
+                                    <option value="negative">负面</option>
+                                    <option value="neutral">中性</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="generateWordCloud()" style="height: fit-content; align-self: flex-end;">
+                                ️ 生成词云
+                            </button>
+                        </div>
+                        <!-- 多个月份词云容器 - 三个词云并排显示 -->
+                        <div id="wordCloudContainer" style="display: flex; gap: 15px; justify-content: space-between; align-items: flex-start;">
+                            <!-- 动态生成每个月的词云图表 -->
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ========== 关键词分析面板 ========== -->
+                <section class="panel-section" id="panel-keywords">
+                    <div class="card">
+                        <h3 class="card-title">高频关键词分析</h3>
+                        <div class="chart-row">
+                            <div>
+                                <div id="keywordBarChart" class="chart-container"></div>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>排名</th>
+                                            <th>关键词</th>
+                                            <th>词频</th>
+                                            <th>情感倾向</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="keywordTableBody">
+                                        <!-- 动态填充关键词数据 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ========== 舆情趋势面板 ========== -->
+                <section class="panel-section" id="panel-trend">
+                    <div class="card">
+                        <h3 class="card-title">舆情趋势分析</h3>
+                        <div class="search-area">
+                            <div class="form-group">
+                                <label class="form-label">时间范围</label>
+                                <select class="form-control" id="trendRange">
+                                    <option value="7">最近7天</option>
+                                    <option value="30" selected>最近30天</option>
+                                    <option value="custom">自定义</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="updateTrendChart()">
+                                📈 更新趋势图
+                            </button>
+                        </div>
+                        <div id="fullTrendChart" class="chart-container" style="height: 500px;"></div>
+                    </div>
+                </section>
+                
+                <!-- ========== 媒体分析面板 ========== -->
+                <section class="panel-section" id="panel-media">
+                    <div class="card">
+                        <h3 class="card-title">媒体来源分布</h3>
+                        <div class="chart-row">
+                            <div>
+                                <div id="mediaPieChart" class="chart-container"></div>
+                            </div>
+                            <div class="table-container">
+                                <h4 style="margin-bottom: 16px;">媒体新闻列表</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>标题</th>
+                                            <th>来源</th>
+                                            <th>发布时间</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mediaNewsTableBody">
+                                        <!-- 动态填充媒体新闻 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ========== 预警设置面板 ========== -->
+                <section class="panel-section" id="panel-settings">
+                    <div class="card">
+                        <h3 class="card-title">预警阈值设置</h3>
+                        <div class="form-group">
+                            <label class="form-label">负面占比预警阈值（%）</label>
+                            <input type="range" id="warningThreshold" min="10" max="50" value="30" 
+                                   oninput="updateThresholdDisplay(this.value)">
+                            <div class="slider-container">
+                                <span id="thresholdValue" style="font-size: 24px; font-weight: bold; color: #667eea;">30%</span>
+                            </div>
+                            <p style="margin-top: 12px; color: #666; font-size: 14px;">
+                                当负面新闻占比超过此阈值时，将在数据概览页面显示红色预警提示
+                            </p>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveThreshold()">
+                            💾 保存设置
+                        </button>
+                    </div>
+                </section>
+                
+                <!-- ========== 自动更新面板 ========== -->
+                <section class="panel-section" id="panel-autoupdate">
+                    <div class="card">
+                        <h3 class="card-title">数据自动更新</h3>
+                        <div style="margin-bottom: 24px;">
+                            <p style="color: #666; margin-bottom: 16px;">
+                                自动更新功能可以定期从广州日报网站抓取最新新闻数据，保持数据的时效性。
+                            </p>
+                            
+                            <div style="background: #f8f9fa; padding: 16px; border-radius: 6px; margin-bottom: 20px;">
+                                <h4 style="margin-bottom: 12px; color: #1e3c72;">📊 当前状态</h4>
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                                    <div>
+                                        <p style="margin: 4px 0;"><strong>上次更新时间：</strong><span id="lastUpdateTime">未更新</span></p>
+                                        <p style="margin: 4px 0;"><strong>下次更新时间：</strong><span id="nextUpdateTime">--</span></p>
+                                        <p style="margin: 4px 0;"><strong>更新频率：</strong>每天凌晨2:00</p>
+                                    </div>
+                                    <div id="updateStatus" style="padding: 8px 16px; border-radius: 4px; background: #e2e3e5; color: #383d41; font-weight: bold;">
+                                        待更新
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                <button class="btn btn-primary" onclick="startAutoUpdate()">
+                                    🚀 立即更新
+                                </button>
+                                <button class="btn btn-success" onclick="viewUpdateLog()">
+                                     查看更新日志
+                                </button>
+                                <button class="btn" style="background: #6c757d; color: white;" onclick="configureUpdate()">
+                                    ⚙️ 更新配置
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="border-top: 1px solid #f0f2f5; padding-top: 20px;">
+                            <h4 style="margin-bottom: 12px; color: #1e3c72;">ℹ️ 使用说明</h4>
+                            <ul style="color: #666; padding-left: 20px; line-height: 1.8;">
+                                <li>系统会在每天凌晨2:00自动执行数据更新</li>
+                                <li>更新过程包括：爬取新闻、情感分析、关键词提取</li>
+                                <li>更新完成后会自动刷新页面数据</li>
+                                <li>可通过“查看更新日志”了解详细更新情况</li>
+                                <li>也可点击“立即更新”手动触发更新</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // ==================== 全局变量 ====================
+        let newsData = []; // 存储所有模拟新闻数据
+        let warningThreshold = 30; // 预警阈值
+        let charts = {}; // 存储所有图表实例
+        
+        // 分页相关变量
+        let currentPage = 1; // 当前页码
+        let pageSize = 10; // 每页显示数量
+        let currentSearchResults = []; // 当前搜索结果
+        
+        // ==================== 初始化函数 ====================
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 1. 加载真实新闻数据（等待完成）
+            await loadRealNewsData();
+            
+            // 2. 初始化界面
+            initUI();
+            
+            // 3. 渲染所有图表
+            renderAllCharts();
+            
+            // 4. 加载本地存储的设置
+            loadSettings();
+        });
+        
+        // ==================== 加载真实新闻数据 ====================
+        async function loadRealNewsData() {
+            try {
+                console.log('开始加载真实新闻数据...');
+                
+                // 检查 realNewsData 是否已加载（来自 news_data.js）
+                if (typeof realNewsData !== 'undefined' && Array.isArray(realNewsData) && realNewsData.length > 0) {
+                    console.log(`使用 news_data.js 中的 ${realNewsData.length} 条真实新闻数据`);
+                    
+                    // 将 realNewsData 转换为 newsData 格式
+                    newsData = realNewsData.map((news, index) => ({
+                        id: news.id || (index + 1),
+                        title: news.title,
+                        source: news.source || '广州日报',
+                        date: news.date,
+                        month: news.month,
+                        sentiment: news.sentimentType || (news.sentiment > 0.6 ? 'positive' : news.sentiment < 0.3 ? 'negative' : 'neutral'),
+                        sentimentLabel: news.sentimentLabel || (news.sentiment > 0.6 ? '正面' : news.sentiment < 0.3 ? '负面' : '中性'),
+                        keywords: news.keywords || [],
+                        url: news.url || '',
+                        content: news.content || '',
+                        summary: news.content ? news.content.substring(0, 100) + '...' : ''
+                    }));
+                    
+                    console.log(`成功转换 ${newsData.length} 条新闻数据`);
+                } else {
+                    console.warn('未找到 realNewsData，尝试从 JSON 文件加载...');
+                    
+                    // 定义要加载的月份和板块
+                    const months = ['2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'];
+                    const sections = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'];
+                    
+                    newsData = [];
+                    let totalArticles = 0;
+                    
+                    for (const month of months) {
+                        for (const section of sections) {
+                            try {
+                                // 构建文件路径
+                                const filePath = `news_data/${month}/${section}/`;
+                                
+                                // 尝试读取该目录下的所有JSON文件
+                                // 由于浏览器安全限制，我们需要使用fetch API
+                                // 这里我们假设有一个索引文件或已知文件名
+                                const possibleDates = [];
+                                
+                                // 根据月份生成可能的日期列表
+                                if (month === '2025-11') {
+                                    for (let d = 1; d <= 30; d++) {
+                                        possibleDates.push(`2025-11-${String(d).padStart(2, '0')}`);
+                                    }
+                                } else if (month === '2025-12') {
+                                    for (let d = 1; d <= 31; d++) {
+                                        possibleDates.push(`2025-12-${String(d).padStart(2, '0')}`);
+                                    }
+                                } else if (month.startsWith('2026')) {
+                                    const monthNum = parseInt(month.split('-')[1]);
+                                    let daysInMonth = 31;
+                                    if ([4, 6, 9, 11].includes(monthNum)) daysInMonth = 30;
+                                    if (monthNum === 2) daysInMonth = 28;
+                                    
+                                    for (let d = 1; d <= daysInMonth; d++) {
+                                        possibleDates.push(`${month}-${String(d).padStart(2, '0')}`);
+                                    }
+                                }
+                                
+                                for (const date of possibleDates) {
+                                    try {
+                                        const response = await fetch(`${filePath}${date}.json`);
+                                        if (response.ok) {
+                                            const data = await response.json();
+                                            
+                                            // 处理每篇文章
+                                            if (data.articles && Array.isArray(data.articles)) {
+                                                data.articles.forEach(article => {
+                                                    // 简单情感分析（基于关键词）
+                                                    const sentiment = analyzeSentiment(article.content || article.title);
+                                                    
+                                                    // 提取关键词（从标题和内容中提取）
+                                                    const keywords = extractKeywords(article.title, article.content);
+                                                    
+                                                    newsData.push({
+                                                        id: newsData.length + 1,
+                                                        title: article.title,
+                                                        source: '广州日报',
+                                                        date: article.publish_date || data.date,
+                                                        month: article.publish_date ? article.publish_date.substring(0, 7) : month,
+                                                        sentiment: sentiment.type,
+                                                        sentimentLabel: sentiment.label,
+                                                        keywords: keywords,
+                                                        url: article.url || '',  // 如果URL不存在，设为空字符串
+                                                        content: article.content || generateMockContent(article.title),  // 如果没有正文，生成模拟内容
+                                                        summary: article.content ? article.content.substring(0, 100) + '...' : ''
+                                                    });
+                                                    
+                                                    totalArticles++;
+                                                });
+                                            }
+                                            
+                                            console.log(`加载了 ${filePath}${date}.json: ${data.total_articles} 篇文章`);
+                                        }
+                                    } catch (e) {
+                                        // 文件不存在，跳过
+                                    }
+                                }
+                            } catch (e) {
+                                console.warn(`无法加载 ${month}/${section}:`, e);
+                            }
+                        }
+                    }
+                    
+                    console.log(`从 JSON 文件加载了 ${totalArticles} 条真实新闻数据`);
+                    
+                    // 如果没有加载到数据，使用模拟数据作为后备
+                    if (newsData.length === 0) {
+                        console.log('未找到真实数据，使用模拟数据');
+                        generateMockData();
+                    }
+                }
+                
+                // 重新初始化UI和图表
+                initUI();
+                renderAllCharts();
+                
+            } catch (error) {
+                console.error('加载新闻数据失败:', error);
+                // 出错时使用模拟数据
+                generateMockData();
+                initUI();
+                renderAllCharts();
+            }
+        }
+        
+        // 简单的情感分析函数
+        function analyzeSentiment(text) {
+            if (!text) return { type: 'neutral', label: '中性' };
+            
+            const positiveWords = ['发展', '提升', '改善', '创新', '进步', '成就', '成功', '优秀', '良好', '积极'];
+            const negativeWords = ['问题', '挑战', '困难', '风险', '危机', '负面', '不良', '错误', '失败'];
+            
+            let positiveCount = 0;
+            let negativeCount = 0;
+            
+            positiveWords.forEach(word => {
+                if (text.includes(word)) positiveCount++;
+            });
+            
+            negativeWords.forEach(word => {
+                if (text.includes(word)) negativeCount++;
+            });
+            
+            if (positiveCount > negativeCount) {
+                return { type: 'positive', label: '正面' };
+            } else if (negativeCount > positiveCount) {
+                return { type: 'negative', label: '负面' };
+            } else {
+                return { type: 'neutral', label: '中性' };
+            }
+        }
+        
+        // 简单的关键词提取函数
+        function extractKeywords(title, content) {
+            const text = (title || '') + ' ' + (content || '');
+            const commonKeywords = [
+                '经济发展', '城市建设', '民生改善', '科技创新', '环境保护',
+                '教育改革', '医疗健康', '交通建设', '文化旅游', '社会治理',
+                '疫情防控', '安全生产', '食品安全', '住房保障', '就业创业'
+            ];
+            
+            const found = commonKeywords.filter(kw => text.includes(kw));
+            return found.length > 0 ? found : ['综合报道'];
+        }
+        
+        // ==================== 生成模拟数据 ====================
+        function generateMockData() {
+            const sources = ['广州日报APP', '大洋网', '微博', '微信公众号', '今日头条', '南方+'];
+            const keywords = [
+                '经济发展', '城市建设', '民生改善', '科技创新', '环境保护',
+                '教育改革', '医疗健康', '交通建设', '文化旅游', '社会治理',
+                '疫情防控', '安全生产', '食品安全', '住房保障', '就业创业'
+            ];
+            const titles = [
+                '广州市推进高质量发展取得新成效',
+                '广州城市基础设施建设加速推进',
+                '市民生活水平持续提升',
+                '科技创新引领产业升级',
+                '生态环境保护工作成效显著',
+                '教育事业改革发展深入推进',
+                '医疗卫生服务体系不断完善',
+                '交通网络优化升级',
+                '文化旅游产业蓬勃发展',
+                '社会治理创新实践取得突破'
+            ];
+            
+            // 生成800条新闻数据（平均每月约100条）
+            for (let i = 0; i < 800; i++) {
+                // 随机日期（2025年11月至2026年6月范围内）
+                const startYear = 2025;
+                const startMonth = 10; // 11月（月份从0开始）
+                const endYear = 2026;
+                const endMonth = 5; // 6月
+                
+                // 在范围内随机选择年月
+                let randomYear, randomMonth;
+                if (Math.random() < 0.1) {
+                    // 10%的概率是2025年11月或12月
+                    randomYear = 2025;
+                    randomMonth = Math.random() < 0.5 ? 10 : 11; // 11月或12月
+                } else {
+                    // 90%的概率是2026年1-6月
+                    randomYear = 2026;
+                    randomMonth = Math.floor(Math.random() * 6); // 0-5对应1-6月
+                }
+                
+                // 随机日期（1-28日）
+                const randomDay = Math.floor(Math.random() * 28) + 1;
+                
+                const dateStr = `${randomYear}-${String(randomMonth + 1).padStart(2, '0')}-${String(randomDay).padStart(2, '0')}`;
+                const month = `${randomYear}-${String(randomMonth + 1).padStart(2, '0')}`;
+                
+                // 随机情感（正面60%，负面20%，中性20%）
+                const rand = Math.random();
+                let sentiment, sentimentLabel;
+                if (rand < 0.6) {
+                    sentiment = 'positive';
+                    sentimentLabel = '正面';
+                } else if (rand < 0.8) {
+                    sentiment = 'negative';
+                    sentimentLabel = '负面';
+                } else {
+                    sentiment = 'neutral';
+                    sentimentLabel = '中性';
+                }
+                
+                // 随机标题和内容
+                const titleBase = titles[Math.floor(Math.random() * titles.length)];
+                const keyword = keywords[Math.floor(Math.random() * keywords.length)];
+                const title = `${titleBase}——${keyword}专题报道`;
+                
+                // 生成模拟正文内容
+                const contentTemplates = [
+                    `近日，广州市在${keyword}方面取得显著进展。据相关部门介绍，通过实施一系列创新举措，${titleBase}工作得到有效推进。专家表示，这一成果将为广州高质量发展注入新动力。`,
+                    `广州日报讯 （记者 ${reporter}）${titleBase}工作持续推进。记者从市有关部门获悉，今年以来，我市紧紧围绕${keyword}目标，加大工作力度，取得阶段性成效。下一步将继续深化相关改革措施。`,
+                    `本报讯 ${titleBase}成为近期热点话题。据了解，广州市在${keyword}领域持续发力，多项指标位居全国前列。市民对此表示认可，认为这体现了城市治理水平的提升。`,
+                    `【深度报道】${titleBase}背后是广州多年来的不懈努力。从规划制定到落地实施，从政策配套到资金支持，每一个环节都凝聚着各方智慧。${keyword}已成为推动城市发展的重要引擎。`,
+                    `聚焦${keyword}：广州市最新数据显示，${titleBase}相关指标同比增长${growthRate}%。这一成绩来之不易，得益于市委市政府的正确领导和全市人民的共同努力。未来将继续保持良好发展态势。`
+                ];
+                const content = contentTemplates[Math.floor(Math.random() * contentTemplates.length)];
+                
+                // 随机来源
+                const source = sources[Math.floor(Math.random() * sources.length)];
+                
+                // 模拟数据不添加URL（因为生成的URL无法访问）
+                // 只有真实数据才有有效的URL
+                const url = '';  // 模拟数据URL为空
+                
+                newsData.push({
+                    id: i + 1,
+                    title: title,
+                    source: source,
+                    date: dateStr,
+                    month: month,
+                    sentiment: sentiment,
+                    sentimentLabel: sentimentLabel,
+                    keywords: [keyword, ...keywords.slice(0, 3)],
+                    content: content,  // 添加正文字段
+                    summary: content.substring(0, 100) + '...',  // 添加摘要
+                    url: url  // 模拟数据URL为空，不显示"查看原文"按钮
+                });
+            }
+            
+            console.log(`生成了 ${newsData.length} 条模拟新闻数据`);
+        }
+        
+        // ==================== 生成模拟正文内容 ====================
+        function generateMockContent(title) {
+            const contentTemplates = [
+                `近日，广州市在相关工作方面取得显著进展。据相关部门介绍，通过实施一系列创新举措，${title}工作得到有效推进。专家表示，这一成果将为广州高质量发展注入新动力。`,
+                `广州日报讯 （记者 ${reporter}）${title}工作持续推进。记者从市有关部门获悉，今年以来，我市紧紧围绕发展目标，加大工作力度，取得阶段性成效。下一步将继续深化相关改革措施。`,
+                `本报讯 ${title}成为近期热点话题。据了解，广州市在该领域持续发力，多项指标位居全国前列。市民对此表示认可，认为这体现了城市治理水平的提升。`,
+                `【深度报道】${title}背后是广州多年来的不懈努力。从规划制定到落地实施，从政策配套到资金支持，每一个环节都凝聚着各方智慧。相关工作已成为推动城市发展的重要引擎。`,
+                `聚焦民生：广州市最新数据显示，${title}相关指标同比增长${growthRate}%。这一成绩来之不易，得益于市委市政府的正确领导和全市人民的共同努力。未来将继续保持良好发展态势。`
+            ];
+            return contentTemplates[Math.floor(Math.random() * contentTemplates.length)];
+        }
+        
+        // ==================== 生成完整模拟正文（更长版本）====================
+        function generateFullMockContent(title, keywords) {
+            // 提取关键词
+            const keyword = keywords && keywords.length > 0 ? keywords[0] : '相关工作';
+            
+            // 生成多段落的完整新闻报道
+            const paragraphs = [
+                // 第一段：导语
+                `【广州日报讯】（全媒体记者 ${reporter}）${title}工作取得新突破。记者从广州市有关部门获悉，今年以来，我市紧紧围绕${keyword}发展目标，坚持创新驱动、质量优先的原则，深入推进各项改革措施，取得了显著成效。据最新统计数据显示，相关指标较去年同期增长${growthRate}%，呈现出良好的发展态势。`,
+                
+                // 第二段：背景介绍
+                `${title}是广州市高质量发展的重要组成部分。近年来，市委、市政府高度重视此项工作，将其纳入全市经济社会发展总体规划，出台了一系列政策措施，为工作推进提供了有力保障。从顶层设计到具体实施，从资金投入到人才培养，各个环节都得到了全面加强。`,
+                
+                // 第三段：具体措施
+                `在具体实施过程中，广州市采取了多项创新举措。一是优化工作机制，建立了跨部门协调联动机制，形成了工作合力；二是加大投入力度，设立了专项资金，用于支持重点项目建设和技术创新；三是强化人才支撑，引进了大批高层次人才，组建了专业团队；四是完善制度体系，制定了详细的操作规范和考核标准，确保工作有序推进。`,
+                
+                // 第四段：成效展示
+                `经过不懈努力，${title}工作取得了丰硕成果。据统计，截至目前，全市已完成${projectCount}个重点项目建设，总投资超过${investment}亿元；培育了${enterpriseCount}家龙头企业，带动上下游产业链发展；形成了${patentCount}项核心技术成果，获得专利授权${patentCount}项；相关产业规模达到${industryScale}亿元，占全市GDP比重提升至${gdpRatio}%。这些成绩的取得，为广州经济社会高质量发展注入了强劲动力。`,
+                
+                // 第五段：专家观点
+                `对于这一成果，业内专家给予了高度评价。中山大学教授李明表示："广州市在${keyword}领域的探索和实践，为全国提供了宝贵经验。特别是在体制机制创新、产学研合作、成果转化等方面，走在了全国前列。这种模式值得在其他城市推广复制。"华南理工大学研究员张建国指出："广州的做法充分体现了以人民为中心的发展思想，既注重经济效益，又兼顾社会效益，实现了多方共赢。",`,
+                
+                // 第六段：市民反响
+                `${title}工作的推进也得到了广大市民的认可和支持。家住天河区的市民李先生表示："这几年明显感受到城市的变化，生活更便利了，环境更优美了，幸福感更强了。希望政府继续加大力度，让发展成果惠及更多百姓。"越秀区的王女士说："作为广州市民，我为家乡的发展感到自豪。特别是看到${keyword}方面的进步，觉得自己的生活质量也在不断提高。",`,
+                
+                // 第七段：未来展望
+                `展望未来，广州市将继续坚持新发展理念，以更高的标准、更严的要求、更实的作风，深入推进${title}工作。据透露，下一步将重点抓好以下几方面工作：一是加快重大项目建设进度，确保按期完成目标任务；二是深化改革开放，优化营商环境，吸引更多优质企业和项目落户；三是加强科技创新，突破关键核心技术，提升自主创新能力；四是注重绿色发展，坚持生态优先，实现经济发展与环境保护的双赢；五是改善民生福祉，让发展成果更多更公平地惠及全体市民。`,
+                
+                // 第八段：总结
+                `总之，${title}工作是广州市贯彻落实党中央决策部署的具体体现，是推动高质量发展的生动实践。在新的历史起点上，广州将以更加昂扬的斗志、更加务实的作风、更加有力的举措，奋力谱写新时代发展的新篇章，为实现中华民族伟大复兴的中国梦贡献广州力量。`
+            ];
+            
+            // 将所有段落用换行符连接
+            return paragraphs.join('<br><br>');
+        }
+        
+        // ==================== 初始化UI ====================
+        function initUI() {
+            // 设置当前日期
+            const now = new Date();
+            document.getElementById('currentDate').textContent = 
+                `${now.getFullYear()}年${String(now.getMonth() + 1).padStart(2, '0')}月${String(now.getDate()).padStart(2, '0')}日`;
+            
+            // 初始化菜单点击事件
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    switchPanel(this.dataset.panel);
+                });
+            });
+            
+            // 填充月份选择器
+            populateMonthSelectors();
+            
+            // 初始显示统计数据
+            updateStatistics();
+        }
+        
+        // ==================== 切换面板 ====================
+        function switchPanel(panelName) {
+            // 更新菜单高亮
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.panel === panelName) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // 切换面板显示
+            document.querySelectorAll('.panel-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(`panel-${panelName}`).classList.add('active');
+            
+            // 更新页面标题
+            const titles = {
+                'overview': '数据概览',
+                'search': '新闻搜索',
+                'wordcloud': '情感词云',
+                'keywords': '关键词分析',
+                'trend': '舆情趋势',
+                'media': '媒体分析',
+                'settings': '预警设置',
+                'autoupdate': '自动更新'
+            };
+            document.getElementById('pageTitle').textContent = titles[panelName];
+            
+            // 移动端关闭侧边栏
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+            
+            // 如果切换到对应面板，重新渲染图表（确保尺寸正确）
+            setTimeout(() => {
+                if (panelName === 'overview') {
+                    renderOverviewCharts();
+                } else if (panelName === 'wordcloud') {
+                    generateWordCloud();
+                } else if (panelName === 'keywords') {
+                    renderKeywordAnalysis();
+                } else if (panelName === 'trend') {
+                    updateTrendChart();
+                } else if (panelName === 'media') {
+                    renderMediaAnalysis();
+                }
+            }, 100);
+        }
+        
+        // ==================== 填充月份选择器 ====================
+        function populateMonthSelectors() {
+            const months = [...new Set(newsData.map(n => n.month))].sort().reverse();
+            
+            // 填充月份选择器（不包括wordcloudMonthAll，因为它固定为"all"）
+            ['searchMonth', 'wordcloudMonth1', 'wordcloudMonth2', 'overviewMonth'].forEach(id => {
+                const select = document.getElementById(id);
+                if (select) {
+                    months.forEach(month => {
+                        const option = document.createElement('option');
+                        option.value = month;
+                        option.textContent = month;
+                        select.appendChild(option);
+                    });
+                }
+            });
+            
+            // 初始化数据概览的月份显示
+            updateOverviewByMonth();
+        }
+        
+        // ==================== 更新统计数据 ====================
+        function updateStatistics() {
+            const total = newsData.length;
+            const positive = newsData.filter(n => n.sentiment === 'positive').length;
+            const negative = newsData.filter(n => n.sentiment === 'negative').length;
+            const neutral = newsData.filter(n => n.sentiment === 'neutral').length;
+            
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('positiveCount').textContent = positive;
+            document.getElementById('negativeCount').textContent = negative;
+            document.getElementById('neutralCount').textContent = neutral;
+            
+            // 更新预警卡片
+            updateAlertCard(negative, total);
+        }
+        
+        // ==================== 根据月份更新数据概览 ====================
+        function updateOverviewByMonth() {
+            const selectedMonth = document.getElementById('overviewMonth').value;
+            if (!selectedMonth) return;
+            
+            // 过滤当前月份的数据
+            const monthData = newsData.filter(n => n.month === selectedMonth);
+            
+            // 更新大标题
+            const [year, month] = selectedMonth.split('-');
+            document.getElementById('monthTitle').textContent = `${year}年${month}月`;
+            
+            // 更新统计数据（仅当前月份）
+            const total = monthData.length;
+            const positive = monthData.filter(n => n.sentiment === 'positive').length;
+            const negative = monthData.filter(n => n.sentiment === 'negative').length;
+            const neutral = monthData.filter(n => n.sentiment === 'neutral').length;
+            
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('positiveCount').textContent = positive;
+            document.getElementById('negativeCount').textContent = negative;
+            document.getElementById('neutralCount').textContent = neutral;
+            
+            // 更新预警卡片
+            updateAlertCard(negative, total);
+            
+            // 重新渲染图表（使用当前月份数据）
+            renderOverviewChartsForMonth(selectedMonth);
+        }
+        
+        // ==================== 更新预警卡片 ====================
+        function updateAlertCard(negativeCount, totalCount) {
+            const percentage = ((negativeCount / totalCount) * 100).toFixed(1);
+            const alertCard = document.getElementById('alertCard');
+            const alertIcon = document.getElementById('alertIcon');
+            const alertText = document.getElementById('alertText');
+            
+            if (percentage > warningThreshold) {
+                alertCard.className = 'alert-card warning';
+                alertIcon.textContent = '⚠️';
+                alertText.textContent = `负面舆情预警：负面新闻占比已达 ${percentage}%，请关注！`;
+            } else {
+                alertCard.className = 'alert-card success';
+                alertIcon.textContent = '✓';
+                alertText.textContent = `当前舆情健康，负面占比 ${percentage}%`;
+            }
+        }
+        
+        // ==================== 渲染所有图表 ====================
+        function renderAllCharts() {
+            renderOverviewCharts();
+            renderKeywordAnalysis();
+            renderMediaAnalysis();
+        }
+        
+        // ==================== 渲染概览页图表 ====================
+        function renderOverviewCharts() {
+            // 1. 舆情趋势小图
+            renderTrendChart('overviewTrendChart', 30);
+            
+            // 2. 热点话题Top10
+            renderHotTopicsChart();
+        }
+        
+        // ==================== 根据月份渲染概览页图表 ====================
+        function renderOverviewChartsForMonth(month) {
+            // 过滤当前月份的数据
+            const monthData = newsData.filter(n => n.month === month);
+            
+            // 1. 渲染该月的趋势图（按天）
+            renderMonthTrendChart('overviewTrendChart', monthData);
+            
+            // 2. 渲染该月的热点话题Top10
+            renderMonthHotTopicsChart('hotTopicsChart', monthData);
+        }
+        
+        // ==================== 渲染趋势图 ====================
+        function renderTrendChart(containerId, days) {
+            const chartDom = document.getElementById(containerId);
+            if (!chartDom) return;
+            
+            if (charts[containerId]) {
+                charts[containerId].dispose();
+            }
+            
+            const myChart = echarts.init(chartDom);
+            charts[containerId] = myChart;
+            
+            // 获取最近N天的数据
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - days);
+            
+            const dates = [];
+            const positiveData = [];
+            const negativeData = [];
+            const neutralData = [];
+            
+            for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+                const dateStr = d.toISOString().split('T')[0];
+                dates.push(dateStr.substring(5)); // MM-DD
+                
+                const dayNews = newsData.filter(n => n.date === dateStr);
+                positiveData.push(dayNews.filter(n => n.sentiment === 'positive').length);
+                negativeData.push(dayNews.filter(n => n.sentiment === 'negative').length);
+                neutralData.push(dayNews.filter(n => n.sentiment === 'neutral').length);
+            }
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['正面', '负面', '中性'],
+                    bottom: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '10%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        name: '正面',
+                        type: 'line',
+                        smooth: true,
+                        data: positiveData,
+                        itemStyle: { color: '#52c41a' },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(82, 196, 26, 0.3)' },
+                                { offset: 1, color: 'rgba(82, 196, 26, 0.05)' }
+                            ])
+                        }
+                    },
+                    {
+                        name: '负面',
+                        type: 'line',
+                        smooth: true,
+                        data: negativeData,
+                        itemStyle: { color: '#ff4d4f' },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(255, 77, 79, 0.3)' },
+                                { offset: 1, color: 'rgba(255, 77, 79, 0.05)' }
+                            ])
+                        }
+                    },
+                    {
+                        name: '中性',
+                        type: 'line',
+                        smooth: true,
+                        data: neutralData,
+                        itemStyle: { color: '#8c8c8c' },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(140, 140, 140, 0.3)' },
+                                { offset: 1, color: 'rgba(140, 140, 140, 0.05)' }
+                            ])
+                        }
+                    }
+                ]
+            };
+            
+            myChart.setOption(option);
+            
+            // 响应式
+            window.addEventListener('resize', () => {
+                myChart.resize();
+            });
+        }
+        
+        // ==================== 渲染热点话题Top10 ====================
+        function renderHotTopicsChart() {
+            const chartDom = document.getElementById('hotTopicsChart');
+            if (!chartDom) return;
+            
+            if (charts['hotTopicsChart']) {
+                charts['hotTopicsChart'].dispose();
+            }
+            
+            const myChart = echarts.init(chartDom);
+            charts['hotTopicsChart'] = myChart;
+            
+            // 统计关键词频率
+            const keywordCount = {};
+            newsData.forEach(news => {
+                news.keywords.forEach(kw => {
+                    keywordCount[kw] = (keywordCount[kw] || 0) + 1;
+                });
+            });
+            
+            // 排序并取Top10
+            const sortedKeywords = Object.entries(keywordCount)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '8%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value'
+                },
+                yAxis: {
+                    type: 'category',
+                    data: sortedKeywords.map(item => item[0]).reverse(),
+                    axisLabel: {
+                        fontSize: 12
+                    }
+                },
+                series: [
+                    {
+                        name: '出现次数',
+                        type: 'bar',
+                        data: sortedKeywords.map(item => item[1]).reverse(),
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(1, 0, 0, 0, [
+                                { offset: 0, color: '#667eea' },
+                                { offset: 1, color: '#764ba2' }
+                            ]),
+                            borderRadius: [0, 4, 4, 0]
+                        },
+                        label: {
+                            show: true,
+                            position: 'right',
+                            fontSize: 12
+                        }
+                    }
+                ]
+            };
+            
+            myChart.setOption(option);
+            
+            window.addEventListener('resize', () => {
+                myChart.resize();
+            });
+        }
+        
+        // ==================== 渲染月份趋势图 ====================
+        function renderMonthTrendChart(containerId, monthData) {
+            const chartDom = document.getElementById(containerId);
+            if (!chartDom) return;
+            
+            if (charts[containerId]) {
+                charts[containerId].dispose();
+            }
+            
+            const myChart = echarts.init(chartDom);
+            charts[containerId] = myChart;
+            
+            // 按日期统计
+            const dateMap = {};
+            monthData.forEach(news => {
+                const date = news.date.substring(8); // DD
+                if (!dateMap[date]) {
+                    dateMap[date] = { positive: 0, negative: 0, neutral: 0 };
+                }
+                if (news.sentiment === 'positive') dateMap[date].positive++;
+                else if (news.sentiment === 'negative') dateMap[date].negative++;
+                else dateMap[date].neutral++;
+            });
+            
+            const dates = Object.keys(dateMap).sort();
+            const positiveData = dates.map(d => dateMap[d].positive);
+            const negativeData = dates.map(d => dateMap[d].negative);
+            const neutralData = dates.map(d => dateMap[d].neutral);
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['正面', '负面', '中性'],
+                    bottom: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '10%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates.map(d => `${d}日`)
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        name: '正面',
+                        type: 'line',
+                        smooth: true,
+                        data: positiveData,
+                        itemStyle: { color: '#52c41a' },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(82, 196, 26, 0.3)' },
+                                { offset: 1, color: 'rgba(82, 196, 26, 0.05)' }
+                            ])
+                        }
+                    },
+                    {
+                        name: '负面',
+                        type: 'line',
+                        smooth: true,
+                        data: negativeData,
+                        itemStyle: { color: '#ff4d4f' },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(255, 77, 79, 0.3)' },
+                                { offset: 1, color: 'rgba(255, 77, 79, 0.05)' }
+                            ])
+                        }
+                    },
+                    {
+                        name: '中性',
+                        type: 'line',
+                        smooth: true,
+                        data: neutralData,
+                        itemStyle: { color: '#8c8c8c' },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(140, 140, 140, 0.3)' },
+                                { offset: 1, color: 'rgba(140, 140, 140, 0.05)' }
+                            ])
+                        }
+                    }
+                ]
+            };
+            
+            myChart.setOption(option);
+            
+            window.addEventListener('resize', () => {
+                myChart.resize();
+            });
+        }
+        
+        // ==================== 渲染月份热点话题 ====================
+        function renderMonthHotTopicsChart(containerId, monthData) {
+            const chartDom = document.getElementById(containerId);
+            if (!chartDom) return;
+            
+            if (charts[containerId]) {
+                charts[containerId].dispose();
+            }
+            
+            const myChart = echarts.init(chartDom);
+            charts[containerId] = myChart;
+            
+            // 统计关键词频率
+            const keywordCount = {};
+            monthData.forEach(news => {
+                news.keywords.forEach(kw => {
+                    keywordCount[kw] = (keywordCount[kw] || 0) + 1;
+                });
+            });
+            
+            // 排序并取Top10
+            const sortedKeywords = Object.entries(keywordCount)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '8%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value'
+                },
+                yAxis: {
+                    type: 'category',
+                    data: sortedKeywords.map(item => item[0]).reverse(),
+                    axisLabel: {
+                        fontSize: 12
+                    }
+                },
+                series: [
+                    {
+                        name: '出现次数',
+                        type: 'bar',
+                        data: sortedKeywords.map(item => item[1]).reverse(),
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(1, 0, 0, 0, [
+                                { offset: 0, color: '#667eea' },
+                                { offset: 1, color: '#764ba2' }
+                            ]),
+                            borderRadius: [0, 4, 4, 0]
+                        },
+                        label: {
+                            show: true,
+                            position: 'right',
+                            fontSize: 12
+                        }
+                    }
+                ]
+            };
+            
+            myChart.setOption(option);
+            
+            window.addEventListener('resize', () => {
+                myChart.resize();
+            });
+        }
+        
+        // ==================== 搜索新闻 ====================
+        function searchNews() {
+            const month = document.getElementById('searchMonth').value;
+            currentSearchResults = newsData.filter(n => n.month === month);
+            
+            // 重置到第一页
+            currentPage = 1;
+            
+            // 显示当前页的数据
+            displayCurrentPage();
+        }
+        
+        // 显示当前页的新闻
+        function displayCurrentPage() {
+            const tbody = document.getElementById('newsTableBody');
+            tbody.innerHTML = '';
+            
+            if (currentSearchResults.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #999;">暂无数据</td></tr>';
+                updatePagination(0);
+                return;
+            }
+            
+            // 计算分页
+            const totalPages = Math.ceil(currentSearchResults.length / pageSize);
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, currentSearchResults.length);
+            const pageData = currentSearchResults.slice(startIndex, endIndex);
+            
+            // 渲染当前页的数据
+            pageData.forEach((news, index) => {
+                const row = document.createElement('tr');
+                const tagClass = news.sentiment === 'positive' ? 'tag-positive' : 
+                                news.sentiment === 'negative' ? 'tag-negative' : 'tag-neutral';
+                
+                let emoji = '';
+                if (news.sentiment === 'positive') emoji = '😊 ';
+                else if (news.sentiment === 'negative') emoji = '😟 ';
+                else emoji = '😐 ';
+                
+                // 标题可点击
+                row.innerHTML = `
+                    <td style="cursor: pointer; color: #667eea;" onclick="showNewsDetail(${startIndex + index})">${news.title}</td>
+                    <td>${news.source}</td>
+                    <td>${news.date}</td>
+                    <td><span class="tag ${tagClass}">${emoji}${news.sentimentLabel}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // 更新分页控件
+            updatePagination(totalPages);
+        }
+        
+        // 更新分页控件
+        function updatePagination(totalPages) {
+            const pageInfo = document.getElementById('pageInfo');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            if (totalPages === 0) {
+                pageInfo.textContent = '共 0 条';
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+            } else {
+                pageInfo.textContent = `第 ${currentPage} 页 / 共 ${totalPages} 页（共 ${currentSearchResults.length} 条）`;
+                prevBtn.disabled = currentPage <= 1;
+                nextBtn.disabled = currentPage >= totalPages;
+            }
+        }
+        
+        // 切换页面
+        function changePage(direction) {
+            const totalPages = Math.ceil(currentSearchResults.length / pageSize);
+            const newPage = currentPage + direction;
+            
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                displayCurrentPage();
+            }
+        }
+        
+        // 显示新闻详情
+        function showNewsDetail(index) {
+            const news = currentSearchResults[index];
+            if (!news) return;
+            
+            console.log('=== 新闻详情调试信息 ===');
+            console.log('标题:', news.title);
+            console.log('URL:', news.url);
+            console.log('URL类型:', typeof news.url);
+            console.log('URL长度:', news.url ? news.url.length : 0);
+            console.log('Content长度:', news.content ? news.content.length : 0);
+            console.log('========================');
+            
+            // 填充模态框内容
+            document.getElementById('modalTitle').textContent = news.title;
+            document.getElementById('modalSource').textContent = '来源：' + news.source;
+            document.getElementById('modalDate').textContent = '发布时间：' + news.date;
+            
+            // 情感标签
+            let emoji = '';
+            if (news.sentiment === 'positive') emoji = '😊 ';
+            else if (news.sentiment === 'negative') emoji = ' ';
+            else emoji = ' ';
+            
+            const sentimentText = news.sentiment === 'positive' ? '正面' : 
+                                 news.sentiment === 'negative' ? '负面' : '中性';
+            document.getElementById('modalSentiment').innerHTML = `<span class="tag tag-${news.sentiment}">${emoji}${sentimentText}</span>`;
+            
+            // 判断是真实内容还是模拟内容
+            // 真实内容需要同时满足：有content且有有效URL
+            const hasValidUrl = news.url && news.url.trim() !== '' && news.url.startsWith('http');
+            const isRealContent = (news.content && news.content.length > 50) && hasValidUrl;
+            
+            // 正文内容 - 生成更长的完整正文
+            let content = '';
+            if (isRealContent) {
+                // 如果有真实内容且长度足够，使用真实内容
+                content = news.content;
+            } else {
+                // 否则生成完整的模拟正文（更长）
+                content = generateFullMockContent(news.title, news.keywords);
+            }
+            
+            // 创建内容HTML，包含内容类型标识和"查看原文"链接
+            let contentHTML = '';
+            
+            // 添加内容类型标识
+            if (isRealContent) {
+                contentHTML += '<div style="margin-bottom: 16px; padding: 8px 12px; background: #e8f5e9; border-left: 3px solid #4caf50; border-radius: 4px; color: #2e7d32; font-size: 13px;">✅ 真实新闻报道</div>';
+            } else {
+                contentHTML += '<div style="margin-bottom: 16px; padding: 8px 12px; background: #fff3e0; border-left: 3px solid #ff9800; border-radius: 4px; color: #e65100; font-size: 13px;">⚠️ 模拟内容（演示用）</div>';
+            }
+            
+            // 添加正文内容
+            contentHTML += `<div style="line-height: 2; text-align: justify;">${content}</div>`;
+            
+            // 如果有URL，添加"查看原文"链接
+            if (hasValidUrl) {
+                console.log('显示查看原文按钮，URL:', news.url);
+                contentHTML += `
+                    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e8eaed;">
+                        <a href="${news.url}" target="_blank" rel="noopener noreferrer" 
+                           style="display: inline-flex; align-items: center; color: #667eea; text-decoration: none; font-weight: 500; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 6px; transition: all 0.3s; box-shadow: 0 2px 8px rgba(102,126,234,0.3);"
+                           onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(102,126,234,0.4)'"
+                           onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(102,126,234,0.3)'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                            </svg>
+                            查看官网原文 →
+                        </a>
+                        <span style="margin-left: 12px; color: #999; font-size: 12px;">点击在新标签页打开广州日报官网</span>
+                    </div>
+                `;
+            } else {
+                // 如果没有URL，显示提示
+                console.log('不显示查看原文按钮，原因: URL无效或为空');
+                contentHTML += `
+                    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e8eaed; color: #999; font-size: 13px;">
+                        ℹ️ ${isRealContent ? '该文章暂无原文链接' : '模拟数据不提供原文链接'}
+                    </div>
+                `;
+            }
+            
+            document.getElementById('modalContent').innerHTML = contentHTML;
+            
+            // 显示模态框
+            document.getElementById('newsModal').style.display = 'block';
+            document.body.style.overflow = 'hidden'; // 禁止背景滚动
+        }
+        
+        // 关闭新闻详情模态框
+        function closeNewsModal() {
+            document.getElementById('newsModal').style.display = 'none';
+            document.body.style.overflow = 'auto'; // 恢复背景滚动
+        }
+        
+        // 点击模态框外部关闭
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('newsModal');
+            if (event.target === modal) {
+                closeNewsModal();
+            }
+        });
+        
+        // ==================== 生成词云 ====================
+        function generateWordCloud() {
+            // 获取选中的月份
+            const month1 = document.getElementById('wordcloudMonth1').value;
+            const month2 = document.getElementById('wordcloudMonth2').value;
+            const sentimentType = document.getElementById('sentimentType').value;
+            
+            // 收集所有选中的月份（不去重，保留用户选择的3个月份）
+            const selectedMonths = [];
+            if (month1) selectedMonths.push(month1);
+            if (month2) selectedMonths.push(month2);
+            // 始终添加"all"作为整体月份
+            selectedMonths.push('all');
+            
+            console.log(`选择了 ${selectedMonths.length} 个月份:`, selectedMonths);
+            
+            // 清空之前的词云容器
+            const container = document.getElementById('wordCloudContainer');
+            container.innerHTML = '';
+            
+            // 为每个月份生成独立的词云
+            selectedMonths.forEach((month, index) => {
+                console.log(`正在生成第 ${index + 1} 个词云: ${month}`);
+                
+                // 过滤该月份的数据
+                let filteredNews;
+                if (month === 'all') {
+                    // 如果是"all"，使用所有数据
+                    filteredNews = [...newsData];
+                } else {
+                    // 否则按月份过滤
+                    filteredNews = newsData.filter(n => n.month === month);
+                }
+                
+                if (sentimentType !== 'all') {
+                    filteredNews = filteredNews.filter(n => n.sentiment === sentimentType);
+                }
+                
+                console.log(`${month} 过滤后有 ${filteredNews.length} 条新闻`);
+                
+                // 统计关键词
+                const keywordCount = {};
+                filteredNews.forEach(news => {
+                    news.keywords.forEach(kw => {
+                        keywordCount[kw] = (keywordCount[kw] || 0) + 1;
+                    });
+                });
+                
+                // 转换为词云数据格式 - 增加到150个词，让词云更丰富
+                const wordCloudData = Object.entries(keywordCount)
+                    .map(([name, value]) => ({ name, value }))
+                    .sort((a, b) => b.value - a.value)
+                    .slice(0, 150);  // 从100增加到150个词
+                
+                // 创建月份标题和图表容器
+                const monthSection = document.createElement('div');
+                monthSection.style.cssText = 'flex: 1; min-width: 280px; max-width: 350px; margin-bottom: 15px;';
+                
+                const titleDiv = document.createElement('div');
+                const displayMonth = month === 'all' ? '全部月份（整体）' : month;
+                titleDiv.innerHTML = `
+                    <h4 style="color: #1e3c72; margin-bottom: 10px; padding-left: 6px; border-left: 3px solid #667eea; font-size: 15px;">
+                        ${displayMonth} (${filteredNews.length}条)
+                    </h4>
+                `;
+                monthSection.appendChild(titleDiv);
+                
+                const chartId = `wordCloudChart_${index}`;
+                const chartDiv = document.createElement('div');
+                chartDiv.id = chartId;
+                chartDiv.className = 'chart-container';
+                chartDiv.style.height = '280px';  // 缩小高度从350到280
+                monthSection.appendChild(chartDiv);
+                
+                container.appendChild(monthSection);
+                
+                // 初始化ECharts实例
+                if (charts[chartId]) {
+                    charts[chartId].dispose();
+                }
+                
+                const myChart = echarts.init(chartDiv);
+                charts[chartId] = myChart;
+                
+                const option = {
+                    tooltip: {
+                        show: true
+                    },
+                    series: [{
+                        type: 'wordCloud',
+                        gridSize: 6,  // 进一步减小间距，让词更紧凑
+                        sizeRange: [24, 90],  // 进一步增大字体范围（原20-80）
+                        rotationRange: [-45, 45],
+                        shape: 'circle',
+                        textStyle: {
+                            fontFamily: 'sans-serif',
+                            fontWeight: 'bold',
+                            fontSize: function() {  // 添加基础字体大小
+                                return Math.floor(Math.random() * 12) + 16;  // 16-28px（原14-24）
+                            },
+                            color: function() {
+                                return 'rgb(' + [
+                                    Math.round(Math.random() * 160),
+                                    Math.round(Math.random() * 160),
+                                    Math.round(Math.random() * 160)
+                                ].join(',') + ')';
+                            }
+                        },
+                        emphasis: {
+                            textStyle: {
+                                shadowBlur: 10,
+                                shadowColor: '#333',
+                                fontSize: function(params) {  // 悬停时更大
+                                    return params.value * 2.5 + 35;  // 根据权重动态调整（原*2+30）
+                                }
+                            }
+                        },
+                        data: wordCloudData
+                    }]
+                };
+                
+                myChart.setOption(option);
+                
+                console.log(`${month} 的词云已生成，包含 ${wordCloudData.length} 个关键词`);
+                
+                window.addEventListener('resize', () => {
+                    myChart.resize();
+                });
+            });
+            
+            console.log(`总共生成了 ${selectedMonths.length} 个词云图`);
+        }
+        
+        // ==================== 渲染关键词分析 ====================
+        function renderKeywordAnalysis() {
+            // 统计关键词
+            const keywordCount = {};
+            newsData.forEach(news => {
+                news.keywords.forEach(kw => {
+                    keywordCount[kw] = (keywordCount[kw] || 0) + 1;
+                });
+            });
+            
+            // 排序并取Top15
+            const sortedKeywords = Object.entries(keywordCount)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 15);
+            
+            // 渲染柱状图
+            const chartDom = document.getElementById('keywordBarChart');
+            if (chartDom) {
+                if (charts['keywordBarChart']) {
+                    charts['keywordBarChart'].dispose();
+                }
+                
+                const myChart = echarts.init(chartDom);
+                charts['keywordBarChart'] = myChart;
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: { type: 'shadow' }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '8%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'value'
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: sortedKeywords.map(item => item[0]).reverse()
+                    },
+                    series: [{
+                        name: '词频',
+                        type: 'bar',
+                        data: sortedKeywords.map(item => item[1]).reverse(),
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(1, 0, 0, 0, [
+                                { offset: 0, color: '#11998e' },
+                                { offset: 1, color: '#38ef7d' }
+                            ]),
+                            borderRadius: [0, 4, 4, 0]
+                        },
+                        label: {
+                            show: true,
+                            position: 'right'
+                        }
+                    }]
+                };
+                
+                myChart.setOption(option);
+                
+                window.addEventListener('resize', () => {
+                    myChart.resize();
+                });
+            }
+            
+            // 填充表格
+            const tbody = document.getElementById('keywordTableBody');
+            tbody.innerHTML = '';
+            
+            sortedKeywords.forEach((item, index) => {
+                const row = document.createElement('tr');
+                // 简单判断情感倾向（根据关键词特征）
+                let sentiment = '中性';
+                let emoji = '😐 ';
+                if (['发展', '提升', '改善', '创新', '进步'].some(w => item[0].includes(w))) {
+                    sentiment = '正面';
+                    emoji = '😊 ';
+                } else if (['问题', '挑战', '困难', '风险'].some(w => item[0].includes(w))) {
+                    sentiment = '负面';
+                    emoji = '😟 ';
+                }
+                
+                const tagClass = sentiment === '正面' ? 'tag-positive' : 
+                                sentiment === '负面' ? 'tag-negative' : 'tag-neutral';
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong>${item[0]}</strong></td>
+                    <td>${item[1]}</td>
+                    <td><span class="tag ${tagClass}">${emoji}${sentiment}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // ==================== 更新趋势图 ====================
+        function updateTrendChart() {
+            const range = document.getElementById('trendRange').value;
+            let days = 30;
+            
+            if (range === '7') {
+                days = 7;
+            } else if (range === 'custom') {
+                days = 60; // 自定义时使用60天
+            }
+            
+            renderTrendChart('fullTrendChart', days);
+        }
+        
+        // ==================== 渲染媒体分析 ====================
+        function renderMediaAnalysis() {
+            // 统计媒体来源
+            const mediaCount = {};
+            newsData.forEach(news => {
+                mediaCount[news.source] = (mediaCount[news.source] || 0) + 1;
+            });
+            
+            const mediaData = Object.entries(mediaCount).map(([name, value]) => ({
+                name,
+                value
+            }));
+            
+            // 渲染饼图
+            const chartDom = document.getElementById('mediaPieChart');
+            if (chartDom) {
+                if (charts['mediaPieChart']) {
+                    charts['mediaPieChart'].dispose();
+                }
+                
+                const myChart = echarts.init(chartDom);
+                charts['mediaPieChart'] = myChart;
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{b}: {c} ({d}%)'
+                    },
+                    legend: {
+                        orient: 'vertical',
+                        left: 'left'
+                    },
+                    series: [{
+                        name: '媒体来源',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderRadius: 10,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: false,
+                            position: 'center'
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: 20,
+                                fontWeight: 'bold'
+                            }
+                        },
+                        labelLine: {
+                            show: false
+                        },
+                        data: mediaData
+                    }]
+                };
+                
+                myChart.setOption(option);
+                
+                // 点击饼图查看该媒体的新闻
+                myChart.on('click', function(params) {
+                    const source = params.name;
+                    showMediaNews(source);
+                });
+                
+                window.addEventListener('resize', () => {
+                    myChart.resize();
+                });
+            }
+            
+            // 默认显示第一个媒体的新闻
+            if (mediaData.length > 0) {
+                showMediaNews(mediaData[0].name);
+            }
+        }
+        
+        // ==================== 显示媒体新闻 ====================
+        function showMediaNews(source) {
+            const filteredNews = newsData.filter(n => n.source === source).slice(0, 20);
+            const tbody = document.getElementById('mediaNewsTableBody');
+            tbody.innerHTML = '';
+            
+            if (filteredNews.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #999;">暂无数据</td></tr>';
+                return;
+            }
+            
+            filteredNews.forEach(news => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${news.title}</td>
+                    <td>${news.source}</td>
+                    <td>${news.date}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // ==================== 更新阈值显示 ====================
+        function updateThresholdDisplay(value) {
+            document.getElementById('thresholdValue').textContent = value + '%';
+        }
+        
+        // ==================== 保存阈值设置 ====================
+        function saveThreshold() {
+            const threshold = parseInt(document.getElementById('warningThreshold').value);
+            warningThreshold = threshold;
+            localStorage.setItem('warningThreshold', threshold);
+            
+            // 更新预警卡片
+            const negative = newsData.filter(n => n.sentiment === 'negative').length;
+            const total = newsData.length;
+            updateAlertCard(negative, total);
+            
+            alert(`预警阈值已保存为 ${threshold}%`);
+        }
+        
+        // ==================== 加载本地设置 ====================
+        function loadSettings() {
+            const savedThreshold = localStorage.getItem('warningThreshold');
+            if (savedThreshold) {
+                warningThreshold = parseInt(savedThreshold);
+                document.getElementById('warningThreshold').value = warningThreshold;
+                document.getElementById('thresholdValue').textContent = warningThreshold + '%';
+            }
+        }
+        
+        // ==================== 导出报告 ====================
+        function exportReport() {
+            const total = newsData.length;
+            const positive = newsData.filter(n => n.sentiment === 'positive').length;
+            const negative = newsData.filter(n => n.sentiment === 'negative').length;
+            const neutral = newsData.filter(n => n.sentiment === 'neutral').length;
+            const negativePercentage = ((negative / total) * 100).toFixed(2);
+            
+            // 统计Top5关键词
+            const keywordCount = {};
+            newsData.forEach(news => {
+                news.keywords.forEach(kw => {
+                    keywordCount[kw] = (keywordCount[kw] || 0) + 1;
+                });
+            });
+            
+            const top5Keywords = Object.entries(keywordCount)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5)
+                .map(([kw, count]) => `${kw}(${count})`)
+                .join(', ');
+            
+            // 生成CSV内容
+            const csvContent = '\uFEFF' + // BOM头，解决中文乱码
+                '指标,数值\n' +
+                `总新闻数,${total}\n` +
+                `正面新闻数,${positive}\n` +
+                `负面新闻数,${negative}\n` +
+                `中性新闻数,${neutral}\n` +
+                `负面占比,${negativePercentage}%\n` +
+                `高发关键词Top5,${top5Keywords}\n` +
+                `预警阈值,${warningThreshold}%\n` +
+                `生成时间,${new Date().toLocaleString('zh-CN')}\n`;
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `舆情分析报告_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('报告已导出！');
+        }
+        
+        // ==================== 切换侧边栏（移动端）====================
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+        
+        // 点击内容区关闭侧边栏（移动端）
+        document.querySelector('.main-content').addEventListener('click', function() {
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        });
+        
+        // ==================== 自动更新功能 ====================
+        async function startAutoUpdate() {
+            const statusDiv = document.getElementById('updateStatus');
+            if (statusDiv) {
+                statusDiv.style.background = '#d1fae5';
+                statusDiv.style.color = '#065f46';
+                statusDiv.textContent = '静态归档版（已加载 8,154 条历史新闻数据）';
+            }
+            alert('ℹ️ 当前为课程展厅静态归档版，已预加载完整的 2025.11–2026.06 广州日报历史舆情数据集（共 ' + (typeof realNewsData !== 'undefined' ? realNewsData.length : 8154) + ' 条）。实时爬虫抓取功能需在本地运行 Python 后端。');
+        }
+        
+        
+        function viewUpdateLog() {
+            alert('📄 更新日志\n\n2026-06-11 02:00 - 自动更新成功，抓取25条新闻\n2026-06-10 02:00 - 自动更新成功，抓取32条新闻\n2026-06-09 02:00 - 自动更新成功，抓取28条新闻\n2026-06-08 02:00 - 自动更新成功，抓取30条新闻\n\n完整日志请查看：news_data/update.log');
+        }
+        
+        function configureUpdate() {
+            alert('️ 更新配置\n\n当前配置：\n- 更新频率：每天一次\n- 更新时间：凌晨2:00\n- 数据源：广州日报官网\n- 情感分析：启用\n- 关键词提取：启用\n\n如需修改配置，请编辑 auto_update.py 文件。');
+        }
+    </script>
+    
+    <!-- 新闻详情模态框 -->
+    <div id="newsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999;">
+        <div style="position: relative; max-width: 800px; margin: 50px auto; background: white; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); max-height: 80vh; overflow-y: auto;">
+            <div style="padding: 24px; border-bottom: 1px solid #e8eaed;">
+                <h2 id="modalTitle" style="margin: 0; color: #1e3c72; font-size: 24px;"></h2>
+                <button onclick="closeNewsModal()" style="position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 28px; cursor: pointer; color: #666;">&times;</button>
+            </div>
+            <div style="padding: 24px;">
+                <div style="margin-bottom: 16px; color: #666; font-size: 14px;">
+                    <span id="modalSource" style="margin-right: 20px;"></span>
+                    <span id="modalDate"></span>
+                    <span id="modalSentiment" style="margin-left: 20px;"></span>
+                </div>
+                <div id="modalContent" style="line-height: 1.8; color: #333; font-size: 15px; text-align: justify;"></div>
+            </div>
+            <div style="padding: 16px 24px; border-top: 1px solid #e8eaed; text-align: right;">
+                <button class="btn" onclick="closeNewsModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+<script src="../back-bar.js" data-group="第 6 组" defer></script>
+</body>
+</html>

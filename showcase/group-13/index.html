@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 13 组 · DDL 倒计时提醒小程序</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f2922 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 28px 20px 72px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .hero { text-align: center; margin-bottom: 28px; }
+    .pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);
+      font-size: 12px; font-weight: 700; margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .hero p { color: #94a3b8; font-size: .95rem; max-width: 700px; margin: 0 auto; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: 410px 1fr; gap: 28px; align-items: start; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; justify-items: center; } }
+
+    /* Phone Simulator Frame */
+    .phone {
+      width: 390px; max-width: 100%; height: 730px; border-radius: 38px;
+      border: 8px solid #334155; background: #fffdf9; color: #1e293b;
+      overflow: hidden; position: relative; display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .phone-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.25; pointer-events: none;
+    }
+    .wx-bar {
+      position: relative; z-index: 2; padding: 14px 18px 12px;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .wx-title { font-weight: 800; font-size: 17px; color: #1e293b; }
+    .wx-capsule {
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid #cbd5e1; font-size: 12px; color: #475569; background: rgba(255,255,255,0.9);
+    }
+    .wx-body { position: relative; z-index: 2; flex: 1; display: grid; grid-template-columns: 82px 1fr; overflow: hidden; }
+    .cat-side {
+      background: rgba(255,255,255,0.75); border-right: 1px solid rgba(0,0,0,0.06);
+      padding: 10px 6px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    }
+    .cat-btn {
+      border: none; background: transparent; border-radius: 12px; padding: 8px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; font-size: 11px; color: #475569; transition: .2s;
+    }
+    .cat-btn.active { background: #e0f2fe; color: #0369a1; font-weight: 700; }
+    .cat-btn .ico { font-size: 18px; }
+    .ddl-pane { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; position: relative; }
+    .filter-tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.8); padding: 4px; border-radius: 10px; }
+    .f-tab {
+      flex: 1; border: none; background: transparent; padding: 6px 0; border-radius: 8px;
+      font-size: 12px; font-weight: 600; color: #64748b; cursor: pointer;
+    }
+    .f-tab.active { background: #3b82f6; color: #fff; }
+    .ddl-card {
+      background: rgba(255,255,255,0.92); border-radius: 16px; padding: 12px 14px;
+      border-left: 5px solid #10b981; box-shadow: 0 4px 12px rgba(15,23,42,0.07);
+      cursor: pointer; transition: transform .15s;
+    }
+    .ddl-card:hover { transform: translateY(-1px); }
+    .ddl-card.urgent { border-left-color: #ef4444; background: #fff5f5; }
+    .ddl-card.warning { border-left-color: #f59e0b; background: #fffbeb; }
+    .ddl-card.expired { border-left-color: #94a3b8; opacity: .7; }
+    .card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .cloud-num {
+      width: 24px; height: 24px; border-radius: 50%; background: #e0f2fe; color: #0284c7;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .ddl-name { flex: 1; font-weight: 700; font-size: 14px; color: #0f172a; }
+    .del-x { border: none; background: transparent; color: #94a3b8; font-size: 18px; cursor: pointer; padding: 0 4px; }
+    .del-x:hover { color: #ef4444; }
+    .ddl-meta { font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center; }
+    .countdown-pill { font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #15803d; }
+    .urgent .countdown-pill { background: #fee2e2; color: #b91c1c; }
+    .warning .countdown-pill { background: #fef3c7; color: #b45309; }
+    .expired .countdown-pill { background: #e2e8f0; color: #475569; }
+    .fab {
+      position: absolute; right: 16px; bottom: 16px; z-index: 5;
+      width: 48px; height: 48px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+      font-size: 26px; box-shadow: 0 8px 20px rgba(37,99,235,0.4); cursor: pointer;
+    }
+    .modal-bg {
+      position: absolute; inset: 0; z-index: 10; background: rgba(15,23,42,0.45);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.hidden { display: none; }
+    .sheet {
+      width: 100%; background: #fff; border-radius: 20px 20px 0 0; padding: 18px;
+      color: #1e293b; max-height: 85%; overflow-y: auto;
+    }
+    .sheet h3 { font-size: 16px; margin-bottom: 12px; }
+    .sheet label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; color: #475569; }
+    .sheet input, .sheet select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
+    .auto-tip { font-size: 11px; color: #059669; margin-top: 4px; min-height: 15px; }
+    .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .sheet-actions button { flex: 1; padding: 9px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+
+    /* Right panel */
+    .panel {
+      background: rgba(15,23,42,0.72); border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 20px; padding: 22px; backdrop-filter: blur(10px);
+    }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 12px; color: #6ee7b7; display: flex; align-items: center; gap: 8px; }
+    video { width: 100%; border-radius: 12px; background: #000; max-height: 460px; border: 1px solid rgba(255,255,255,0.12); }
+    .feat-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
+    .feat-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; }
+    .feat-item h4 { font-size: .92rem; color: #e2e8f0; margin-bottom: 4px; }
+    .feat-item p { font-size: .82rem; color: #94a3b8; line-height: 1.5; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="pill">第 13 组 · 微信小程序项目</span>
+    <h1>⏰ DDL 驾到：倒计时提醒小程序</h1>
+    <p>原作品基于微信小程序（WXML / WXSS / JS）开发，支持智能关键词自动分类、4 级紧迫度倒计时视觉反馈与自定义分类管理。下方左侧为 1:1 复刻的 Web 交互模拟器，右侧为小程序实机操作演示视频。</p>
+  </div>
+
+  <div class="grid">
+    <div class="phone">
+      <img class="phone-bg" src="images/images-watercolor-new.png" alt="水彩背景">
+      <div class="wx-bar">
+        <span class="wx-title">DDL驾到</span>
+        <span class="wx-capsule">••• | ⊙</span>
+      </div>
+      <div class="wx-body">
+        <div class="cat-side" id="cat-side"></div>
+        <div class="ddl-pane">
+          <div class="filter-tabs">
+            <button class="f-tab active" data-type="all">全部</button>
+            <button class="f-tab" data-type="active">进行中</button>
+            <button class="f-tab" data-type="expired">已过期</button>
+          </div>
+          <div id="ddl-list" style="display:flex;flex-direction:column;gap:8px;padding-bottom:60px"></div>
+        </div>
+      </div>
+      <button class="fab" id="open-add" title="添加 DDL">+</button>
+
+      <div class="modal-bg hidden" id="add-modal">
+        <div class="sheet">
+          <h3 id="modal-title">添加新 DDL</h3>
+          <label>事项标题（输入含“考试/作业/会议/旅游”等词自动匹配分类）</label>
+          <input type="text" id="f-title" placeholder="例如：基础编程期末项目答辩">
+          <div class="auto-tip" id="auto-tip"></div>
+          <label>截止时间</label>
+          <input type="datetime-local" id="f-deadline">
+          <label>分类</label>
+          <select id="f-cat"></select>
+          <label>备注（可选）</label>
+          <input type="text" id="f-remark" placeholder="地点、携带材料等...">
+          <div class="sheet-actions">
+            <button type="button" id="cancel-add" style="background:#e2e8f0;color:#475569">取消</button>
+            <button type="button" id="save-add" style="background:#3b82f6;color:#fff">保存 DDL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px;width:100%">
+      <div class="panel">
+        <h2>🎬 小程序实机操作录像</h2>
+        <video controls preload="metadata" playsinline src="demo.mp4"></video>
+      </div>
+      <div class="panel">
+        <h2>🧩 核心功能与原代码亮点</h2>
+        <div class="feat-list">
+          <div class="feat-item">
+            <h4>🧠 智能语义分类</h4>
+            <p>内置 <code>smartMatchCategory</code> 词库（学习/项目/工作/娱乐/家庭/纪念日），输入标题实时识别归属分类。</p>
+          </div>
+          <div class="feat-item">
+            <h4>🚨 四级紧迫度预警</h4>
+            <p>按剩余天数动态切换 <code>urgent</code>（≤1天）、<code>warning</code>（≤3天）、<code>normal</code> 与 <code>expired</code> 状态色彩。</p>
+          </div>
+          <div class="feat-item">
+            <h4>🎨 水彩与油画皮肤</h4>
+            <p>采用定制水彩底图、云朵序号徽章及微信原生系统日历写入接口（Web 模拟器已用 localStorage 接管持久化）。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LS_KEY = 'stu_group13_ddl';
+const CATEGORIES = [
+  { id: 'family', name: '家庭', icon: '❤️', keywords: ['家庭','家人','父母','生日','纪念日','做饭','打扫'] },
+  { id: 'course', name: '学习', icon: '📚', keywords: ['课程','考试','作业','论文','课堂','学习','期末','复习','实验'] },
+  { id: 'project', name: '项目', icon: '💼', keywords: ['项目','开发','设计','方案','汇报','答辩','大创'] },
+  { id: 'entertainment', name: '娱乐', icon: '🎮', keywords: ['娱乐','游戏','电影','聚会','旅游','演唱会','运动'] },
+  { id: 'work', name: '工作', icon: '🖥️', keywords: ['工作','会议','加班','面试','周报','实习','兼职'] },
+  { id: 'anniversary', name: '纪念日', icon: '🎉', keywords: ['周年','节日','新年','春节','国庆','礼物'] }
+];
+
+function fmtLocalInput(ms) {
+  const d = new Date(ms);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function defaultSeed() {
+  const now = Date.now();
+  return [
+    { id: '1', title: 'Python 基础编程期末汇报PPT终稿', category: 'project', deadline: fmtLocalInput(now + 18 * 3600000).replace('T',' '), remark: 'E204 教室上台展示' },
+    { id: '2', title: '新闻学概论期末闭卷复习', category: 'course', deadline: fmtLocalInput(now + 52 * 3600000).replace('T',' '), remark: '整理第 5–8 章重点案例' },
+    { id: '3', title: '院学生会新媒体部例会', category: 'work', deadline: fmtLocalInput(now + 5 * 86400000).replace('T',' '), remark: '携带公众号推文排期表' },
+    { id: '4', title: '与室友周末南澳岛骑行', category: 'entertainment', deadline: fmtLocalInput(now + 8 * 86400000).replace('T',' '), remark: '注意查看天气预报' }
+  ];
+}
+let ddlList = (() => {
+  try {
+    const r = localStorage.getItem(LS_KEY);
+    if (r) { const arr = JSON.parse(r); if (Array.isArray(arr) && arr.length) return arr; }
+  } catch(e) {}
+  return defaultSeed();
+})();
+let filterCat = 'all', filterType = 'all', editId = null;
+
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(ddlList)); }
+function countdownInfo(deadline) {
+  const diff = new Date(deadline.replace(' ', 'T')).getTime() - Date.now();
+  if (isNaN(diff) || diff <= 0) return { expired: true, text: '已过期', urgency: 'expired' };
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const text = days > 0 ? `${days}天${hours}小时` : (hours > 0 ? `${hours}小时${mins}分` : `${mins}分${secs}秒`);
+  const urgency = days <= 1 ? 'urgent' : (days <= 3 ? 'warning' : 'normal');
+  return { expired: false, text, urgency };
+}
+
+function renderSidebar() {
+  const side = document.getElementById('cat-side');
+  side.innerHTML = `<button class="cat-btn ${filterCat==='all'?'active':''}" data-cat="all"><span class="ico">📋</span><span>全部</span></button>` +
+    CATEGORIES.map(c => `<button class="cat-btn ${filterCat===c.id?'active':''}" data-cat="${c.id}"><span class="ico">${c.icon}</span><span>${c.name}</span></button>`).join('');
+  side.querySelectorAll('.cat-btn').forEach(b => b.onclick = () => { filterCat = b.dataset.cat; render(); });
+}
+
+function renderList() {
+  const items = ddlList.map(x => ({ ...x, cd: countdownInfo(x.deadline) }))
+    .sort((a,b) => new Date(a.deadline.replace(' ','T')) - new Date(b.deadline.replace(' ','T')))
+    .filter(x => (filterCat === 'all' || x.category === filterCat))
+    .filter(x => filterType === 'all' || (filterType === 'active' ? !x.cd.expired : x.cd.expired));
+  const el = document.getElementById('ddl-list');
+  if (!items.length) { el.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:40px 10px;font-size:13px">暂无匹配的 DDL 事项</div>'; return; }
+  el.innerHTML = items.map((x, idx) => {
+    const cat = CATEGORIES.find(c => c.id === x.category);
+    return `<div class="ddl-card ${x.cd.urgency}" data-id="${x.id}">
+      <div class="card-top">
+        <span class="cloud-num">${idx+1}</span>
+        <span class="ddl-name">${x.title}</span>
+        <button class="del-x" data-del="${x.id}" title="删除">×</button>
+      </div>
+      <div class="ddl-meta">
+        <span>${cat ? cat.icon + ' ' + cat.name : ''} · 📅 ${x.deadline}</span>
+        <span class="countdown-pill">${x.cd.text}</span>
+      </div>
+      ${x.remark ? `<div style="font-size:11px;color:#64748b;margin-top:5px">💬 ${x.remark}</div>` : ''}
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-del]').forEach(btn => btn.onclick = e => {
+    e.stopPropagation();
+    ddlList = ddlList.filter(i => i.id !== btn.dataset.del);
+    save(); render();
+  });
+  el.querySelectorAll('.ddl-card').forEach(card => card.onclick = () => openModal(card.dataset.id));
+}
+
+function openModal(id) {
+  editId = id || null;
+  document.getElementById('f-cat').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  if (editId) {
+    const item = ddlList.find(x => x.id === editId);
+    document.getElementById('modal-title').textContent = '编辑 DDL';
+    document.getElementById('f-title').value = item.title;
+    document.getElementById('f-deadline').value = item.deadline.replace(' ', 'T').slice(0,16);
+    document.getElementById('f-cat').value = item.category;
+    document.getElementById('f-remark').value = item.remark || '';
+  } else {
+    document.getElementById('modal-title').textContent = '添加新 DDL';
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-deadline').value = fmtLocalInput(Date.now() + 2 * 86400000);
+    document.getElementById('f-cat').value = 'course';
+    document.getElementById('f-remark').value = '';
+  }
+  document.getElementById('auto-tip').textContent = '';
+  document.getElementById('add-modal').classList.remove('hidden');
+}
+
+document.getElementById('f-title').oninput = e => {
+  const t = e.target.value.toLowerCase();
+  let best = null, score = 0;
+  for (const c of CATEGORIES) {
+    let s = 0;
+    for (const kw of c.keywords) if (t.includes(kw)) s += 1;
+    if (s > score) { score = s; best = c; }
+  }
+  if (best) {
+    document.getElementById('f-cat').value = best.id;
+    document.getElementById('auto-tip').textContent = `✨ 智能识别分类：${best.icon} ${best.name}`;
+  } else {
+    document.getElementById('auto-tip').textContent = '';
+  }
+};
+document.getElementById('open-add').onclick = () => openModal(null);
+document.getElementById('cancel-add').onclick = () => document.getElementById('add-modal').classList.add('hidden');
+document.getElementById('save-add').onclick = () => {
+  const title = document.getElementById('f-title').value.trim();
+  const dl = document.getElementById('f-deadline').value.replace('T', ' ');
+  if (!title || !dl) return alert('请填写标题和截止时间');
+  const obj = { id: editId || String(Date.now()), title, deadline: dl, category: document.getElementById('f-cat').value, remark: document.getElementById('f-remark').value.trim() };
+  if (editId) ddlList = ddlList.map(x => x.id === editId ? obj : x);
+  else ddlList.push(obj);
+  save(); document.getElementById('add-modal').classList.add('hidden'); render();
+};
+document.querySelectorAll('.f-tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.f-tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); filterType = b.dataset.type; renderList();
+});
+
+function render() { renderSidebar(); renderList(); }
+render();
+setInterval(renderList, 1000);
+</script>
+<script src="../back-bar.js" data-group="第 13 组" defer></script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-api-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>口碑分析 - 春节档观影决策平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="static/css/style.css" rel="stylesheet">
+    
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom shadow">
+        <div class="container">
+            <a class="navbar-brand" href="home.html">🧧</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="home.html"><i class="bi bi-house-door"></i> 首页</a></li>
+                    <li class="nav-item"><a class="nav-link" href="library.html"><i class="bi bi-grid-3x3-gap"></i> 电影库</a></li>
+                    <li class="nav-item"><a class="nav-link" href="yearly.html"><i class="bi bi-graph-up-arrow"></i> 年度分析</a></li>
+                    <li class="nav-item"><a class="nav-link" href="analysis.html"><i class="bi bi-bar-chart"></i> 口碑分析</a></li>
+                    <li class="nav-item"><a class="nav-link" href="profile.html"><i class="bi bi-person"></i> 个人中心</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        
+<div class="container py-3">
+    <h4 class="mb-4" style="color:var(--red-main)">📊 口碑分析</h4>
+
+    <!-- 第一行：2021-2026年春节档评分趋势 -->
+    <div class="content-card mb-4">
+        <div class="section-title"><i class="bi bi-graph-up"></i> 2021年-2026年春节档评分趋势</div>
+        <div id="trend-chart" class="chart-box" style="height:320px"></div>
+    </div>
+
+    <!-- 第二行：总体情感分布和情感比例变化 -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-5">
+            <div class="content-card">
+                <div class="section-title" style="white-space: nowrap; overflow: visible;"><i class="bi bi-pie-chart-fill"></i> 总体情感分布</div>
+                <div id="overall-sentiment-pie" style="height:350px"></div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="content-card">
+                <div class="section-title" style="white-space: nowrap; overflow: visible;"><i class="bi bi-graph-up"></i> 情感比例变化</div>
+                <div id="trend-sentiment" class="chart-box" style="height:350px"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第三行：负面评论主题分布 -->
+    <div class="content-card">
+        <div class="section-title" style="white-space: nowrap; overflow: visible;"><i class="bi bi-tags-fill"></i> 负面评论主题分布</div>
+        <div id="topic-distribution-bar" style="height:350px"></div>
+    </div>
+</div>
+
+    </main>
+
+    <footer class="footer-custom text-center">
+        <div class="container">
+            <p class="mb-0 small">🏮 2021-2026 中国春节档电影 | 数据来源：豆瓣电影 🏮</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="static/js/user.js"></script>
+    <script>
+    // 全局搜索
+    (function(){
+        const input = document.getElementById('global-search');
+        const results = document.getElementById('search-results');
+        if(!input) return;
+        let timer;
+        input.addEventListener('input', function(){
+            clearTimeout(timer);
+            const q = this.value.trim();
+            if(!q){ results.style.display='none'; return; }
+            timer = setTimeout(()=>{
+                fetch('/api/search?q='+encodeURIComponent(q))
+                    .then(r=>r.json())
+                    .then(data=>{
+                        if(!data.length){
+                            results.innerHTML = '<div class="search-empty">未找到相关电影</div>';
+                            results.style.display='block';
+                            return;
+                        }
+                        results.innerHTML = data.map(m=>{
+                            var bg = m.label_type==='success'?'#155724':m.label_type==='warning'?'#856404':'#8B0000';
+                            var posterSrc = '';
+                            if (m.海报) {
+                                posterSrc = m.海报.startsWith('http') ? m.海报 : 'posters/' + encodeURIComponent(m.海报);
+                            }
+                            return '<a href="/movie/'+m.movie_id+'" class="search-result-item">'
+                                +'<div class="search-result-poster">'
+                                +(posterSrc ? '<img src="'+posterSrc+'" alt="'+escapeHtml(m.片名)+'">' : '<div class="search-poster-placeholder">🎬</div>')
+                                +'</div>'
+                                +'<div class="search-result-info">'
+                                +'<div class="search-result-title">'+escapeHtml(m.片名)+'</div>'
+                                +'<div class="search-result-meta">'+m.年份+'年 · '+escapeHtml(m.导演.split('/')[0].trim())+'</div>'
+                                +'</div>'
+                                +'<div class="search-result-score" style="background:'+bg+'">'+m.豆瓣评分+'</div>'
+                                +'</a>';
+                        }).join('');
+                        results.style.display='block';
+                    });
+            }, 300);
+        });
+        input.addEventListener('blur', function(){ setTimeout(function(){results.style.display='none';}, 200); });
+        input.addEventListener('focus', function(){ if(this.value.trim()) this.dispatchEvent(new Event('input')); });
+        // ESC关闭
+        input.addEventListener('keydown', function(e){
+            if(e.key==='Escape'){ this.value=''; results.style.display='none'; }
+        });
+    })();
+
+    // 工具函数
+    // XSS 防护：HTML 转义
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+    function posterUrl(poster) {
+        if (!poster) return '';
+        // 如果已经是完整 URL（如 GitHub raw 链接），直接返回
+        if (poster.startsWith('http')) return poster;
+        // 否则构造本地路径
+        return 'posters/' + encodeURIComponent(poster);
+    }
+    function starsHtml(score) {
+        var full = Math.floor(score / 2);
+        var half = (score % 2 >= 1) ? 1 : 0;
+        var empty = 5 - full - half;
+        var h = '';
+        for(var i=0;i<full;i++) h+='<i class="bi bi-star-fill text-warning"></i>';
+        for(var i=0;i<half;i++) h+='<i class="bi bi-star-half text-warning"></i>';
+        for(var i=0;i<empty;i++) h+='<i class="bi bi-star text-warning"></i>';
+        return h;
+    }
+    function labelBadge(label, type) {
+        var bg = type==='success'?'#155724':type==='warning'?'#856404':'#8B0000';
+        return '<span style="display:inline-flex;align-items:center;justify-content:center;background:'+bg+';color:#fff;font-size:0.75rem;padding:3px 10px;border-radius:4px;min-width:70px;text-align:center;height:28px">'+label+'</span>';
+    }
+    function recStars(n) {
+        var h='';
+        for(var i=0;i<5;i++) h += '<i class="bi bi-star'+(i<n?'-fill':'')+' '+(i<n?'text-warning':'text-muted')+'"></i>';
+        return h;
+    }
+    function truncate(s, len) {
+        if(!s) return '';
+        return s.length > len ? s.substring(0, len) + '...' : s;
+    }
+    </script>
+    
+<script>
+
+let trendsData = [];
+
+// 加载跨年度趋势数据
+fetch('/api/yearly_all').then(r=>r.json()).then(data => {
+    trendsData = data;
+    renderTrends();
+});
+
+// 加载情感分布和主题分布数据
+fetch('/api/analysis-data').then(r => r.json()).then(data => {
+    if (data.error) {
+        console.error('加载分析数据失败:', data.error);
+        return;
+    }
+    
+    // 渲染总体情感分布饼图
+    if (data.sentiment_distribution && data.sentiment_distribution.length > 0) {
+        renderOverallSentimentPie(data.sentiment_distribution);
+    }
+    
+    // 渲染负面评论主题分布
+    if (data.topic_distribution && data.topic_distribution.length > 0) {
+        renderTopicDistributionBar(data.topic_distribution);
+    }
+});
+
+// 第一行：2021-2026年春节档评分趋势（与首页相同）
+fetch('/api/trends').then(r=>r.json()).then(data => {
+    var chart = echarts.init(document.getElementById('trend-chart'));
+    chart.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['平均评分', '电影数量', '评论总量'], top: 0, textStyle:{fontSize:11} },
+        grid: { left: 50, right: 60, bottom: 30, top: 40 },
+        xAxis: { type: 'category', data: data.map(function(d){return d.year+'年';}), axisLabel:{fontSize:12} },
+        yAxis: [
+            { type: 'value', name: '评分', min: 5.5, max: 9, nameTextStyle:{fontSize:11}, axisLabel:{fontSize:11} },
+            { type: 'value', name: '数量', nameTextStyle:{fontSize:11}, axisLabel:{fontSize:11} }
+        ],
+        series: [
+            {
+                name: '平均评分', type: 'line', data: data.map(function(d){return d.avg_score;}),
+                smooth: true, symbolSize: 8, lineStyle: { width: 3 },
+                itemStyle: { color: '#C41E24' },
+                label: { show: true, formatter: '{c}', fontSize: 11, color: '#C41E24', fontWeight:'bold' },
+            },
+            {
+                name: '电影数量', type: 'bar', yAxisIndex: 1, data: data.map(function(d){return d.movie_count;}),
+                barWidth: 18, itemStyle: { color: 'rgba(218,165,32,0.25)', borderRadius: [4,4,0,0] },
+            },
+            {
+                name: '评论总量', type: 'bar', yAxisIndex: 1, data: data.map(function(d){return d.total_comments;}),
+                barWidth: 18, itemStyle: { color: 'rgba(196,30,36,0.15)', borderRadius: [4,4,0,0] },
+            }
+        ]
+    });
+    window.addEventListener('resize', function(){chart.resize();});
+});
+
+function renderTrends() {
+    if (!trendsData.length) return;
+    const years = trendsData.map(function(d){return d.year+'年';});
+
+    // 第二行右侧：情感比例变化
+    var t2 = echarts.init(document.getElementById('trend-sentiment'));
+    t2.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['正面率', '负面率'], top: 0 },
+        grid: { left: 45, right: 20, bottom: 30, top: 40 },
+        xAxis: { type: 'category', data: years },
+        yAxis: { type: 'value' },
+        series: [
+            { name:'正面率', type:'line', data: trendsData.map(function(d){return d.avg_pos_rate;}), smooth:true, itemStyle:{color:'#155724'}, lineStyle:{width:2} },
+            { name:'负面率', type:'line', data: trendsData.map(function(d){return d.avg_neg_rate;}), smooth:true, itemStyle:{color:'#8B0000'}, lineStyle:{width:2} },
+        ]
+    });
+    window.addEventListener('resize', function(){t2.resize();});
+}
+
+// 总体情感分布饼图
+function renderOverallSentimentPie(data) {
+    const chart = echarts.init(document.getElementById('overall-sentiment-pie'));
+    
+    const totalMovies = data.length;
+    const avgPositive = data.reduce((sum, item) => sum + (item['正面比例'] || 0), 0) / totalMovies;
+    const avgNeutral = data.reduce((sum, item) => sum + (item['中性比例'] || 0), 0) / totalMovies;
+    const avgNegative = data.reduce((sum, item) => sum + (item['负面比例'] || 0), 0) / totalMovies;
+    
+    const positive = (avgPositive * 100).toFixed(1);
+    const neutral = (avgNeutral * 100).toFixed(1);
+    const negative = (avgNegative * 100).toFixed(1);
+    
+    chart.setOption({
+        tooltip: { 
+            trigger: 'item',
+            formatter: '{b}: {d}%',
+            textStyle: { fontSize: 13 }
+        },
+        legend: {
+            orient: 'vertical',
+            right: '5%',
+            top: 'center',
+            textStyle: { fontSize: 13, color: '#4A3728' }
+        },
+        series: [{
+            type: 'pie',
+            radius: ['0%', '50%'],
+            center: ['38%', '50%'],
+            avoidLabelOverlap: true,
+            itemStyle: {
+                borderColor: '#fff',
+                borderWidth: 2
+            },
+            label: {
+                show: true,
+                position: 'outside',
+                formatter: '{b}: {d}%',
+                fontSize: 12,
+                color: '#4A3728'
+            },
+            labelLine: { 
+                show: true,
+                length: 12,
+                length2: 15,
+                lineStyle: { width: 1 }
+            },
+            data: [
+                { value: parseFloat(positive), name: '正面', itemStyle: { color: '#155724' } },
+                { value: parseFloat(neutral), name: '中性', itemStyle: { color: '#DAA520' } },
+                { value: parseFloat(negative), name: '负面', itemStyle: { color: '#8B0000' } }
+            ]
+        }]
+    });
+    
+    window.addEventListener('resize', () => chart.resize());
+}
+
+// 负面评论主题分布柱状图
+function renderTopicDistributionBar(data) {
+    const chart = echarts.init(document.getElementById('topic-distribution-bar'));
+    
+    const totalDocs = data.reduce((sum, item) => sum + (item['文档数'] || 0), 0);
+    
+    const topics = data.map(item => (item['主题名称'] || item['主题'] || ''));
+    const counts = data.map(item => item['文档数'] || item['评论数'] || 0);
+    const percentages = data.map(item => item['占比'] || ((item['文档数'] || 0) / totalDocs * 100).toFixed(1));
+    
+    // 统一使用网站的配色方案
+    const colors = ['#155724', '#DAA520', '#C41E24', '#8FBC8F', '#4682B4', '#8B0000'];
+    
+    chart.setOption({
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params) {
+                const idx = params[0].dataIndex;
+                return `${topics[idx]}<br/>${counts[idx]}篇 (${percentages[idx]}%)`;
+            },
+            textStyle: { fontSize: 12 }
+        },
+        grid: { left: 180, right: 120, bottom: 40, top: 20 },
+        xAxis: {
+            type: 'value',
+            name: '数量',
+            nameLocation: 'center',
+            nameGap: 30,
+            nameTextStyle: { fontSize: 11, color: '#4A3728' },
+            axisLabel: { fontSize: 11, color: '#4A3728' }
+        },
+        yAxis: {
+            type: 'category',
+            data: topics,
+            inverse: true,
+            axisLabel: { 
+                fontSize: 11,
+                color: '#4A3728',
+                interval: 0
+            }
+        },
+        series: [{
+            type: 'bar',
+            data: counts.map((count, index) => ({
+                value: count,
+                itemStyle: {
+                    color: colors[index % colors.length],
+                    borderRadius: [0, 4, 4, 0]
+                }
+            })),
+            barWidth: '55%',
+            label: {
+                show: true,
+                position: 'right',
+                fontSize: 11,
+                color: '#4A3728',
+                formatter: function(params) {
+                    return params.value + '篇 (' + percentages[params.dataIndex] + '%)';
+                },
+                padding: [0, 0, 0, 5]
+            }
+        }]
+    });
+    
+    window.addEventListener('resize', () => chart.resize());
+}
+</script>
+
+
+<script src="../back-bar.js" data-group="第 1 组" defer></script>
+</body>
+</html>

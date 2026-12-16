@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="static-guest-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 情侣契合度大测试 💕</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .cute-font {
+            font-family: 'ZCOOL KuaiLe', cursive;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+        }
+        
+        .heart-beat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .option-btn {
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+        }
+        
+        .option-btn.selected {
+            border-color: #ff6b9d;
+            background: linear-gradient(135deg, #ffe0ec 0%, #fff0f5 100%);
+            transform: scale(1.02);
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.3);
+            border-color: #ff6b9d;
+        }
+        
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .progress-bar {
+            height: 14px;
+            background: linear-gradient(90deg, #ff6b9d 0%, #ffa8cc 50%, #ffc3d9 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 2px 10px rgba(255, 107, 157, 0.3);
+        }
+        
+        .result-card {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .floating-heart {
+            position: fixed;
+            font-size: 24px;
+            animation: float-up 4s ease-in forwards;
+            pointer-events: none;
+        }
+        
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+        
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            position: relative;
+            background: conic-gradient(from 0deg, #ff6b9d var(--score-deg), #ffe0ec var(--score-deg));
+        }
+        
+        .score-inner {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        .dimension-bar {
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #ff6b9d, #ffa8cc);
+            transition: width 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dimension-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .nav-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .question-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin: 0 3px;
+            transition: all 0.3s ease;
+        }
+        
+        .question-indicator.answered {
+            background: #ff6b9d;
+        }
+        
+        .question-indicator.current {
+            background: #a855f7;
+            transform: scale(1.3);
+        }
+        
+        .question-indicator.unanswered {
+            background: #e5e7eb;
+        }
+        
+        /* 南瓜币显示 */
+        .coins-display {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: coinGlow 2s infinite ease-in-out;
+        }
+        
+        @keyframes coinGlow {
+            0%, 100% { box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5); }
+            50% { box-shadow: 0 6px 25px rgba(255, 165, 0, 0.8); }
+        }
+        
+        .coin-icon {
+            font-size: 22px;
+            animation: coinSpin 2s infinite ease-in-out;
+        }
+        
+        @keyframes coinSpin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+        
+        /* 返回按钮 */
+        .home-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #FF6B6B, #FF5252);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .home-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.7);
+        }
+        
+        /* Toast 提示 */
+        .toast-notification {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5);
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .toast-notification.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- 南瓜币显示 -->
+    <div class="coins-display">
+        <span class="coin-icon">🎃</span>
+        <span>南瓜币：<span id="pumpkinCoins">0</span></span>
+    </div>
+    
+    <!-- 返回按钮 -->
+    <button class="home-btn" onclick="goToHome()">返回上一页</button>
+    
+    <!-- Toast 提示 -->
+    <div class="toast-notification" id="toastNotification"></div>
+
+    <div class="max-w-4xl mx-auto">
+        <!-- 标题区 -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-6xl font-bold text-pink-600 cute-font mb-3 heart-beat">
+                💑 情侣契合度大测试 💑
+            </h1>
+            <p class="text-gray-700 text-lg md:text-xl">测测你们的默契有多少？（专业又搞笑版）</p>
+        </header>
+
+        <!-- 开始界面 -->
+        <div id="startScreen" class="glass-card p-8 md:p-12 text-center">
+            <div class="text-7xl mb-6 heart-beat">💕💖💗</div>
+            <h2 class="text-3xl font-bold text-pink-600 mb-6 cute-font">准备好测试你们的爱情了吗？</h2>
+            <div class="bg-white bg-opacity-70 rounded-2xl p-6 mb-8 text-left">
+                <h3 class="font-bold text-xl text-purple-600 mb-4">📋 测试说明：</h3>
+                <ul class="text-gray-700 space-y-3 leading-relaxed">
+                    <li>✨ <strong>双人参与</strong>：需要两个人一起回答15个问题</li>
+                    <li>💭 <strong>独立思考</strong>：各自选择答案，不要偷看对方哦！</li>
+                    <li>🎯 <strong>真实作答</strong>：按照第一反应选择，这样结果更准确</li>
+                    <li>🔮 <strong>专业解读</strong>：从多个维度分析你们的契合度</li>
+                </ul>
+                <p class="text-sm text-gray-500 mt-4 italic">*本测试结果仅供娱乐参考，真爱无敌！*</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div class="bg-gradient-to-r from-pink-100 to-purple-100 rounded-xl p-4">
+                    <div class="text-4xl mb-2">👦/👧</div>
+                    <p class="font-bold text-purple-700">第一个人</p>
+                    <p class="text-sm text-gray-600">认真作答哦～</p>
+                </div>
+                <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-xl p-4">
+                    <div class="text-4xl mb-2">👧/👦</div>
+                    <p class="font-bold text-pink-700">第二个人</p>
+                    <p class="text-sm text-gray-600">别偷看答案！</p>
+                </div>
+            </div>
+            
+            <button onclick="startQuiz()" class="bg-gradient-to-r from-pink-500 via-red-500 to-purple-500 text-white px-10 py-4 rounded-full text-xl font-bold hover:shadow-2xl transform hover:scale-105 transition-all heart-beat">
+                开始测试 💕
+            </button>
+        </div>
+
+        <!-- 测试界面 -->
+        <div id="quizScreen" class="hidden">
+            <!-- 进度条 -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-700 mb-2 font-semibold">
+                    <span>测试进度</span>
+                    <span id="progressText">1/15</span>
+                </div>
+                <div class="w-full bg-white rounded-full h-4 shadow-inner mb-3">
+                    <div id="progressBar" class="progress-bar" style="width: 6.67%"></div>
+                </div>
+                <!-- 题目指示器 -->
+                <div id="questionIndicators" class="flex justify-center flex-wrap gap-1">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 问题卡片 -->
+            <div class="glass-card p-6 md:p-10">
+                <div class="text-center mb-6">
+                    <span id="questionNumber" class="inline-block bg-gradient-to-r from-pink-500 to-purple-500 text-white px-4 py-2 rounded-full text-sm font-bold">
+                        问题 1
+                    </span>
+                    <div class="mt-2 text-xs text-gray-500" id="dimensionTag"></div>
+                </div>
+                <h3 id="questionText" class="text-xl md:text-2xl font-bold text-gray-800 mb-8 leading-relaxed text-center"></h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="bg-pink-50 rounded-xl p-4 border-2 border-pink-200">
+                        <p class="font-bold text-pink-600 mb-2 text-center flex items-center justify-center">
+                            <span class="mr-2">💝</span>
+                            <span>第一个人的答案</span>
+                        </p>
+                        <div id="person1Options" class="space-y-2">
+                            <!-- 选项将通过JS动态生成 -->
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 rounded-xl p-4 border-2 border-purple-200">
+                        <p class="font-bold text-purple-600 mb-2 text-center flex items-center justify-center">
+                            <span class="mr-2">💜</span>
+                            <span>第二个人的答案</span>
+                        </p>
+                        <div id="person2Options" class="space-y-2">
+                            <!-- 选项将通过JS动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 导航按钮 -->
+                <div class="flex justify-between items-center">
+                    <button id="prevBtn" onclick="prevQuestion()" class="nav-btn bg-gray-300 text-gray-700 px-6 py-3 rounded-full font-bold" disabled>
+                        ⬅️ 上一题
+                    </button>
+                    
+                    <div class="text-sm text-gray-500 text-center">
+                        <div id="answerStatus">两人均未作答</div>
+                        <div class="text-xs mt-1 text-gray-400">💡 提示：点击圆点可跳转题目，← → 键切换</div>
+                    </div>
+                    
+                    <button id="nextBtn" onclick="nextQuestion()" class="nav-btn bg-gradient-to-r from-green-500 to-blue-500 text-white px-6 py-3 rounded-full font-bold hidden">
+                        下一题 ➡️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果界面 -->
+        <div id="resultScreen" class="hidden result-card">
+            <div class="glass-card p-8 md:p-12">
+                <div class="text-center mb-8">
+                    <div class="text-7xl mb-4 heart-beat">💑</div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-pink-600 mb-2 cute-font">你们的契合度报告</h2>
+                </div>
+
+                <!-- 总分展示 -->
+                <div class="score-circle" id="scoreCircle">
+                    <div class="score-inner">
+                        <div id="totalScore" class="text-5xl font-bold text-pink-600">0%</div>
+                        <div class="text-sm text-gray-600 mt-1">契合度</div>
+                    </div>
+                </div>
+
+                <div id="compatibilityLevel" class="text-center mb-8">
+                    <h3 class="text-2xl font-bold text-purple-600 cute-font"></h3>
+                    <p id="compatibilityDesc" class="text-gray-700 mt-2"></p>
+                </div>
+
+                <!-- 各维度分析 -->
+                <div class="bg-white bg-opacity-70 rounded-2xl p-6 mb-8">
+                    <h4 class="font-bold text-xl text-pink-600 mb-6 text-center">📊 多维度契合度分析</h4>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-semibold text-gray-700">💬 沟通默契</span>
+                                <span id="communicationScore" class="font-bold text-pink-600">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-5">
+                                <div id="communicationBar" class="dimension-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-semibold text-gray-700">🎯 价值观一致</span>
+                                <span id="valuesScore" class="font-bold text-purple-600">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-5">
+                                <div id="valuesBar" class="dimension-bar" style="width: 0%; background: linear-gradient(90deg, #a855f7, #c084fc)"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-semibold text-gray-700">😂 幽默同步</span>
+                                <span id="humorScore" class="font-bold text-orange-600">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-5">
+                                <div id="humorBar" class="dimension-bar" style="width: 0%; background: linear-gradient(90deg, #f97316, #fb923c)"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-semibold text-gray-700">🌟 生活节奏</span>
+                                <span id="lifestyleScore" class="font-bold text-blue-600">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-5">
+                                <div id="lifestyleBar" class="dimension-bar" style="width: 0%; background: linear-gradient(90deg, #3b82f6, #60a5fa)"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-semibold text-gray-700">💪 互补程度</span>
+                                <span id="complementScore" class="font-bold text-green-600">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-5">
+                                <div id="complementBar" class="dimension-bar" style="width: 0%; background: linear-gradient(90deg, #22c55e, #4ade80)"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 详细解读 -->
+                <div class="bg-gradient-to-r from-pink-50 to-purple-50 rounded-2xl p-6 mb-8">
+                    <h4 class="font-bold text-xl text-pink-600 mb-4">💡 专业解读与建议</h4>
+                    <div id="detailedAnalysis" class="text-gray-700 space-y-4 leading-relaxed"></div>
+                </div>
+
+                <!-- 趣味彩蛋 -->
+                <div class="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-6 mb-8">
+                    <h4 class="font-bold text-xl text-yellow-700 mb-3">🎁 彩蛋：你们的关系像...</h4>
+                    <p id="relationshipMetaphor" class="text-gray-700 text-lg leading-relaxed"></p>
+                </div>
+
+                <!-- 答题回顾 -->
+                <div class="bg-white bg-opacity-70 rounded-2xl p-6 mb-8">
+                    <h4 class="font-bold text-xl text-pink-600 mb-4">📝 答题回顾</h4>
+                    <div id="answerReview" class="space-y-3 max-h-96 overflow-y-auto">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <div class="text-center space-y-4">
+                    <button onclick="restartQuiz()" class="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-bold hover:shadow-lg transform hover:scale-105 transition-all">
+                        再测一次 🔄
+                    </button>
+                    <p class="text-sm text-gray-500">记得分享给另一半哦～ 💕</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 存储隔离模块 ==========
+        const Storage = {
+            _prefix: '',
+            init() {
+                const isGuest = localStorage.getItem('is_guest');
+                const userInfo = localStorage.getItem('user_info');
+                if (isGuest === 'true') { this._prefix = 'guest_'; }
+                else if (userInfo) {
+                    try { const u = JSON.parse(userInfo); this._prefix = 'user_' + u.id + '_'; }
+                    catch(e) { this._prefix = 'guest_'; }
+                } else { this._prefix = 'guest_'; }
+                this._migrate();
+            },
+            _k(key) { return this._prefix + key; },
+            get(key) { return localStorage.getItem(this._k(key)); },
+            set(key, value) { localStorage.setItem(this._k(key), String(value)); },
+            remove(key) { localStorage.removeItem(this._k(key)); },
+            getInt(key, def) { const v = this.get(key); return v ? parseInt(v, 10) : (def || 0); },
+            getJSON(key) { const v = this.get(key); if (!v) return null; try { return JSON.parse(v); } catch(e) { return null; } },
+            setJSON(key, value) { this.set(key, JSON.stringify(value)); },
+            _migrate() {
+                const keys = ['pumpkin_coins', 'memory_game_data', 'runner_game_data', 'psychology_test_data', 'last_checkin_date', 'has_checked_in_before', 'sanrio_attachment_test_result', 'chiikawa_couple_test_result', 'couple_test_result', 'personality_test_result'];
+                keys.forEach(key => {
+                    const old = localStorage.getItem(key);
+                    if (old !== null && localStorage.getItem(this._k(key)) === null) {
+                        localStorage.setItem(this._k(key), old);
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+        };
+
+        // 南瓜币系统
+        function loadPumpkinCoins() {
+            const coins = Storage.getInt('pumpkin_coins', 0);
+            document.getElementById('pumpkinCoins').textContent = coins;
+        }
+
+        function addPumpkinCoins(amount) {
+            if (amount > 0) {
+                let coins = Storage.getInt('pumpkin_coins', 0);
+                coins += amount;
+                Storage.set('pumpkin_coins', coins);
+                document.getElementById('pumpkinCoins').textContent = coins;
+            }
+        }
+
+        function goToHome() {
+            history.back();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            if (toast) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2500);
+            }
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            Storage.init();
+            loadPumpkinCoins();
+        });
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === Storage._k('pumpkin_coins')) {
+                loadPumpkinCoins();
+            }
+        });
+
+        // 测试题目数据 - 更专业有趣
+        const questions = [
+            {
+                question: "周末的理想安排是？",
+                dimension: "lifestyle",
+                dimensionName: "生活节奏",
+                options: [
+                    { text: "🏠 宅在家里看电影、打游戏，谁也别想把我拽出门", value: 1 },
+                    { text: "🛍️ 出去逛街、探店、拍照，朋友圈素材get！", value: 2 },
+                    { text: "🏃 运动健身、户外活动，生命在于运动！", value: 3 },
+                    { text: "📚 学习充电、做自己的事，独处时光最珍贵", value: 4 }
+                ]
+            },
+            {
+                question: "吵架后，你希望对方怎么做？",
+                dimension: "communication",
+                dimensionName: "沟通默契",
+                options: [
+                    { text: "💕 立刻道歉哄我开心，态度最重要！", value: 1 },
+                    { text: "🤝 冷静一下，然后理性沟通解决问题", value: 2 },
+                    { text: "⏰ 给我空间和时间，等我消气再说", value: 3 },
+                    { text: "😅 装作什么都没发生，翻篇儿～", value: 4 }
+                ]
+            },
+            {
+                question: "对于金钱的态度是？",
+                dimension: "values",
+                dimensionName: "价值观一致",
+                options: [
+                    { text: "💸 及时行乐，钱花了才是自己的，开心最重要", value: 1 },
+                    { text: "💰 精打细算，为未来打算，存钱才有安全感", value: 2 },
+                    { text: "⚖️ 该花就花，该省就省，平衡就好", value: 3 },
+                    { text: "🤷 不太关心，随缘就好，船到桥头自然直", value: 4 }
+                ]
+            },
+            {
+                question: "最喜欢的约会方式是？",
+                dimension: "lifestyle",
+                dimensionName: "生活节奏",
+                options: [
+                    { text: "🍷 浪漫晚餐+电影，仪式感满满", value: 1 },
+                    { text: "👨‍🍳 一起做饭、居家温馨，平平淡淡才是真", value: 2 },
+                    { text: "✈️ 冒险旅行、探索新地方，刺激又新鲜", value: 3 },
+                    { text: "🧘 各做各的，偶尔互动，舒适自在", value: 4 }
+                ]
+            },
+            {
+                question: "看到一个好笑的梗，你会？",
+                dimension: "humor",
+                dimensionName: "幽默同步",
+                options: [
+                    { text: "📱 立刻分享给对方，独乐乐不如众乐乐", value: 1 },
+                    { text: "😆 自己偷偷笑，笑完就忘了", value: 2 },
+                    { text: "💭 等见面时讲给对方听，还要配合表演", value: 3 },
+                    { text: "😐 没什么感觉，可能get不到笑点", value: 4 }
+                ]
+            },
+            {
+                question: "对于未来的规划，你认为？",
+                dimension: "values",
+                dimensionName: "价值观一致",
+                options: [
+                    { text: "📋 必须有明确计划并按部就班执行", value: 1 },
+                    { text: "🎯 有大致方向，但灵活调整", value: 2 },
+                    { text: "🌊 走一步看一步，顺其自然", value: 3 },
+                    { text: "🙏 船到桥头自然直，想那么多干嘛", value: 4 }
+                ]
+            },
+            {
+                question: "你觉得对方的最大优点是？",
+                dimension: "complement",
+                dimensionName: "互补程度",
+                options: [
+                    { text: "❤️ 细心体贴，会照顾人，暖男/暖女", value: 1 },
+                    { text: "😂 幽默风趣，让人开心，开心果", value: 2 },
+                    { text: "💪 聪明能干，有上进心，潜力股", value: 3 },
+                    { text: "🌸 温柔善良，善解人意，治愈系", value: 4 }
+                ]
+            },
+            {
+                question: "吃饭时的习惯是？",
+                dimension: "lifestyle",
+                dimensionName: "生活节奏",
+                options: [
+                    { text: "⏰ 必须按时吃饭，规律作息很重要", value: 1 },
+                    { text: "🍔 饿了就吃，不饿就不吃，随性", value: 2 },
+                    { text: "🍜 喜欢尝试各种美食，吃货本色", value: 3 },
+                    { text: "🥗 随便吃点就行，对吃不讲究", value: 4 }
+                ]
+            },
+            {
+                question: "如何处理压力和负面情绪？",
+                dimension: "communication",
+                dimensionName: "沟通默契",
+                options: [
+                    { text: "💬 找对方倾诉，寻求安慰和支持", value: 1 },
+                    { text: "🔒 自己消化，不想影响对方", value: 2 },
+                    { text: "🏋️ 去运动或做喜欢的事转移注意力", value: 3 },
+                    { text: "😴 睡觉，睡一觉就好了，万能解决方案", value: 4 }
+                ]
+            },
+            {
+                question: "对于社交的看法是？",
+                dimension: "values",
+                dimensionName: "价值观一致",
+                options: [
+                    { text: "👥 朋友很重要，要经常聚会maintain关系", value: 1 },
+                    { text: "💑 二人世界更重要，腻歪在一起", value: 2 },
+                    { text: "⚖️ 平衡两者，看情况和心情", value: 3 },
+                    { text: "😌 都不太重要，随心情，社恐本恐", value: 4 }
+                ]
+            },
+            {
+                question: "送礼物时更注重什么？",
+                dimension: "humor",
+                dimensionName: "幽默同步",
+                options: [
+                    { text: "🎁 实用性强，能用得上，不浪费", value: 1 },
+                    { text: "🌹 浪漫惊喜，有仪式感，感动哭", value: 2 },
+                    { text: "💝 有心意，亲手做的最好，真情实感", value: 3 },
+                    { text: "💭 贵重与否不重要，心意到了就行", value: 4 }
+                ]
+            },
+            {
+                question: "做家务的态度是？",
+                dimension: "complement",
+                dimensionName: "互补程度",
+                options: [
+                    { text: "📝 分工明确，各司其职，公平合理", value: 1 },
+                    { text: "🤲 谁有空谁做，灵活机动", value: 2 },
+                    { text: "👫 一起做，边做边聊，增进感情", value: 3 },
+                    { text: "🙈 能不做就不做，能拖就拖", value: 4 }
+                ]
+            },
+            {
+                question: "看电影时喜欢看什么类型？",
+                dimension: "humor",
+                dimensionName: "幽默同步",
+                options: [
+                    { text: "😂 喜剧片，开心最重要，笑就完了", value: 1 },
+                    { text: "💕 爱情片，感受浪漫，磕CP", value: 2 },
+                    { text: "🔍 悬疑/科幻，烧脑刺激，推理控", value: 3 },
+                    { text: "📖 纪录片，增长知识，学习型", value: 4 }
+                ]
+            },
+            {
+                question: "遇到困难时，第一反应是？",
+                dimension: "communication",
+                dimensionName: "沟通默契",
+                options: [
+                    { text: "🗣️ 和对方商量，共同解决，团队协作", value: 1 },
+                    { text: "🧠 自己先想办法，独立搞定", value: 2 },
+                    { text: "📞 找朋友或家人帮忙，人多力量大", value: 3 },
+                    { text: "⏸️ 先放着，明天再说，拖延症晚期", value: 4 }
+                ]
+            },
+            {
+                question: "理想中的关系状态是？",
+                dimension: "values",
+                dimensionName: "价值观一致",
+                options: [
+                    { text: "🔗 黏在一起，形影不离，24小时在线", value: 1 },
+                    { text: "🦅 相互独立，又彼此依赖，最佳距离", value: 2 },
+                    { text: "🤝 像好朋友一样轻松自在，无压力", value: 3 },
+                    { text: "☕ 平平淡淡才是真，细水长流", value: 4 }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let person1Answers = [];
+        let person2Answers = [];
+
+        function startQuiz() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            currentQuestion = 0;
+            person1Answers = new Array(questions.length).fill(undefined);
+            person2Answers = new Array(questions.length).fill(undefined);
+            showQuestion();
+            updateQuestionIndicators();
+        }
+
+        function updateQuestionIndicators() {
+            const container = document.getElementById('questionIndicators');
+            container.innerHTML = '';
+            
+            questions.forEach((_, index) => {
+                const indicator = document.createElement('div');
+                indicator.className = 'question-indicator';
+                
+                if (index === currentQuestion) {
+                    indicator.classList.add('current');
+                } else if (person1Answers[index] !== undefined && person2Answers[index] !== undefined) {
+                    indicator.classList.add('answered');
+                } else {
+                    indicator.classList.add('unanswered');
+                }
+                
+                indicator.onclick = () => jumpToQuestion(index);
+                indicator.style.cursor = 'pointer';
+                indicator.title = `问题 ${index + 1}`;
+                
+                container.appendChild(indicator);
+            });
+        }
+
+        function jumpToQuestion(index) {
+            currentQuestion = index;
+            showQuestion();
+            updateQuestionIndicators();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('questionNumber').textContent = `问题 ${currentQuestion + 1}`;
+            document.getElementById('dimensionTag').textContent = `维度：${question.dimensionName}`;
+            document.getElementById('progressText').textContent = `${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('progressBar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+            // 生成选项
+            const person1Options = document.getElementById('person1Options');
+            const person2Options = document.getElementById('person2Options');
+            
+            person1Options.innerHTML = '';
+            person2Options.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                // 第一个人选项
+                const btn1 = document.createElement('button');
+                btn1.className = 'option-btn w-full text-left p-3 rounded-lg bg-white hover:bg-pink-50 text-gray-700 text-sm';
+                btn1.textContent = option.text;
+                btn1.onclick = () => selectOption(1, option.value, btn1);
+                
+                // 如果已经选择，显示选中状态
+                if (person1Answers[currentQuestion] === option.value) {
+                    btn1.classList.add('selected');
+                }
+                
+                person1Options.appendChild(btn1);
+
+                // 第二个人选项
+                const btn2 = document.createElement('button');
+                btn2.className = 'option-btn w-full text-left p-3 rounded-lg bg-white hover:bg-purple-50 text-gray-700 text-sm';
+                btn2.textContent = option.text;
+                btn2.onclick = () => selectOption(2, option.value, btn2);
+                
+                // 如果已经选择，显示选中状态
+                if (person2Answers[currentQuestion] === option.value) {
+                    btn2.classList.add('selected');
+                }
+                
+                person2Options.appendChild(btn2);
+            });
+
+            // 更新导航按钮状态
+            updateNavigationButtons();
+            updateAnswerStatus();
+        }
+
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // 上一题按钮
+            prevBtn.disabled = currentQuestion === 0;
+            
+            // 下一题按钮 - 只有两人都回答了才显示
+            const bothAnswered = person1Answers[currentQuestion] !== undefined && 
+                                person2Answers[currentQuestion] !== undefined;
+            
+            if (bothAnswered) {
+                nextBtn.classList.remove('hidden');
+                if (currentQuestion === questions.length - 1) {
+                    nextBtn.textContent = '查看结果 🎉';
+                } else {
+                    nextBtn.textContent = '下一题 ➡️';
+                }
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        function updateAnswerStatus() {
+            const statusElement = document.getElementById('answerStatus');
+            const p1Answered = person1Answers[currentQuestion] !== undefined;
+            const p2Answered = person2Answers[currentQuestion] !== undefined;
+            
+            if (p1Answered && p2Answered) {
+                statusElement.textContent = '✅ 两人都已作答';
+                statusElement.className = 'text-green-600 font-semibold';
+            } else if (p1Answered) {
+                statusElement.textContent = '💝 第一个人已作答，等待第二个人';
+                statusElement.className = 'text-pink-600';
+            } else if (p2Answered) {
+                statusElement.textContent = '💜 第二个人已作答，等待第一个人';
+                statusElement.className = 'text-purple-600';
+            } else {
+                statusElement.textContent = '⏳ 两人均未作答';
+                statusElement.className = 'text-gray-500';
+            }
+        }
+
+        function selectOption(person, value, button) {
+            if (person === 1) {
+                person1Answers[currentQuestion] = value;
+                // 更新第一个人所有按钮的选中状态
+                const buttons = document.getElementById('person1Options').querySelectorAll('button');
+                buttons.forEach(btn => btn.classList.remove('selected'));
+                button.classList.add('selected');
+            } else {
+                person2Answers[currentQuestion] = value;
+                // 更新第二个人所有按钮的选中状态
+                const buttons = document.getElementById('person2Options').querySelectorAll('button');
+                buttons.forEach(btn => btn.classList.remove('selected'));
+                button.classList.add('selected');
+            }
+
+            // 更新状态
+            updateNavigationButtons();
+            updateAnswerStatus();
+            updateQuestionIndicators();
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+                updateQuestionIndicators();
+            }
+        }
+
+        function nextQuestion() {
+            // 检查是否两人都已作答
+            if (person1Answers[currentQuestion] === undefined || person2Answers[currentQuestion] === undefined) {
+                alert('请两个人都完成作答后再继续哦～ 💕');
+                return;
+            }
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+                updateQuestionIndicators();
+            } else {
+                // 所有人都回答了，显示结果
+                calculateAndShowResult();
+            }
+        }
+
+        function calculateAndShowResult() {
+            // 计算各维度分数
+            const dimensions = {
+                communication: { matches: 0, total: 0 },
+                values: { matches: 0, total: 0 },
+                humor: { matches: 0, total: 0 },
+                lifestyle: { matches: 0, total: 0 },
+                complement: { matches: 0, total: 0 }
+            };
+
+            let totalMatches = 0;
+
+            questions.forEach((q, index) => {
+                const dim = q.dimension;
+                dimensions[dim].total++;
+                
+                if (person1Answers[index] === person2Answers[index]) {
+                    dimensions[dim].matches++;
+                    totalMatches++;
+                }
+            });
+
+            // 计算百分比
+            const calcPercentage = (matches, total) => {
+                return total > 0 ? Math.round((matches / total) * 100) : 0;
+            };
+
+            const commScore = calcPercentage(dimensions.communication.matches, dimensions.communication.total);
+            const valuesScore = calcPercentage(dimensions.values.matches, dimensions.values.total);
+            const humorScore = calcPercentage(dimensions.humor.matches, dimensions.humor.total);
+            const lifestyleScore = calcPercentage(dimensions.lifestyle.matches, dimensions.lifestyle.total);
+            const complementScore = calcPercentage(dimensions.complement.matches, dimensions.complement.total);
+            
+            const totalScore = Math.round((totalMatches / questions.length) * 100);
+
+            // 显示结果
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            // 动画显示分数
+            animateScore(totalScore);
+            
+            // 设置各维度分数
+            setTimeout(() => {
+                document.getElementById('communicationScore').textContent = commScore + '%';
+                document.getElementById('communicationBar').style.width = commScore + '%';
+                
+                document.getElementById('valuesScore').textContent = valuesScore + '%';
+                document.getElementById('valuesBar').style.width = valuesScore + '%';
+                
+                document.getElementById('humorScore').textContent = humorScore + '%';
+                document.getElementById('humorBar').style.width = humorScore + '%';
+                
+                document.getElementById('lifestyleScore').textContent = lifestyleScore + '%';
+                document.getElementById('lifestyleBar').style.width = lifestyleScore + '%';
+                
+                document.getElementById('complementScore').textContent = complementScore + '%';
+                document.getElementById('complementBar').style.width = complementScore + '%';
+            }, 500);
+
+            // 契合度等级
+            let level, desc;
+            if (totalScore >= 90) {
+                level = "🌟 天作之合 🌟";
+                desc = "你们的默契简直逆天了！可能是前世修来的缘分～";
+            } else if (totalScore >= 75) {
+                level = "💕 非常般配 💕";
+                desc = "你们的契合度很高，是令人羡慕的一对！";
+            } else if (totalScore >= 60) {
+                level = "✨ 不错不错 ✨";
+                desc = "你们有很多共同点，也有一些差异让关系更丰富。";
+            } else if (totalScore >= 45) {
+                level = "🤔 需要磨合 🤔";
+                desc = "你们有些方面很合拍，有些方面需要更多理解和包容。";
+            } else {
+                level = "💪 挑战与机遇 💪";
+                desc = "差异很大，但如果能互相欣赏，也会是很特别的组合！";
+            }
+
+            document.getElementById('compatibilityLevel').querySelector('h3').textContent = level;
+            document.getElementById('compatibilityDesc').textContent = desc;
+
+            // 详细分析
+            generateDetailedAnalysis(commScore, valuesScore, humorScore, lifestyleScore, complementScore);
+
+            // 关系比喻
+            generateRelationshipMetaphor(totalScore);
+
+            // 生成答题回顾
+            generateAnswerReview();
+
+            // 创建爱心特效
+            createFloatingHearts();
+
+            // 完成测试获得南瓜币奖励
+            addPumpkinCoins(20);
+            setTimeout(() => showToast('🎉 测试完成！获得 20 南瓜币！'), 1000);
+        }
+
+        function generateAnswerReview() {
+            const reviewContainer = document.getElementById('answerReview');
+            reviewContainer.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const p1Answer = person1Answers[index];
+                const p2Answer = person2Answers[index];
+                
+                const p1Option = q.options.find(opt => opt.value === p1Answer);
+                const p2Option = q.options.find(opt => opt.value === p2Answer);
+                
+                const isMatch = p1Answer === p2Answer;
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `p-3 rounded-lg ${isMatch ? 'bg-green-50 border border-green-200' : 'bg-orange-50 border border-orange-200'}`;
+                
+                reviewItem.innerHTML = `
+                    <div class="flex items-start justify-between mb-2">
+                        <span class="text-xs font-bold text-gray-600">问题 ${index + 1}</span>
+                        <span class="text-xs ${isMatch ? 'text-green-600' : 'text-orange-600'}">
+                            ${isMatch ? '✅ 一致' : '❌ 不同'}
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-2 font-medium">${q.question}</p>
+                    <div class="space-y-1 text-xs">
+                        <div class="flex items-center">
+                            <span class="mr-2">💝</span>
+                            <span class="text-pink-600">第一个人：</span>
+                            <span class="text-gray-700 ml-1">${p1Option ? p1Option.text : '未作答'}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="mr-2">💜</span>
+                            <span class="text-purple-600">第二个人：</span>
+                            <span class="text-gray-700 ml-1">${p2Option ? p2Option.text : '未作答'}</span>
+                        </div>
+                    </div>
+                `;
+                
+                reviewContainer.appendChild(reviewItem);
+            });
+        }
+
+        function animateScore(targetScore) {
+            const scoreElement = document.getElementById('totalScore');
+            const circle = document.getElementById('scoreCircle');
+            let currentScore = 0;
+            const increment = targetScore / 50;
+            
+            const timer = setInterval(() => {
+                currentScore += increment;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(timer);
+                }
+                scoreElement.textContent = Math.round(currentScore) + '%';
+                circle.style.setProperty('--score-deg', (currentScore / 100) * 360 + 'deg');
+            }, 30);
+        }
+
+        function generateDetailedAnalysis(comm, values, humor, lifestyle, complement) {
+            const analysis = document.getElementById('detailedAnalysis');
+            let html = '';
+
+            // 沟通分析
+            if (comm >= 70) {
+                html += '<p><strong>💬 沟通方面（优秀）：</strong>你们的沟通模式高度一致！根据Gottman的爱情研究，良好的沟通是关系成功的预测因子。你们能够理解彼此的表达方式，这是维系长久关系的重要基础。继续保持这种默契！</p>';
+            } else if (comm >= 50) {
+                html += '<p><strong>💬 沟通方面（良好）：</strong>你们的沟通风格有一些差异，但这不一定是坏事。心理学研究表明，适度的差异可以促进成长。建议学习对方的沟通偏好，比如有些人需要"情绪确认"，有些人需要"问题解决"。找到平衡点会让关系更和谐。</p>';
+            } else {
+                html += '<p><strong>💬 沟通方面（需改进）：</strong>你们的沟通方式差异较大。从依恋理论来看，可能存在"焦虑型"和"回避型"的组合。建议：1) 建立"安全基地"，让对方感到被理解；2) 学习"积极倾听"技巧；3) 定期进行"关系检查"。记住：没有对错，只有不同。</p>';
+            }
+
+            // 价值观分析
+            if (values >= 70) {
+                html += '<p><strong>🎯 价值观方面（优秀）：</strong>你们在重要的人生观念上高度一致，这为长期发展奠定了坚实基础。Schwartz的价值观理论指出，核心价值观的相似性预测关系满意度。继续保持这种共识，同时尊重彼此的小差异！</p>';
+            } else if (values >= 50) {
+                html += '<p><strong>🎯 价值观方面（良好）：</strong>你们在一些核心价值上有共鸣，但也存在差异。这很正常！关键是区分"核心价值观"和"偏好差异"。建议在重大决策上充分沟通，小事上灵活变通。求同存异是成熟关系的标志。</p>';
+            } else {
+                html += '<p><strong>🎯 价值观方面（挑战）：</strong>你们的价值观有较大差异。这需要更多的沟通和理解。问问自己：这些差异是否触及底线？能否互相包容？心理学建议：找到你们的"共同愿景"，即使路径不同，方向一致也很重要。</p>';
+            }
+
+            // 幽默感分析
+            if (humor >= 70) {
+                html += '<p><strong>😂 幽默感方面（优秀）：</strong>你们的笑点很一致！这意味着你们能一起分享快乐，这是关系的润滑剂。研究发现，共同的幽默感能增强亲密感和关系满意度。继续一起哈哈哈吧！</p>';
+            } else if (humor >= 50) {
+                html += '<p><strong>😂 幽默感方面（良好）：</strong>你们的幽默感有交集也有差异。试着欣赏对方的幽默方式，可能会发现新的乐趣。有时候，理解对方的笑点本身就是一种爱的表现哦～</p>';
+            } else {
+                html += '<p><strong>😂 幽默感方面（需培养）：</strong>你们的笑点不太一样。没关系，给彼此讲讲自己喜欢的梗，说不定能开拓新视野呢！幽默是可以培养的，一起看喜剧、分享趣事，慢慢就会找到共同的乐点了。</p>';
+            }
+
+            // 生活方式分析
+            if (lifestyle >= 70) {
+                html += '<p><strong>🌟 生活节奏方面（优秀）：</strong>你们的生活习惯很合拍，日常相处会很舒适。这就是所谓的"过日子"的感觉吧！相似的作息和偏好减少了摩擦成本，让关系更轻松自然。</p>';
+            } else if (lifestyle >= 50) {
+                html += '<p><strong>🌟 生活节奏方面（良好）：</strong>你们的生活方式有部分重叠，部分互补。找到平衡点，既能一起做事，也尊重各自的习惯。建议制定一些"共同时间"和"个人时间"，平衡亲密度和独立性。</p>';
+            } else {
+                html += '<p><strong>🌟 生活节奏方面（需协调）：</strong>你们的生活习惯差异明显。这需要更多的妥协和适应。可以考虑制定一些共同的规则，同时保留个人空间。记住：差异不是问题，如何处理差异才是关键。</p>';
+            }
+
+            // 互补性分析
+            if (complement >= 70) {
+                html += '<p><strong>💪 互补性方面（相似型）：</strong>你们在很多方面都很相似，这会带来很强的认同感和安全感。但也要注意保持各自的独特性哦！太相似可能导致"回声室效应"，偶尔尝试新事物会让关系更有活力。</p>';
+            } else if (complement >= 50) {
+                html += '<p><strong>💪 互补性方面（平衡型）：</strong>你们既有相似之处，也有不同特点。这种平衡很好，既能理解对方，又能互相补充。心理学中的"互补吸引理论"认为，适度的互补可以增强关系的稳定性。</p>';
+            } else {
+                html += '<p><strong>💪 互补性方面（互补型）：</strong>你们的差异较大。从心理学角度看，适度的互补可以增强关系的稳定性，就像拼图一样，不同的形状才能完美契合。关键是欣赏彼此的different，而不是试图改变对方。Winch的互补需求理论支持这一点！</p>';
+            }
+
+            analysis.innerHTML = html;
+        }
+
+        function generateRelationshipMetaphor(score) {
+            const metaphors = [
+                { 
+                    min: 90, 
+                    text: "☕ 咖啡与奶精 - 完美融合，缺一不可！你们的组合就像一杯完美的拿铁，甜蜜又温暖。从心理学角度看，你们展现了高度的'关系协同性'（relational synergy），这是长期关系成功的强预测因子。继续保持这种默契！"
+                },
+                { 
+                    min: 75, 
+                    text: "🎸 吉他与歌声 - 相得益彰！一个负责旋律，一个负责节奏，合奏出美妙的爱情乐章。你们的契合度很高，虽然偶尔需要调音，但整体和谐美妙。这就是所谓的'互补优势'（complementary strengths）！"
+                },
+                { 
+                    min: 60, 
+                    text: "🍕 披萨与可乐 - 经典搭配！虽然不是最健康的组合，但就是让人开心满足。你们有很多共同点，也有一些差异让关系更丰富。记住：完美的关系不是没有分歧，而是懂得如何处理分歧。"
+                },
+                { 
+                    min: 45, 
+                    text: "🌶️ 辣椒与冰淇淋 - 冰火两重天！看似不搭，但偶尔尝试会有意想不到的惊喜。关键是要找到合适的比例。从依恋理论看，你们可能需要更多的'安全基地'建设。别担心，差异也可以成为吸引力！"
+                },
+                { 
+                    min: 0, 
+                    text: "🥗 沙拉里的橄榄 - 有人爱得要死，有人避之不及。但如果你们都能接受彼此的独特味道，那就是一道美味！你们的关系充满挑战和成长空间。建议：多沟通、多理解、多包容。真爱需要努力经营！"
+                }
+            ];
+
+            const metaphor = metaphors.find(m => score >= m.min);
+            document.getElementById('relationshipMetaphor').textContent = metaphor.text;
+        }
+
+        function createFloatingHearts() {
+            const hearts = ['💕', '💖', '💗', '💓', '💝'];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.bottom = '0';
+                    heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 6000);
+                }, i * 100);
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            person1Answers = new Array(questions.length).fill(undefined);
+            person2Answers = new Array(questions.length).fill(undefined);
+            
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        // 键盘快捷键支持
+        document.addEventListener('keydown', (e) => {
+            // 只在测试界面生效
+            if (document.getElementById('quizScreen').classList.contains('hidden')) {
+                return;
+            }
+
+            switch(e.key) {
+                case 'ArrowLeft':
+                    if (currentQuestion > 0) {
+                        prevQuestion();
+                    }
+                    break;
+                case 'ArrowRight':
+                    const bothAnswered = person1Answers[currentQuestion] !== undefined && 
+                                        person2Answers[currentQuestion] !== undefined;
+                    if (bothAnswered && currentQuestion < questions.length - 1) {
+                        nextQuestion();
+                    }
+                    break;
+                case 'Enter':
+                    const bothAnsweredEnter = person1Answers[currentQuestion] !== undefined && 
+                                             person2Answers[currentQuestion] !== undefined;
+                    if (bothAnsweredEnter) {
+                        if (currentQuestion < questions.length - 1) {
+                            nextQuestion();
+                        } else {
+                            calculateAndShowResult();
+                        }
+                    }
+                    break;
+            }
+        });
+    </script>
+
+<script src="../back-bar.js" data-group="第 11 组" defer></script>
+</body>
+</html>
