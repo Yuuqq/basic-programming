@@ -12,7 +12,13 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     const icon = document.getElementById('themeIcon');
-    if (icon) icon.textContent = theme === 'light' ? '☀️' : '🌙';
+    if (icon) icon.textContent = '';
+    const toggleBtn = document.getElementById('themeToggle');
+    if (toggleBtn) {
+      const label = theme === 'light' ? '切换为深色模式' : '切换为浅色模式';
+      toggleBtn.setAttribute('aria-label', label);
+      toggleBtn.setAttribute('title', label);
+    }
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch (e) {}
@@ -104,14 +110,14 @@
     if (!codeEl || !navigator.clipboard) return;
     navigator.clipboard.writeText(codeEl.innerText).then(function () {
       const original = btn.textContent;
-      btn.textContent = '✅ 已复制';
+      btn.textContent = '已复制';
       btn.classList.add('copied');
       setTimeout(function () {
         btn.textContent = original;
         btn.classList.remove('copied');
       }, 2000);
     }).catch(function () {
-      btn.textContent = '⚠️ 复制失败';
+      btn.textContent = '复制失败';
       setTimeout(function () {
         btn.textContent = '复制代码';
       }, 2000);

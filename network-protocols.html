@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>网络协议与数据通信深度指南 | 汕头大学《基础编程》</title>
-  <meta name="description" content="计算社会科学视角下的网络协议教科书级全解：从 TCP/IP 到 HTTP/3，从反爬请求头到 RESTful API 设计">
+  <title>网络协议与数据通信基础 | 汕头大学《基础编程》</title>
+  <meta name="description" content="新闻传播数据采集与编程课程的网络通信基础：TCP/IP、HTTP 报文、请求头、状态码与 JSON 格式">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,14 +12,12 @@
   <style>
     .subpage-hero{padding:120px 20px 60px;text-align:center}
     .subpage-hero h1{font-size:2.5rem;margin-bottom:20px}
-    
     .textbook-container {
       display: flex;
       flex-direction: column;
       gap: 48px;
       margin-bottom: 80px;
     }
-    
     .chapter-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -27,54 +25,48 @@
       padding: 48px;
       box-shadow: var(--shadow);
     }
-    
     .chapter-card h2 {
       margin-top: 0;
       color: var(--text);
       font-size: 1.8rem;
-      border-bottom: 2px solid var(--border);
+      border-bottom: 1px solid var(--border);
       padding-bottom: 16px;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
       display: flex;
       align-items: center;
       gap: 12px;
     }
-    
     .chapter-card h3 {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       color: var(--text);
-      margin: 32px 0 16px 0;
+      margin: 28px 0 14px 0;
       padding-left: 12px;
       border-left: 4px solid var(--emerald);
     }
-    
     .chapter-card p {
       line-height: 1.8;
       color: var(--text2);
       margin-bottom: 16px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
     }
-    
     .concept-box {
-      padding: 24px;
-      background: rgba(16, 185, 129, 0.04);
+      padding: 22px 24px;
+      background: rgba(16, 185, 129, 0.05);
       border-radius: 12px;
       border: 1px solid rgba(16, 185, 129, 0.2);
       margin: 24px 0;
     }
-    
     .concept-box h4 {
       margin-top: 0;
       color: var(--emerald);
-      margin-bottom: 12px;
-      font-size: 1.1rem;
+      margin-bottom: 10px;
+      font-size: 1.05rem;
     }
-    
     .data-table {
       width: 100%;
       border-collapse: collapse;
       margin: 24px 0;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
     .data-table th, .data-table td {
       border: 1px solid var(--border);
@@ -87,9 +79,8 @@
       color: var(--text);
     }
     .data-table tbody tr:hover {
-      background: rgba(0,0,0,0.02);
+      background: rgba(16,185,129,0.04);
     }
-    
     .code-block {
       background: var(--code-bg);
       border: 1px solid var(--border);
@@ -102,17 +93,9 @@
       overflow-x: auto;
       margin: 20px 0;
     }
-    
-    .code-comment {
-      color: #6b7280;
-    }
-    .code-keyword {
-      color: #c678dd;
-    }
-    .code-string {
-      color: #98c379;
-    }
-    
+    .code-comment { color: #6b7280; }
+    .code-keyword { color: #60a5fa; }
+    .code-string { color: #98c379; }
     .architecture-diagram {
       background: #fff;
       padding: 24px;
@@ -129,18 +112,16 @@
       font-size: 0.9rem;
       line-height: 1.5;
     }
-    
     [data-theme="dark"] .architecture-diagram {
-      background: #1e1e1e;
-      border-color: #333;
+      background: #111a23;
+      border-color: var(--border);
     }
     [data-theme="dark"] .architecture-diagram pre {
       color: #d4d4d4;
     }
-    
     .highlight-term {
-      background: rgba(139, 92, 246, 0.1);
-      color: var(--purple);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald);
       padding: 2px 6px;
       border-radius: 4px;
       font-weight: 600;
@@ -151,11 +132,10 @@
 </head>
 <body>
 <div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-1" aria-hidden="true"></div><div class="bg-glow bg-glow-2" aria-hidden="true"></div><div class="bg-glow bg-glow-3" aria-hidden="true"></div>
 
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">🐍</div><span>基础编程</span></a></div>
+    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">Py</div><span>基础编程</span></a></div>
     <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -163,10 +143,10 @@
       <a href="index.html">← 返回主页</a>
       <a href="knowledge-graph.html">知识图谱</a>
       <a href="snippet-gallery.html">代码片段</a>
-      <a href="prompt-engineering.html">AI防伪指南</a>
+      <a href="prompt-engineering.html">AI使用指南</a>
       <a href="python-essential-libs.html">实用库</a>
-      <a href="network-protocols.html" class="active">网络协议全解</a>
-      <button class="theme-toggle" id="themeToggle"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+      <a href="network-protocols.html" class="active">网络协议</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色模式" title="切换深浅色模式"><div class="theme-toggle-knob" id="themeIcon"></div></button>
     </div>
   </div>
 </nav>
@@ -174,42 +154,42 @@
 <main id="main-content">
   <section class="subpage-hero">
     <div class="container">
-      <div class="section-label">🌐 The Definitive Textbook</div>
+      <div class="section-label">网络通信基础</div>
       <h1>网络通信与数据交换</h1>
-      <p class="subtitle" style="max-width: 800px; margin: 0 auto;">要突破工业级的反爬虫防御，或者开发高并发的数据接口，仅仅停留在“调用 requests 库”是不够的。本章将剥开网络通信的表皮，直击 HTTP 报文、TCP 握手与 API 架构的底层逻辑。</p>
+      <p class="subtitle" style="max-width: 760px; margin: 0 auto; color: var(--text2); line-height: 1.75;">写爬虫遇到 403 或者请求超时，只靠背熟 requests.get() 的写法往往解决不了。这一页把网址结构、TCP 连接、请求头和状态码一次拆开讲明白。</p>
     </div>
   </section>
 
   <section class="container">
     <div class="textbook-container">
-      
+
       <!-- Chapter 1 -->
       <article class="chapter-card">
-        <h2><span aria-hidden="true">📡</span> 第一章：网络通信模型基础</h2>
-        <p>在编写爬虫时，我们经常遇到 `ConnectionResetError` 或是 `Timeout`。理解这些错误的前提，是认清互联网通信的层级架构。现代互联网基于 <strong>TCP/IP 四层模型</strong> 运行，它将复杂的全球通信拆解成了职责清晰的装配线。</p>
-        
-        <div class="network-models" style="display: flex; gap: 24px; margin: 40px 0; font-family: 'Inter', 'Noto Sans SC', sans-serif;">
+        <h2>第一章：网络通信怎么分层</h2>
+        <p>写爬虫时，我们经常会碰到 <code>ConnectionResetError</code> 或 <code>Timeout</code>。想读懂这些报错，得先知道网页请求是怎么一层层传出去的。现在的互联网按 <strong>TCP/IP 四层模型</strong> 工作，每一层只管自己那一摊事。</p>
+
+        <div class="network-models" style="display: flex; gap: 24px; margin: 36px 0; font-family: 'Inter', 'Noto Sans SC', sans-serif;">
           <!-- OSI Model -->
           <div style="flex: 1; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--bg-card); box-shadow: var(--shadow);">
-            <div style="background: rgba(0,0,0,0.02); padding: 16px; text-align: center; font-weight: 700; border-bottom: 1px solid var(--border);">OSI 七层模型</div>
+            <div style="background: rgba(0,0,0,0.03); padding: 16px; text-align: center; font-weight: 700; border-bottom: 1px solid var(--border);">OSI 七层模型</div>
             <div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1;">
               <div style="flex: 3; display: flex; flex-direction: column; gap: 8px;">
-                <div style="flex: 1; border: 1px solid rgba(59,130,246,0.2); background: rgba(59,130,246,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">7. 应用层</div>
-                <div style="flex: 1; border: 1px solid rgba(59,130,246,0.2); background: rgba(59,130,246,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">6. 表示层</div>
-                <div style="flex: 1; border: 1px solid rgba(59,130,246,0.2); background: rgba(59,130,246,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">5. 会话层</div>
+                <div style="flex: 1; border: 1px solid rgba(59,130,246,0.22); background: rgba(59,130,246,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">7. 应用层</div>
+                <div style="flex: 1; border: 1px solid rgba(59,130,246,0.22); background: rgba(59,130,246,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">6. 表示层</div>
+                <div style="flex: 1; border: 1px solid rgba(59,130,246,0.22); background: rgba(59,130,246,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">5. 会话层</div>
               </div>
-              <div style="flex: 1; border: 1px solid rgba(16,185,129,0.2); background: rgba(16,185,129,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">4. 传输层</div>
-              <div style="flex: 1; border: 1px solid rgba(245,158,11,0.2); background: rgba(245,158,11,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">3. 网络层</div>
+              <div style="flex: 1; border: 1px solid rgba(16,185,129,0.22); background: rgba(16,185,129,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">4. 传输层</div>
+              <div style="flex: 1; border: 1px solid rgba(245,158,11,0.22); background: rgba(245,158,11,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">3. 网络层</div>
               <div style="flex: 2; display: flex; flex-direction: column; gap: 8px;">
-                <div style="flex: 1; border: 1px solid rgba(139,92,246,0.2); background: rgba(139,92,246,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">2. 数据链路层</div>
-                <div style="flex: 1; border: 1px solid rgba(139,92,246,0.2); background: rgba(139,92,246,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">1. 物理层</div>
+                <div style="flex: 1; border: 1px solid rgba(100,116,139,0.22); background: rgba(100,116,139,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">2. 数据链路层</div>
+                <div style="flex: 1; border: 1px solid rgba(100,116,139,0.22); background: rgba(100,116,139,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--text2);">1. 物理层</div>
               </div>
             </div>
           </div>
-          
+
           <!-- TCP/IP Model -->
           <div style="flex: 1; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--bg-card); box-shadow: var(--shadow);">
-            <div style="background: rgba(0,0,0,0.02); padding: 16px; text-align: center; font-weight: 700; border-bottom: 1px solid var(--border);">TCP/IP 四层模型</div>
+            <div style="background: rgba(0,0,0,0.03); padding: 16px; text-align: center; font-weight: 700; border-bottom: 1px solid var(--border);">TCP/IP 四层模型</div>
             <div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1;">
               <div style="flex: 3; border: 1px solid rgba(59,130,246,0.3); background: rgba(59,130,246,0.1); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
                 <strong style="color: var(--blue);">4. 应用层</strong>
@@ -220,55 +200,55 @@
               <div style="flex: 1; border: 1px solid rgba(245,158,11,0.3); background: rgba(245,158,11,0.1); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
                 <strong style="color: var(--amber);">2. 网络层</strong>
               </div>
-              <div style="flex: 2; border: 1px solid rgba(139,92,246,0.3); background: rgba(139,92,246,0.1); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
-                <strong style="color: var(--purple);">1. 网络接口层</strong>
+              <div style="flex: 2; border: 1px solid rgba(100,116,139,0.3); background: rgba(100,116,139,0.1); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                <strong style="color: var(--text2);">1. 网络接口层</strong>
               </div>
             </div>
           </div>
-          
+
           <!-- Crawler Focus -->
           <div style="flex: 1.2; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--bg-card); box-shadow: var(--shadow);">
-            <div style="background: rgba(0,0,0,0.02); padding: 16px; text-align: center; font-weight: 700; border-bottom: 1px solid var(--border);">爬虫关注的核心实体</div>
+            <div style="background: rgba(0,0,0,0.03); padding: 16px; text-align: center; font-weight: 700; border-bottom: 1px solid var(--border);">写爬虫时重点看哪几块</div>
             <div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1;">
-              <div style="flex: 3; border: 1px solid rgba(59,130,246,0.2); background: rgba(59,130,246,0.02); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; font-size: 0.85rem; color: var(--text2); line-height: 1.6;">
+              <div style="flex: 3; border: 1px solid rgba(59,130,246,0.22); background: rgba(59,130,246,0.03); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; font-size: 0.85rem; color: var(--text2); line-height: 1.6;">
                 <span style="display:block; margin-bottom:4px">协议: <code style="background:var(--bg);padding:2px 4px;border-radius:4px;color:var(--text);border:1px solid var(--border)">HTTP, HTTPS, WS</code></span>
                 <span style="display:block; margin-bottom:4px">载体: <code style="background:var(--bg);padding:2px 4px;border-radius:4px;color:var(--text);border:1px solid var(--border)">JSON, HTML</code></span>
                 <span style="display:block">鉴权: <code style="background:var(--bg);padding:2px 4px;border-radius:4px;color:var(--text);border:1px solid var(--border)">Cookie, Token</code></span>
               </div>
-              <div style="flex: 1; border: 1px solid rgba(16,185,129,0.2); background: rgba(16,185,129,0.02); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; font-size: 0.85rem; color: var(--text2);">
+              <div style="flex: 1; border: 1px solid rgba(16,185,129,0.22); background: rgba(16,185,129,0.03); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; font-size: 0.85rem; color: var(--text2);">
                 <span style="display:block">连接: <code style="background:var(--bg);padding:2px 4px;border-radius:4px;color:var(--text);border:1px solid var(--border)">TCP 三次握手</code></span>
               </div>
-              <div style="flex: 1; border: 1px solid rgba(245,158,11,0.2); background: rgba(245,158,11,0.02); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; font-size: 0.85rem; color: var(--text2);">
-                <span style="display:block">网关: <code style="background:var(--bg);padding:2px 4px;border-radius:4px;color:var(--text);border:1px solid var(--border)">代理 IP 池作用点</code></span>
+              <div style="flex: 1; border: 1px solid rgba(245,158,11,0.22); background: rgba(245,158,11,0.03); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; font-size: 0.85rem; color: var(--text2);">
+                <span style="display:block">出口: <code style="background:var(--bg);padding:2px 4px;border-radius:4px;color:var(--text);border:1px solid var(--border)">IP 地址与代理设置</code></span>
               </div>
-              <div style="flex: 2; border: 1px solid rgba(139,92,246,0.2); background: rgba(139,92,246,0.02); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; font-size: 0.85rem; color: var(--text2);">
-                <span style="display:block">物理: 光纤 / 宽带</span>
-                <span style="display:block; margin-top:4px">硬绑: 网卡 MAC 地址</span>
+              <div style="flex: 2; border: 1px solid rgba(100,116,139,0.22); background: rgba(100,116,139,0.03); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; font-size: 0.85rem; color: var(--text2);">
+                <span style="display:block">物理: 网线 / Wi-Fi</span>
+                <span style="display:block; margin-top:4px">硬件: 网卡 MAC 地址</span>
               </div>
             </div>
           </div>
         </div>
 
-        <h3>1.1 TCP 可靠传输与“三次握手”</h3>
-        <p>HTTP 协议位于应用层，但它依赖底层的 <strong>TCP (传输控制协议)</strong> 来保证数据的不丢失和按序到达。TCP 建立连接前，必须经历经典的“三次握手”（Three-way Handshake）：</p>
-        <ul style="color: var(--text2); line-height: 1.8; margin-bottom: 20px;">
-          <li><strong>SYN (第一次)：</strong>客户端（爬虫）发送探测包，问：“服务器你在吗？我要连你。”</li>
-          <li><strong>SYN-ACK (第二次)：</strong>服务器回复：“我在，我准备好了，你收到了吗？”</li>
-          <li><strong>ACK (第三次)：</strong>客户端确认：“我收到了，我们开始传数据吧！”</li>
+        <h3>1.1 TCP 协议和三次握手</h3>
+        <p>HTTP 协议在应用层跑，底下靠 <strong>TCP 协议</strong> 保证数据包不丢、不错乱顺序。每次正式传网页内容前，双方都要先完成三次握手来打个招呼：</p>
+        <ul style="color: var(--text2); line-height: 1.85; margin-bottom: 20px; padding-left: 1.4rem;">
+          <li><strong>SYN（第一次）：</strong>客户端发试探包，相当于问一句：“服务器你在吗？我要连你了。”</li>
+          <li><strong>SYN-ACK（第二次）：</strong>服务器回信：“我在，我准备好了，你听得见吗？”</li>
+          <li><strong>ACK（第三次）：</strong>客户端确认：“收到了，现在开始发数据。”</li>
         </ul>
         <div class="concept-box">
-          <h4>💡 CSS 研究者的启示 (为何需要连接池)</h4>
-          <p>每次 HTTP 请求如果都新建底层 TCP 连接，会消耗极大的网络延迟（RTT）。Python 的 `requests.Session()` 对象会在底层维持一个 <strong>TCP 连接池 (Connection Pooling)</strong>。向同一域名连续抓取 1000 个网页时，使用 Session() 速度通常是普通 `requests.get()` 的 2~3 倍，因为免去了 999 次的“三次握手”开销。</p>
+          <h4>为什么连抓很多页要用 Session？</h4>
+          <p>每新建一次 TCP 连接，都要重新走一遍三次握手。Python 里的 <code>requests.Session()</code> 会留住一个可复用的 TCP 连接池。向同一家网站连续抓 1000 个页面时，用 <code>Session()</code> 通常比次次写 <code>requests.get()</code> 快两三倍，因为它省掉了 999 次握手开销。</p>
         </div>
       </article>
 
       <!-- Chapter 2 -->
       <article class="chapter-card">
-        <h2><span aria-hidden="true">🌐</span> 第二章：URL 的完全解构</h2>
-        <p>URL（Uniform Resource Locator，统一资源定位符）不仅是网页地址，在数据采集中，它就是对服务器发出的“精准指令代码”。</p>
-        
-        <div class="code-block" style="text-align: center; font-size: 1.1rem; padding: 30px;">
-          <span style="color:#e06c75;">https</span>://<span style="color:#d19a66;">user:pass</span>@<span style="color:#61afef;">api.github.com</span>:<span style="color:#98c379;">443</span><span style="color:#c678dd;">/search/repositories</span>?<span style="color:#e5c07b;">q=python&sort=stars</span>#<span style="color:#56b6c2;">results</span>
+        <h2>第二章：拆开看一个网址（URL）</h2>
+        <p>URL 就是网址。做数据采集的时候，你只要看懂网址的几个分段，往往能靠改写网址直接控制翻页和筛选。</p>
+
+        <div class="code-block" style="text-align: center; font-size: 1.05rem; padding: 26px;">
+          <span style="color:#e06c75;">https</span>://<span style="color:#d19a66;">user:pass</span>@<span style="color:#61afef;">api.github.com</span>:<span style="color:#98c379;">443</span><span style="color:#c678dd;">/search/repositories</span>?<span style="color:#e5c07b;">q=python&amp;sort=stars</span>#<span style="color:#56b6c2;">results</span>
         </div>
 
         <table class="data-table">
@@ -276,107 +256,107 @@
             <tr>
               <th>组成部分</th>
               <th>示例片段</th>
-              <th>学术级释义与作用</th>
+              <th>各自代表什么</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Scheme (协议)</strong></td>
+              <td><strong>Scheme（协议）</strong></td>
               <td><code>https://</code></td>
-              <td>决定底层通信方式和端口。HTTP 明文传输；HTTPS 在应用层与传输层之间加入了 TLS/SSL 安全层加密。</td>
+              <td>决定怎么传以及默认用哪个端口。HTTP 明文传输；HTTPS 多了一层安全加密。</td>
             </tr>
             <tr>
-              <td><strong>Credentials (凭证)</strong></td>
+              <td><strong>Credentials（凭证）</strong></td>
               <td><code>user:pass@</code></td>
-              <td>早期 Basic Auth 认证方式（现极少用于前端网页，多见于内部微服务或数据库直连如 MySQL URL）。</td>
+              <td>把用户名和密码带在网址里，普通网站基本不再这样写，数据库连接串里偶尔能见到。</td>
             </tr>
             <tr>
-              <td><strong>Host (主机)</strong></td>
+              <td><strong>Host（主机域名）</strong></td>
               <td><code>api.github.com</code></td>
-              <td>DNS 解析的终点。注意：更换 Host 通常意味着触发反爬虫的 CORS（跨域资源共享）拦截。</td>
+              <td>要找哪台服务器。向别的网站域名发跨站请求时，浏览器常会触发跨域限制。</td>
             </tr>
             <tr>
-              <td><strong>Port (端口)</strong></td>
+              <td><strong>Port（端口）</strong></td>
               <td><code>:443</code></td>
-              <td>HTTP 默认 80，HTTPS 默认 443。隐藏在浏览器中，但 Socket 编程时必须显式指定。</td>
+              <td>服务监听的窗口号。HTTP 默认是 80，HTTPS 默认是 443，浏览器里一般自动省去不写。</td>
             </tr>
             <tr>
-              <td><strong>Path (路径)</strong></td>
+              <td><strong>Path（路径）</strong></td>
               <td><code>/search/repositories</code></td>
-              <td>在 RESTful 架构中，代表服务器上“资源的实体层级”。</td>
+              <td>服务器上具体页面的层级位置，不同路径对应不同功能或列表。</td>
             </tr>
             <tr>
-              <td><strong>Query (查询字符串)</strong></td>
-              <td><code>?q=python&sort=stars</code></td>
-              <td><strong>爬虫的核心篡改区。</strong>通过动态修改参数，实现翻页（?page=2）、条件筛选。以键值对形式存在，`&` 分隔。</td>
+              <td><strong>Query（查询参数）</strong></td>
+              <td><code>?q=python&amp;sort=stars</code></td>
+              <td><strong>改写爬虫参数最常碰这里。</strong>键值对之间用 <code>&amp;</code> 隔开，改 <code>page=2</code> 就能翻页。</td>
             </tr>
             <tr>
-              <td><strong>Fragment (锚点)</strong></td>
+              <td><strong>Fragment（锚点）</strong></td>
               <td><code>#results</code></td>
-              <td><strong>纯前端行为。</strong>这部分数据永远不会发送给服务器，仅用于浏览器页面内的自动滚动定位。</td>
+              <td><strong>只控制浏览器页面内跳到哪一段，根本不会发给服务器。</strong></td>
             </tr>
           </tbody>
         </table>
-        
-        <h3>2.1 URL 编码 (URL Encoding)</h3>
-        <p>URL 中只能包含部分 ASCII 字符。如果我们在查询字符串中搜索中文，如 `?q=汕头大学`，底层的浏览器或 Requests 库会自动将其转换为 `%E6%B1%95%E5%A4%B4%E5%A4%A7%E5%AD%A6`。这叫做 URL 编码（% 加上两位十六进制）。</p>
+
+        <h3>2.1 网址里的中文编码</h3>
+        <p>标准网址里原本不能直接放中文或空格。如果搜索参数写成 <code>?q=汕头大学</code>，浏览器和 <code>requests</code> 会自动把它转成 <code>%E6%B1%95%E5%A4%B4%E5%A4%A7%E5%AD%A6</code>，这就叫做 URL 编码。</p>
       </article>
 
       <!-- Chapter 3 -->
       <article class="chapter-card">
-        <h2><span aria-hidden="true">🛠️</span> 第三章：HTTP 动词与幂等性设计</h2>
-        <p>HTTP 协议定义了一组“动词（Methods）”，用以表明对服务器资源要执行的操作意图。初学者往往只用 `GET`，但理解全部动词和其“幂等性”是设计健壮 API 的必修课。</p>
+        <h2>第三章：常见的 HTTP 请求方法</h2>
+        <p>访问网页不只是在地址栏回车那一种动作。HTTP 定义了好几种请求方法，代表客户端打算让服务器做什么事，常见五种在这里：</p>
 
         <div class="concept-box">
-          <h4>💡 什么是幂等性 (Idempotency)？</h4>
-          <p>在数学和计算机科学中，幂等意味着<strong>执行一次和执行一万次，对服务器资源产生的副作用是完全相同的。</strong>例如，查询余额是幂等的；但转账 100 元是非幂等的（重试两次就会转 200 元）。这决定了在网络超时中断时，爬虫是否可以安全地进行 Retry 重试。</p>
+          <h4>什么叫“幂等”？</h4>
+          <p>幂等的意思是：同一个请求发 1 次和发 100 次，对服务器数据留下的结果是一样的。比如查询文章列表是幂等的，超时失败可以直接重试；但提交转账或发一条新评论不是幂等的，盲目重试可能会发出两遍。</p>
         </div>
 
         <table class="data-table">
           <thead>
             <tr>
-              <th>HTTP 动词</th>
-              <th>主要用途</th>
-              <th>请求体 (Body)</th>
-              <th>是否幂等 (Idempotent)</th>
-              <th>数据挂载位置</th>
+              <th>请求方法</th>
+              <th>常见用途</th>
+              <th>请求体</th>
+              <th>是否幂等</th>
+              <th>参数一般放哪</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong><span class="highlight-term">GET</span></strong></td>
-              <td>获取资源（看新闻、刷微博）</td>
-              <td>无 (规范不建议有)</td>
-              <td><span style="color:var(--emerald);font-weight:bold;">✅ 是</span></td>
-              <td>附在 URL 的 Query String 中</td>
+              <td>获取数据（看新闻、刷列表、搜索）</td>
+              <td>无（规范一般不带）</td>
+              <td><span style="color:var(--emerald);font-weight:bold;">是</span></td>
+              <td>拼在网址的问号参数里</td>
             </tr>
             <tr>
               <td><strong><span class="highlight-term">POST</span></strong></td>
-              <td>创建资源（发微博、提交表单、上传文件）</td>
+              <td>提交数据（登录、发帖、传文件、复杂查询）</td>
               <td>有</td>
-              <td><span style="color:var(--red);font-weight:bold;">❌ 否</span> (重复发帖会产生多条记录)</td>
-              <td>封装在 Request Body 中</td>
+              <td><span style="color:var(--red);font-weight:bold;">否</span>（重复发可能生出多条记录）</td>
+              <td>放在请求体里发送</td>
             </tr>
             <tr>
               <td><strong><span class="highlight-term">PUT</span></strong></td>
-              <td>全量替换/更新资源</td>
+              <td>完整替换或覆盖一条记录</td>
               <td>有</td>
-              <td><span style="color:var(--emerald);font-weight:bold;">✅ 是</span> (把头像替换为A，操作10次还是A)</td>
-              <td>封装在 Request Body 中</td>
+              <td><span style="color:var(--emerald);font-weight:bold;">是</span>（把头像换成同一张，换十遍还是它）</td>
+              <td>放在请求体里发送</td>
             </tr>
             <tr>
               <td><strong><span class="highlight-term">PATCH</span></strong></td>
-              <td>局部更新资源（仅修改个性签名）</td>
+              <td>只改一条记录里的某几个字段</td>
               <td>有</td>
-              <td><span style="color:var(--red);font-weight:bold;">❌ 否</span> (部分场景非幂等，如"阅读数+1")</td>
-              <td>封装在 Request Body 中</td>
+              <td><span style="color:var(--red);font-weight:bold;">否</span>（看具体怎么改，比如点阅读数加一）</td>
+              <td>放在请求体里发送</td>
             </tr>
             <tr>
               <td><strong><span class="highlight-term">DELETE</span></strong></td>
-              <td>删除资源</td>
+              <td>删除一条记录</td>
               <td>无</td>
-              <td><span style="color:var(--emerald);font-weight:bold;">✅ 是</span> (删除同一篇帖子，结果都是不存在)</td>
-              <td>URL Path 指定</td>
+              <td><span style="color:var(--emerald);font-weight:bold;">是</span>（同一条删掉后，结果都是不存在）</td>
+              <td>写在网址路径里指定</td>
             </tr>
           </tbody>
         </table>
@@ -384,11 +364,11 @@
 
       <!-- Chapter 4 -->
       <article class="chapter-card">
-        <h2><span aria-hidden="true">🛡️</span> 第四章：核心请求头与反爬伪装术</h2>
-        <p>HTTP 请求头（Headers）是附加在通信报文前的一堆“元数据（Metadata）”。对于服务器而言，<strong>请求头就是你的身份证、指纹和通行证。</strong>突破反爬虫机制的 80% 核心工作，都在于精心伪造这一字典。</p>
-        
+        <h2>第四章：请求头（Headers）里装着什么</h2>
+        <p>发出 HTTP 请求时，最前面附带的几行键值对就是请求头。对服务器来说，请求头告诉它你是谁、用什么浏览器访问、以及有没有登录过。</p>
+
         <div class="code-block">
-<span class="code-comment"># 工业级爬虫必备的精细化 Headers 构造</span>
+<span class="code-comment"># 模拟常见浏览器发起请求时的 Headers</span>
 <span class="code-keyword">headers</span> = {
     <span class="code-string">"User-Agent"</span>: <span class="code-string">"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"</span>,
     <span class="code-string">"Accept"</span>: <span class="code-string">"application/json, text/plain, */*"</span>,
@@ -401,66 +381,65 @@
 }
         </div>
 
-        <h3>4.1 User-Agent (浏览器指纹)</h3>
-        <p>包含操作系统版本、浏览器内核版本等极度详细的设备信息。如果你用 Requests 不加此字段，默认会发送 <code>python-requests/2.31.0</code>——这等同于向服务器大喊“我是一个爬虫脚本，快封禁我”。</p>
+        <h3>4.1 User-Agent：我是用什么打开的</h3>
+        <p>里面记录着操作系统和浏览器版本号。用 <code>requests</code> 不加这个字段的话，默认发过去的是 <code>python-requests/2.31.0</code>，服务器一眼就能看出是脚本在爬，很多站直接就拦了。</p>
 
-        <h3>4.2 Cookie 与 Session 维持</h3>
-        <p>HTTP 协议本身是<strong>无状态（Stateless）</strong>的。服务器处理完请求后立刻失忆，它不知道你刚才是否登录过。为了解决这个问题，发明了 Cookie。</p>
-        <p>当你输入密码成功登录，服务器会在响应头下发 <code>Set-Cookie</code>。此后你的每一次请求，浏览器或爬虫都必须主动把这个 Cookie 放在 Request Headers 里带过去，服务器凭此“认出你”。</p>
+        <h3>4.2 Cookie：保持登录状态</h3>
+        <p>HTTP 协议本身记不住历史，上一次请完这一秒就忘了。你在网页登录成功后，服务器会在响应里下发一段 <code>Set-Cookie</code>。后面每次发请求，你的代码都得把这段 Cookie 原样带着走，服务器才会认出是你。</p>
 
-        <h3>4.3 Referer 防盗链机制</h3>
-        <p>告诉服务器“我是通过哪个页面的链接点进来的”。如果你想爬取某视频网站的媒体流，直接请求视频 URL 往往会被拒绝。因为服务器会检查 Referer：如果发现你不是从它自己的页面点过来的，就会判定你在“盗链”并返回 403 Forbidden。</p>
+        <h3>4.3 Referer：从哪个页面点过来的</h3>
+        <p>有些图床或视频链接直接打开会被拒绝访问，因为服务器会看 Referer 字段。发现请求不是从它自己的站内网页点过来的，就会判定成盗链，直接返回 403。</p>
 
-        <h3>4.4 Authorization 与 JWT Token</h3>
-        <p>现代前后端分离的网站（特别是各种 App 和数据接口）逐渐抛弃了复杂的 Cookie，转而使用更为轻量安全的 <code>Token</code>（如 JSON Web Token）。爬虫只要在浏览器抓包工具（Network）中截获了这个长长的加密字符串，填入 <code>Authorization: Bearer [Token]</code> 中，就能畅通无阻地拉取数据。</p>
+        <h3>4.4 Authorization 与登录令牌</h3>
+        <p>不少手机 App 和新网站已经不用 Cookie，改成了放一条叫 Token 的随机长字符串。在浏览器开发者面板里抄下这条串，填进请求头的 <code>Authorization: Bearer ...</code> 里就能带着登录态发请求。</p>
       </article>
 
       <!-- Chapter 5 -->
       <article class="chapter-card">
-        <h2><span aria-hidden="true">🚥</span> 第五章：HTTP 状态码全解剖</h2>
-        <p>服务器对爬虫的所有反馈，都会浓缩在一个三位数字的状态码中。专业的爬虫工程师从不写 `if response.text == ""`，而是通过精准捕获状态码来进行异常处理降级。</p>
-        
+        <h2>第五章：HTTP 状态码对照表</h2>
+        <p>服务器处理完你的请求，都会在返回内容最前面带一个三位数字状态码。别只看返回文本是不是空的，养成先检查 <code>response.status_code</code> 的习惯能省很多麻烦。</p>
+
         <table class="data-table">
           <thead>
             <tr>
               <th>区间</th>
-              <th>分类定义</th>
-              <th>常见状态码及学术开发处理对策</th>
+              <th>表示什么</th>
+              <th>常见状态码与排查做法</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>2xx</strong></td>
-              <td>成功接纳</td>
+              <td>请求成功</td>
               <td>
-                <span class="highlight-term">200 OK</span>：万事大吉，开始解析数据。<br>
-                <span class="highlight-term">201 Created</span>：你发起的 POST 数据入库成功（常见于 API）。
+                <span class="highlight-term">200 OK</span>：网页或数据正常拿到，可以开始解析。<br>
+                <span class="highlight-term">201 Created</span>：提交的数据已经新增成功，多见于写数据接口。
               </td>
             </tr>
             <tr>
               <td><strong>3xx</strong></td>
-              <td>重定向转移</td>
+              <td>跳转到新地址</td>
               <td>
-                <span class="highlight-term">301 Moved Permanently</span>：永久搬家。爬虫引擎应将旧 URL 替换为响应头 <code>Location</code> 字段的新 URL 以优化效率。<br>
-                <span class="highlight-term">302 Found</span>：临时跳转。常见于未登录时，强行跳转到 login 页面。
+                <span class="highlight-term">301 Moved Permanently</span>：网页永久换网址了，可以把响应头里的新地址抄下来直接请求。<br>
+                <span class="highlight-term">302 Found</span>：临时跳转。爬需要登录的页面没带 Cookie 时，常常会被跳到登录页。
               </td>
             </tr>
             <tr>
               <td><strong>4xx</strong></td>
-              <td><strong>客户端错误 (你的锅)</strong></td>
+              <td><strong>请求方出了问题</strong></td>
               <td>
-                <span class="highlight-term">400 Bad Request</span>：参数缺了或者 JSON 格式拼错了。<br>
-                <span class="highlight-term">401 Unauthorized</span>：Token 或 Cookie 过期、没带。<br>
-                <span class="highlight-term">403 Forbidden</span>：<strong>重度反爬区。</strong>权限足够但服务器主动拒绝你。常见原因：IP 被封、User-Agent 被拉黑、频率过快。<br>
-                <span class="highlight-term">404 Not Found</span>：页面被删了。爬虫遇到应 <code>pass</code> 或记录失效。
+                <span class="highlight-term">400 Bad Request</span>：请求参数漏传，或者提交的数据格式写错了。<br>
+                <span class="highlight-term">401 Unauthorized</span>：没有登录凭证，或者你的 Cookie 和 Token 已经过期。<br>
+                <span class="highlight-term">403 Forbidden</span>：<strong>被对方拒绝访问。</strong>常见原因是没伪装 User-Agent、请求太快被封，或缺少关键请求头。<br>
+                <span class="highlight-term">404 Not Found</span>：网址写错了，或者目标文章已经被删。代码里捕获后跳过并记录即可。
               </td>
             </tr>
             <tr>
               <td><strong>5xx</strong></td>
-              <td><strong>服务端错误 (对方锅)</strong></td>
+              <td><strong>对方服务器出了问题</strong></td>
               <td>
-                <span class="highlight-term">500 Internal Error</span>：对方服务器崩溃（可能是你提交的畸形数据导致代码异常）。<br>
-                <span class="highlight-term">502 Bad Gateway</span> / <span class="highlight-term">504 Timeout</span>：高频抓取时常见，对方的 Nginx 或网关超载了。<strong>对策：捕获该错误并 <code>time.sleep(10)</code> 触发退避重试。</strong>
+                <span class="highlight-term">500 Internal Error</span>：服务器内部报错，可能是你的某些参数让对方程序异常。<br>
+                <span class="highlight-term">502 Bad Gateway</span> / <span class="highlight-term">504 Timeout</span>：并发太高把对方网关挤卡了，遇到这个先 <code>time.sleep(10)</code> 停一停再试。
               </td>
             </tr>
           </tbody>
@@ -469,13 +448,13 @@
 
       <!-- Chapter 6 -->
       <article class="chapter-card">
-        <h2><span aria-hidden="true">📦</span> 第六章：现代数据交换格式：JSON 的统治力</h2>
-        <p>在早年的爬虫中，我们在 HTML 浩瀚的标签树（DOM）中痛苦地寻找所需的数据；而在现代的 SPA（单页应用）时代，数据和页面骨架是分离的。服务器几乎都是通过 <strong>JSON (JavaScript Object Notation)</strong> 格式直接将纯净的数据灌输给前端。</p>
+        <h2>第六章：直接抓 JSON 数据为什么更省事</h2>
+        <p>以前抓网页只能从一大堆 HTML 标签树里找标题；现在的网站大多前后分离，页面骨架归前端，真正的新闻数据往往通过 <strong>JSON 格式</strong> 直接吐给页面。</p>
 
-        <div class="architecture-diagram" style="text-align: left; padding: 30px;">
-          <div style="display: flex; gap: 40px; align-items: flex-start;">
-            <div style="flex: 1;">
-              <h4 style="margin-top:0; color: #e06c75; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px;">❌ HTML 结构 (冗余极高)</h4>
+        <div class="architecture-diagram" style="text-align: left; padding: 28px;">
+          <div style="display: flex; gap: 36px; align-items: flex-start; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 260px;">
+              <h4 style="margin-top:0; color: #e06c75; font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;">HTML 页面（套了很多层标签）</h4>
 <pre>
 &lt;div class="news-list-container"&gt;
   &lt;ul id="feed"&gt;
@@ -491,8 +470,8 @@
 &lt;/div&gt;
 </pre>
             </div>
-            <div style="flex: 1;">
-              <h4 style="margin-top:0; color: var(--emerald); font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px;">✅ JSON 格式 (极度纯净)</h4>
+            <div style="flex: 1; min-width: 260px;">
+              <h4 style="margin-top:0; color: var(--emerald); font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;">JSON 数据（字段规整，拿来就能用）</h4>
 <pre>
 {
   <span class="code-string">"status"</span>: <span class="code-keyword">200</span>,
@@ -510,9 +489,9 @@
             </div>
           </div>
         </div>
-        
-        <h3>爬虫的“降维打击”</h3>
-        <p>如果能在浏览器的 `Network` 面板（Filter 选择 `Fetch/XHR`）中抓取到返回 JSON 的原始 API 接口，那么爬虫开发的时间将缩减 90%。你不再需要引入笨重的 BeautifulSoup 或 XPath 写规则匹配，只需一句 <code>data = response.json()</code>，这些数据就会瞬间化为极其优美的 Python 嵌套字典对象。</p>
+
+        <h3>直接在 Network 里找接口</h3>
+        <p>动手写爬虫前，先按 F12 打开浏览器的 <code>Network</code> 面板，点一下 <code>Fetch/XHR</code> 过滤，再翻两页看看到底是哪个接口返回了数据。找到返回 JSON 的网址后，用一句 <code>data = response.json()</code> 就能直接变成 Python 字典来取值，比手写一堆网页标签选择器稳多了。</p>
       </article>
 
     </div>
@@ -531,20 +510,9 @@
 
 <button class="scroll-top" id="scrollTop" aria-label="回到顶部">↑</button>
 
-<script>
-  const themeToggle=document.getElementById("themeToggle"),themeIcon=document.getElementById("themeIcon");
-  function applyTheme(t){document.documentElement.setAttribute("data-theme",t?"light":"dark");themeIcon.textContent=t?"☀️":"🌙"}
-  const savedTheme=localStorage.getItem("bp-theme");let isLightMode=savedTheme==="light";applyTheme(isLightMode);
-  themeToggle.addEventListener("click",()=>{isLightMode=!isLightMode;applyTheme(isLightMode);localStorage.setItem("bp-theme",isLightMode?"light":"dark")});
-  const navbar=document.getElementById("navbar");
-  window.addEventListener("scroll",()=>{navbar.classList.toggle("scrolled",window.scrollY>20)});
-  document.getElementById("scrollTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
-  window.addEventListener("scroll",()=>{document.getElementById("scrollTop").style.display=window.scrollY>400?"flex":"none"});
-</script>
-
 <!-- 51.la Analytics -->
 <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
 <script>LA.init({id:"3PvxZ0x46g8M8f5V",ck:"3PvxZ0x46g8M8f5V",autoTrack:true,hashMode:true})</script>
-  <script src="nav.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>

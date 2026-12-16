@@ -42,7 +42,7 @@
     .ml-tag { padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
       background: rgba(16,185,129,0.12); color: var(--emerald); border: 1px solid rgba(16,185,129,0.24); }
     .ml-tag.kp { background: rgba(14,165,233,0.12); color: #0ea5e9; border-color: rgba(14,165,233,0.24); }
-    .ml-tag.lvl-basic { background: rgba(139,92,246,0.12); color: #8b5cf6; border-color: rgba(139,92,246,0.24); }
+    .ml-tag.lvl-basic { background: rgba(59,130,246,0.12); color: #3b82f6; border-color: rgba(59,130,246,0.24); }
     .ml-tag.lvl-adv { background: rgba(245,158,11,0.12); color: #f59e0b; border-color: rgba(245,158,11,0.24); }
     .ml-tag.lvl-cha { background: rgba(239,68,68,0.12); color: #ef4444; border-color: rgba(239,68,68,0.24); }
     .ml-back { display: inline-block; margin: 24px 0; color: var(--text2); text-decoration: none;
@@ -59,7 +59,7 @@
 <body>
   <nav class="navbar" id="navbar" role="navigation" aria-label="主导航">
     <div class="nav-inner">
-      <div class="nav-brand"><a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px"><div class="nav-logo" aria-hidden="true">🐍</div><span>基础编程</span></a></div>
+      <div class="nav-brand"><a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px"><div class="nav-logo" aria-hidden="true">Py</div><span>基础编程</span></a></div>
       <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
         <span></span><span></span><span></span>
       </button>
@@ -67,7 +67,7 @@
         <a href="index.html">← 返回主页</a>
         <a href="knowledge-graph.html">知识图谱</a>
         <a href="multilayer-graph.html" class="active">多元图谱</a>
-        <button class="theme-toggle" id="themeToggle" aria-label="切换主题"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色模式" title="切换深浅色模式"><div class="theme-toggle-knob" id="themeIcon"></div></button>
       </div>
     </div>
   </nav>
@@ -119,8 +119,8 @@
       (G.ability && G.ability.nodes || []).forEach(n => ABILITY_INDEX.set(n.id, n));
 
       const PROBLEM_COLOR = { '基本': '#0ea5e9', '组合': '#f59e0b', '复杂': '#ef4444' };
-      const ABILITY_COLOR = { '基础': '#8b5cf6', '进阶': '#6366f1', '挑战': '#ec4899' };
-      const GRAPH_COLOR = { ability: '#8b5cf6', problem: '#0ea5e9', ideology: '#10b981' };
+      const ABILITY_COLOR = { '基础': '#3b82f6', '进阶': '#0891b2', '挑战': '#dc2626' };
+      const GRAPH_COLOR = { ability: '#3b82f6', problem: '#0ea5e9', ideology: '#10b981' };
 
       function escapeHtml(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -192,7 +192,7 @@
         if (graph === 'problem') {
           legend.innerHTML = '<span><i class="ml-dot" style="background:#0ea5e9"></i>基本</span><span><i class="ml-dot" style="background:#f59e0b"></i>组合</span><span><i class="ml-dot" style="background:#ef4444"></i>复杂</span><span>节点上的「基本1」对应右侧题目，点开看完整情境。</span>';
         } else if (graph === 'ability') {
-          legend.innerHTML = `<span><i class="ml-dot" style="background:#8b5cf6"></i>基础</span><span><i class="ml-dot" style="background:#6366f1"></i>进阶</span><span><i class="ml-dot" style="background:#ec4899"></i>挑战</span><span>图上只画能力之间的进阶关系；支撑它的知识点在右侧详情里。</span>`;
+          legend.innerHTML = `<span><i class="ml-dot" style="background:#3b82f6"></i>基础</span><span><i class="ml-dot" style="background:#0891b2"></i>进阶</span><span><i class="ml-dot" style="background:#dc2626"></i>挑战</span><span>图上只画能力之间的进阶关系；支撑它的知识点在右侧详情里。</span>`;
         } else {
           legend.innerHTML = '<span><i class="ml-dot" style="background:#10b981"></i>思政点</span><span>关联的 Python 概念在点开节点后显示，不会在图上堆成一串内部编号。</span>';
         }

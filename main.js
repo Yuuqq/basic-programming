@@ -29,7 +29,10 @@
 
     function setTheme(theme) {
       html.setAttribute('data-theme', theme);
-      icon.textContent = theme === 'light' ? '☀️' : '🌙';
+      icon.textContent = '';
+      const label = theme === 'light' ? '切换为深色模式' : '切换为浅色模式';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
       try {
         localStorage.setItem('bp-theme', theme);
       } catch (e) {

@@ -41,16 +41,16 @@
 
   const DATA = {
     categories: [
-      { key: 'syntax', name: '基础语法与控制', color: '#8b5cf6', icon: '⚡' },
-      { key: 'data', name: '数据结构与文件', color: '#0ea5e9', icon: '📦' },
-      { key: 'tool', name: '工具与平台', color: '#f59e0b', icon: '🔧' },
-      { key: 'scenario', name: '新闻传播场景', color: '#10b981', icon: '📰' }
+      { key: 'syntax', name: '基础语法与控制', color: '#3b82f6', icon: '' },
+      { key: 'data', name: '数据结构与文件', color: '#0ea5e9', icon: '' },
+      { key: 'tool', name: '工具与平台', color: '#f59e0b', icon: '' },
+      { key: 'scenario', name: '新闻传播场景', color: '#10b981', icon: '' }
     ],
     nodes: [
       {
         id: 'for',
         name: 'For 循环',
-        icon: '🔄',
+        icon: '',
         category: 'syntax',
         size: 60,
         weeks: 'Week 6',
@@ -68,7 +68,7 @@
       {
         id: 'dict',
         name: '字典 (Dict)',
-        icon: '📋',
+        icon: '',
         category: 'data',
         size: 56,
         weeks: 'Week 5',
@@ -86,7 +86,7 @@
       {
         id: 'list',
         name: '列表 (List)',
-        icon: '📝',
+        icon: '',
         category: 'data',
         size: 52,
         weeks: 'Week 4',
@@ -104,7 +104,7 @@
       {
         id: 'string',
         name: '字符串操作',
-        icon: '✂️',
+        icon: '',
         category: 'syntax',
         size: 52,
         weeks: 'Week 3',
@@ -122,7 +122,7 @@
       {
         id: 'regex',
         name: '正则表达式',
-        icon: '🔍',
+        icon: '',
         category: 'syntax',
         size: 50,
         weeks: 'Week 14',
@@ -140,7 +140,7 @@
       {
         id: 'ifelse',
         name: 'If / Else 条件',
-        icon: '🔀',
+        icon: '',
         category: 'syntax',
         size: 48,
         weeks: 'Week 7',
@@ -158,7 +158,7 @@
       {
         id: 'json',
         name: 'JSON 数据',
-        icon: '📄',
+        icon: '',
         category: 'data',
         size: 66,
         weeks: 'Week 9',
@@ -176,7 +176,7 @@
       {
         id: 'dataframe',
         name: 'Pandas DataFrame',
-        icon: '📊',
+        icon: '',
         category: 'data',
         size: 68,
         weeks: 'Week 10',
@@ -194,14 +194,14 @@
       {
         id: 'crawl',
         name: '批量爬取微博 / 公众号',
-        icon: '🕷️',
+        icon: '',
         category: 'scenario',
         size: 74,
         weeks: 'Week 11-13',
         module: 'm4',
         summary: '把同一套采集逻辑应用到多页、多关键词或多账号上。',
         programming: '它依赖循环、请求和解析，把采集任务变成可持续运行的自动化流程。',
-        media: '这是学生最容易理解的“程序如何直接服务业务”的例子之一。',
+        media: '这是课上最直观的例子：程序怎么直接替新闻编辑省掉手工复制粘贴。',
         code: 'for keyword in keywords:\n    results.extend(fetch_keyword(keyword))',
         tags: ['采集', '自动化', '翻页'],
         learning_objective: "ILO单元10.2 微博数据采集 L3 + 单元9.2：操作使用GitHub开源工具与requests完成多关键词/多页批量采集，遵循数据采集伦理",
@@ -212,7 +212,7 @@
       {
         id: 'metadata',
         name: '社交媒体元数据解析',
-        icon: '🏷️',
+        icon: '',
         category: 'scenario',
         size: 70,
         weeks: 'Week 12-13',
@@ -230,7 +230,7 @@
       {
         id: 'clean',
         name: '新闻标题文本清洗',
-        icon: '🧹',
+        icon: '',
         category: 'scenario',
         size: 68,
         weeks: 'Week 14',
@@ -248,7 +248,7 @@
       {
         id: 'sentiment',
         name: '受众情感词抽取',
-        icon: '💬',
+        icon: '',
         category: 'scenario',
         size: 66,
         weeks: 'Week 14',
@@ -266,7 +266,7 @@
       {
         id: 'trend',
         name: '选题趋势监测',
-        icon: '📈',
+        icon: '',
         category: 'scenario',
         size: 64,
         weeks: 'Week 14-16',
@@ -284,14 +284,14 @@
       {
         id: 'ai',
         name: 'AI 辅助编程',
-        icon: '🤖',
+        icon: '',
         category: 'tool',
         size: 62,
         weeks: 'Week 1-2',
         module: 'm1',
-        summary: '课程方法论的起点：把 AI 当成学习伙伴，而不是直接代写工具。',
-        programming: '它帮助学生解释报错、理解代码、生成练习思路和调试步骤，但不替代独立思考。',
-        media: '在新闻传播场景里，它更像一个“技术翻译器”，帮助学生理解数据任务和代码逻辑之间的关系。',
+        summary: '这门课的基本定位：把 AI 当成学习助手，而不是直接替你交作业的工具。',
+        programming: '它能帮你解释报错、梳理解题步骤、给出练习示例，但不能替你动脑。',
+        media: '在新闻传播任务里，它就像一位技术助教，帮你把新闻想法翻成代码逻辑。',
         code: 'prompt = "解释这段代码为什么报错，并给出可验证的修复步骤"',
         tags: ['课程导论', 'Lingma', '协作'],
         learning_objective: "ILO单元1.1 AI编程工具概述 L2：理解AI辅助编程的概念、优势及Lingma、Trae等工具的使用方法",
@@ -302,13 +302,13 @@
       {
         id: 'setup',
         name: '环境配置',
-        icon: '⚙️',
+        icon: '',
         category: 'tool',
         size: 52,
         weeks: 'Week 2',
         module: 'm1',
         summary: '把 Python、编辑器和依赖装好，是后续所有课程活动的起点。',
-        programming: '环境一旦配置正确，学生才能稳定运行脚本、安装库和复现实验。',
+        programming: '环境先配稳了，后面写脚本、装第三方库和跑通实验才不会卡住。',
         media: '它直接决定了课堂上的采集、清洗、分析流程能不能真正落地。',
         code: 'python --version\npip install pandas requests beautifulsoup4',
         tags: ['安装', '解释器', '依赖'],
@@ -320,13 +320,13 @@
       {
         id: 'variables',
         name: '变量与数据类型',
-        icon: '📌',
+        icon: '',
         category: 'syntax',
         size: 50,
         weeks: 'Week 2-3',
         module: 'm1',
         summary: '理解值、变量名和类型，是读懂任何 Python 代码的最低门槛。',
-        programming: '学生先要知道字符串、整数、浮点数和布尔值是什么，后面才能读懂条件、循环和数据结构。',
+        programming: '先弄懂字符串、整数、小数和布尔值，后面看条件、循环和字典才不吃力。',
         media: '在新闻数据处理中，阅读量、标题、时间和真假状态都对应不同类型。',
         code: 'title = "AI 新闻"\nviews = 1280\nis_hot = True',
         tags: ['变量', '类型', '基础语法'],
@@ -338,7 +338,7 @@
       {
         id: 'function',
         name: '函数封装',
-        icon: '🧩',
+        icon: '',
         category: 'syntax',
         size: 54,
         weeks: 'Week 8',
@@ -356,7 +356,7 @@
       {
         id: 'fileio',
         name: '文件读写',
-        icon: '💾',
+        icon: '',
         category: 'data',
         size: 56,
         weeks: 'Week 9',
@@ -374,12 +374,12 @@
       {
         id: 'excel',
         name: 'CSV / Excel 数据',
-        icon: '📑',
+        icon: '',
         category: 'data',
         size: 56,
         weeks: 'Week 10',
         module: 'm3',
-        summary: '把程序处理后的结果转换成教师和学生最容易共享的表格格式。',
+        summary: '把程序跑出来的结果转成大家一眼就能打开看的表格文件。',
         programming: 'CSV / Excel 是课堂练习和项目汇报中最常见的输入输出接口。',
         media: '选题统计、账号比较和传播指标汇总经常最终落在表格里。',
         code: 'df.to_excel("report.xlsx", index=False)',
@@ -392,7 +392,7 @@
       {
         id: 'requests',
         name: 'Requests 请求',
-        icon: '🌐',
+        icon: '',
         category: 'tool',
         size: 58,
         weeks: 'Week 11',
@@ -410,7 +410,7 @@
       {
         id: 'bs4',
         name: 'BeautifulSoup 解析',
-        icon: '🍜',
+        icon: '',
         category: 'tool',
         size: 56,
         weeks: 'Week 11',
@@ -428,13 +428,13 @@
       {
         id: 'github',
         name: 'GitHub 开源协作',
-        icon: '🐙',
+        icon: '',
         category: 'tool',
         size: 56,
         weeks: 'Week 12',
         module: 'm4',
         summary: '课程中不只学写代码，也学会寻找、理解和复用公开项目资源。',
-        programming: 'GitHub 让学生学会查 README、识别依赖、运行现成脚本，并理解开源协作方式。',
+        programming: '学着用 GitHub 看懂项目里的 README，挑出需要的依赖库，把现成脚本跑起来。',
         media: '微博采集工具、数据分析模板和可视化范例往往都来自公开仓库。',
         code: 'git clone https://github.com/example/repo.git',
         tags: ['开源', '仓库', '协作'],
@@ -446,7 +446,7 @@
       {
         id: 'weibo',
         name: '微博数据采集',
-        icon: '🔥',
+        icon: '',
         category: 'scenario',
         size: 72,
         weeks: 'Week 12',
@@ -464,13 +464,13 @@
       {
         id: 'wechat',
         name: '微信公众号数据采集',
-        icon: '💚',
+        icon: '',
         category: 'scenario',
         size: 68,
         weeks: 'Week 13',
         module: 'm4',
         summary: '围绕主流媒体公众号构建更稳定、较正式的内容采样对象。',
-        programming: '它要求学生理解栏目页结构、文章元数据和采集边界。',
+        programming: '重点看清公众号栏目页结构、文章元数据和抓取间隔。',
         media: '适合分析主流媒体的议题设置、发文频率和栏目差异。',
         code: 'articles = parse_wechat_list(html)\nsave_json(articles, "wechat_articles.json")',
         tags: ['公众号', '主流媒体', '内容采样'],
@@ -482,13 +482,13 @@
       {
         id: 'segment',
         name: '中文分词与关键词',
-        icon: '🔤',
+        icon: '',
         category: 'tool',
         size: 58,
         weeks: 'Week 14',
         module: 'm4',
         summary: '把连续中文文本拆成可统计的词语，是后续情感和主题分析的基础。',
-        programming: '分词和关键词提取帮助学生把文本从句子转换成可计算的词项集合。',
+        programming: '分词和提取关键词能把一整句文字拆成可以统计次数的词表。',
         media: '这一步让新闻文本、评论文本和标题文本进入真正的数据分析阶段。',
         code: 'words = jieba.lcut(clean_text)\nkeywords = [w for w in words if len(w) > 1]',
         tags: ['分词', '关键词', '文本分析'],
@@ -500,14 +500,14 @@
       {
         id: 'project',
         name: '期末项目整合',
-        icon: '🎯',
+        icon: '',
         category: 'scenario',
         size: 76,
         weeks: 'Week 15-16',
         module: 'm5',
         summary: '把采集、清洗、分析和汇报整合成一个完整的社交媒体文本数据项目。',
-        programming: '它要求学生把零散知识点组合成完整流程，包括数据来源、分析方法和结果解释。',
-        media: '这是课程最终的能力证明：学生不只是会写代码，而是能围绕真实传播问题组织数据工作。',
+        programming: '把学过的模块串成一条可运行的流水线，说清数据怎么来、怎么算、得出什么结论。',
+        media: '到了这里，你写的代码不再只是练习题，而是围绕具体传播问题展开的完整分析。',
         code: 'project = {\n    "question": "某主流媒体的传播策略",\n    "data": records,\n    "analysis": report\n}',
         tags: ['综合项目', '汇报', '课程收束'],
         learning_objective: "ILO期末项目整合 L3：整合采集、清洗、分析、可视化与汇报，围绕真实传播问题组织完整社交媒体文本数据项目",
@@ -626,7 +626,7 @@
         source: 'ai',
         target: 'variables',
         relation: '辅助理解基础语法概念',
-        detail: '学生刚接触变量和类型时，AI 能帮助解释每行代码在内存和语义上做了什么。',
+        detail: '刚接触变量和类型时，AI 能逐行给你解释每条语句到底存了什么值。',
         code: 'prompt = "逐行解释这段变量赋值代码，不要跳步"'
       },
       {
@@ -634,7 +634,7 @@
         source: 'ai',
         target: 'function',
         relation: '辅助重构重复代码',
-        detail: '到函数阶段，AI 的价值从解释代码转向帮学生识别重复逻辑并给出更好的封装建议。',
+        detail: '写到函数这一周，可以让 AI 帮你挑出重复片段，改写成更清楚的函数。',
         code: 'prompt = "找出这段代码里可提取成函数的重复部分"'
       },
       {
@@ -650,7 +650,7 @@
         source: 'setup',
         target: 'requests',
         relation: '依赖安装后才能发起请求',
-        detail: '学生只有先装好环境和第三方库，才能进入爬虫和数据采集阶段。',
+        detail: '先把环境装妥、第三方库配好，后面的爬虫和采集实验才能跑起来。',
         code: 'pip install requests'
       },
       {
@@ -730,7 +730,7 @@
         source: 'github',
         target: 'crawl',
         relation: '通过开源仓库获取采集工具',
-        detail: '课程中的微博和公众号采集常常借助公开项目，学生需要学会判断 README、依赖和运行方式。',
+        detail: '微博和公众号采集经常要用到开源项目，动手前记得先看懂 README 里的运行说明和依赖列表。',
         code: 'git clone https://github.com/example/weibo-crawler.git'
       },
       {
@@ -746,7 +746,7 @@
         source: 'crawl',
         target: 'wechat',
         relation: '通用采集流程在公众号场景落地',
-        detail: '公众号采集让学生看到相同抓取逻辑如何迁移到不同平台。',
+        detail: '对照公众号和微博两种采集脚本，能看出同一套抓取思路怎样按平台特点微调。',
         code: 'articles = crawl_wechat(account_name)'
       },
       {
@@ -810,7 +810,7 @@
         source: 'sentiment',
         target: 'project',
         relation: '情感分析常成为项目核心结果',
-        detail: '项目展示时，学生往往需要给出受众态度的分布、变化与解释。',
+        detail: '项目展示时需要给出受众态度的比例、变化趋势，并对异常波动做出解释。',
         code: 'report["sentiment"] = sentiment_ratio'
       }
     ]
@@ -928,7 +928,12 @@
 
   function setTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    els.themeIcon.textContent = theme === 'light' ? '☀️' : '🌙';
+    if (els.themeIcon) els.themeIcon.textContent = '';
+    if (els.themeToggle) {
+      const lbl = theme === 'light' ? '切换为深色模式' : '切换为浅色模式';
+      els.themeToggle.setAttribute('aria-label', lbl);
+      els.themeToggle.setAttribute('title', lbl);
+    }
     try {
       localStorage.setItem('bp-theme', theme);
     } catch (error) {}
@@ -1199,7 +1204,7 @@
           }
           const orig = nodeMap.get(params.data.id);
           const cat = orig ? categoryMap.get(orig.category) : null;
-          const catLabel = cat ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:${rgba(cat.color, 0.15)};color:${cat.color};margin-bottom:6px">${cat.icon} ${cat.name}</span><br>` : '';
+          const catLabel = cat ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:${rgba(cat.color, 0.15)};color:${cat.color};margin-bottom:6px">${cat.icon ? cat.icon + ' ' : ''}${cat.name}</span><br>` : '';
           return `${catLabel}<strong style="font-size:14px">${escapeHtml(params.data.name)}</strong><br><span style="opacity:0.72;line-height:1.5">${escapeHtml(params.data.summary || '')}</span>`;
         }
       },
@@ -1222,7 +1227,7 @@
         formatter(name) {
           const cat = DATA.categories.find(c => c.name === name);
           const count = cat ? categoryCounts[cat.key] : 0;
-          return `${cat ? cat.icon + ' ' : ''}${name} {count|${count}}`;
+          return `${(cat && cat.icon) ? cat.icon + ' ' : ''}${name} {count|${count}}`;
         },
         data: DATA.categories.map(c => ({
           name: c.name,
@@ -1348,7 +1353,7 @@
         <div class="panel-actions">
           <button class="relation-btn" data-node-target="project" type="button"><strong>从期末项目倒推</strong><span>先看课程最终汇聚点，再回看它连接了哪些采集、清洗和分析能力。</span></button>
           <button class="relation-btn" data-node-target="ai" type="button"><strong>从 AI 辅助编程正向展开</strong><span>适合第一周课程，用它串起环境配置、基础语法和后续项目实践。</span></button>
-          <button class="relation-btn" data-node-target="weibo" type="button"><strong>从微博采集进入场景</strong><span>适合向学生展示“为什么这些基础语法会在新闻传播任务里派上用场”。</span></button>
+          <button class="relation-btn" data-node-target="weibo" type="button"><strong>从微博采集进入场景</strong><span>顺着这个例子看下去，能明白基础语法最后在新闻传播任务里派上了什么用场。</span></button>
         </div>
       </div>
     `;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI防伪与学术鲁棒性指南 | 汕头大学《基础编程》</title>
+  <title>AI 辅助编程使用指南 | 汕头大学《基础编程》</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -11,25 +11,23 @@
   <style>
     .subpage-hero { padding: 120px 20px 60px; text-align: center; }
     .subpage-hero h1 { font-size: 2.5rem; margin-bottom: 20px; }
+    .subpage-hero h1 .accent { color: var(--emerald); }
     .prompt-container { display: flex; flex-direction: column; gap: 40px; margin-bottom: 80px; }
-    .prompt-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 40px; box-shadow: var(--shadow); }
-    .prompt-card h2 { margin-top: 0; color: var(--text); border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 24px; }
-    .bad-prompt { border-left: 4px solid var(--red); padding: 16px 20px; background: rgba(239, 68, 68, 0.05); margin-bottom: 20px; border-radius: 0 8px 8px 0; }
-    .good-prompt { border-left: 4px solid var(--emerald); padding: 16px 20px; background: rgba(16, 185, 129, 0.05); margin-bottom: 20px; border-radius: 0 8px 8px 0; }
+    .prompt-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; box-shadow: var(--shadow); }
+    .prompt-card h2 { margin-top: 0; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; }
+    .bad-prompt { border-left: 4px solid var(--red); padding: 16px 20px; background: rgba(239, 68, 68, 0.05); margin-bottom: 20px; border-radius: 0 8px 8px 0; color: var(--text2); line-height: 1.7; }
+    .good-prompt { border-left: 4px solid var(--emerald); padding: 16px 20px; background: rgba(16, 185, 129, 0.05); margin-bottom: 20px; border-radius: 0 8px 8px 0; color: var(--text2); line-height: 1.7; }
     .prompt-title { font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
     .prompt-title.bad { color: var(--red); }
     .prompt-title.good { color: var(--emerald); }
   </style>
 </head>
 <body>
-<!-- Animated Background -->
 <div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-1" aria-hidden="true"></div><div class="bg-glow bg-glow-2" aria-hidden="true"></div><div class="bg-glow bg-glow-3" aria-hidden="true"></div>
 
-<!-- Navbar -->
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">🐍</div><span>基础编程</span></a></div>
+    <div class="nav-brand"><a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px"><div class="nav-logo">Py</div><span>基础编程</span></a></div>
     <button class="hamburger" id="hamburger" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -37,9 +35,9 @@
       <a href="index.html">← 返回主页</a>
       <a href="knowledge-graph.html">知识图谱</a>
       <a href="snippet-gallery.html">代码片段</a>
-      <a href="prompt-engineering.html" class="active">AI防伪指南</a>
+      <a href="prompt-engineering.html" class="active">AI使用指南</a>
       <a href="python-cheatsheet.html">Python速查</a>
-      <button class="theme-toggle" id="themeToggle"><div class="theme-toggle-knob" id="themeIcon">🌙</div></button>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色模式" title="切换深浅色模式"><div class="theme-toggle-knob" id="themeIcon"></div></button>
     </div>
   </div>
 </nav>
@@ -47,9 +45,9 @@
 <main id="main-content">
   <section class="subpage-hero">
     <div class="container">
-      <div class="section-label">🛡️ Academic Robustness</div>
-      <h1>AI防伪与 <span class="accent">学术鲁棒性指南</span></h1>
-      <p class="subtitle" style="max-width: 650px; margin: 0 auto;">在使用 Lingma 或 ChatGPT 写代码时，必须防范 AI 幻觉（Jiashe Effect）。掌握结构化 Prompt，让 AI 输出带有错误捕获与日志记录的“工业级”学术代码。</p>
+      <div class="section-label">AI 使用规范</div>
+      <h1>AI 辅助编程 <span class="accent">使用指南</span></h1>
+      <p class="subtitle" style="max-width: 650px; margin: 0 auto; color: var(--text2); line-height: 1.75;">用 Lingma 或 ChatGPT 写代码时，AI 经常会编造不存在的库和函数。学会分步提问，让代码带上异常捕获，自己也才能真正看懂。</p>
     </div>
   </section>
 
@@ -60,9 +58,9 @@
           <img src="assets/subpages/prompt-workflow-comparison.png" alt="传统编程流程与 AI 辅助编程流程对比图" loading="lazy">
         </div>
         <div class="media-body">
-          <h3>先理解流程，再写 Prompt</h3>
-          <p>这张流程对比图提醒学生：AI 并没有取消“需求澄清、人工审核、调试与优化”这些关键步骤，只是把输入方式和效率改变了。</p>
-          <span class="media-tag">Workflow</span>
+          <h3>先想清楚步骤，再写提示词</h3>
+          <p>用了 AI 之后，搞清需求、人工核对、调试运行这几步一样不能少。它省下来的是你反复敲基础语法的时间。</p>
+          <span class="media-tag">工作流程</span>
         </div>
       </article>
 
@@ -71,9 +69,9 @@
           <img src="assets/subpages/prompt-debug-workflow.png" alt="发现报错到修复代码的 AI 调试流程图" loading="lazy">
         </div>
         <div class="media-body">
-          <h3>报错时怎么和 AI 沟通</h3>
-          <p>先读错误信息，再定位原因，再让 AI 协助修改。这个顺序本身就是提示词质量的重要部分。</p>
-          <span class="media-tag">Debug Loop</span>
+          <h3>报错时怎么问 AI</h3>
+          <p>先看报错信息最后两行，自己猜一下原因，再把完整报错贴给 AI 让它排查。别只发一句“代码跑不通”。</p>
+          <span class="media-tag">报错排查</span>
         </div>
       </article>
 
@@ -83,79 +81,61 @@
         </div>
         <div class="media-body">
           <h3>什么叫“用了 AI 但没学会”</h3>
-          <p>左边是检查、修改、验证的闭环，右边是直接复制、无法解释、被幻觉牵着走。两者差别必须让学生看见。</p>
-          <span class="media-tag">Do / Don't</span>
+          <p>左边是自己先写、核对每行、跑通测试；右边是一把复制粘贴、报错就慌。课堂抽查时一眼就能看出来。</p>
+          <span class="media-tag">正误对比</span>
         </div>
       </article>
     </div>
 
     <div class="prompt-container">
-      
+
       <!-- Section 1 -->
       <article class="prompt-card">
-        <h2>1. 警惕“一息流”脆弱代码 (脆弱性陷阱)</h2>
-        <p style="margin-bottom: 20px; color: var(--text-muted); line-height:1.6;">初学者往往给出非常含糊的指令，这会导致 AI 输出一段**缺乏容错机制**的代码。如果在爬取网页时网络断开了一次，整段代码就会崩溃白跑。</p>
-        
+        <h2>1. 别写太含糊的指令</h2>
+        <p style="margin-bottom: 20px; color: var(--text2); line-height:1.7;">提问如果只说一句话，AI 生成的爬虫往往没有错误处理。跑 100 个网页时只要中间断网一次，前面爬的数据就全白费了。</p>
+
         <div class="bad-prompt">
-          <div class="prompt-title bad"><span>❌</span> 灾难级提示词 (Bad Prompt)</div>
+          <div class="prompt-title bad">含糊的提问（不推荐）</div>
           <div>帮我写一段代码，爬取这100个新闻网站的标题，并保存到CSV里。</div>
         </div>
-        
+
         <div class="good-prompt">
-          <div class="prompt-title good"><span>✅</span> 学术级提示词 (Good Prompt)</div>
-          <div>我正在进行一项新闻传播学研究，需要抓取以下列表中的100个网页。<br><br>
-请你以资深Python数据工程师的身份，为我写一段高鲁棒性（Robustness）的代码，必须满足以下要求：<br>
-1. 包含 `try...except` 错误捕获机制。如果某个网页404，跳过它但必须在控制台打印 "Warning: URL 404"。<br>
-2. 使用 `time.sleep(random.uniform(1,3))` 防止触发反爬机制。<br>
-3. 请使用 `pandas` 的 DataFrame 暂存，随后 `.to_csv()` 导出，确保含有中文字符时不出现乱码（encoding='utf-8-sig'）。</div>
+          <div class="prompt-title good">说清细节的提问（推荐）</div>
+          <div>我正在做新闻传播课程作业，需要抓取下面这 100 个网页的新闻标题。<br><br>
+请帮我写一段 Python 代码，满足下面四条要求：<br>
+1. 加上 <code>try...except</code> 异常处理。如果某个网页打不开，打印出出错的网址，然后跳过继续跑。<br>
+2. 每次请求之间用 <code>time.sleep(random.uniform(1, 3))</code> 随机停 1 到 3 秒。<br>
+3. 调用 <code>requests.get()</code> 时记得加 <code>timeout=10</code>，免得程序卡死。<br>
+4. 用 <code>pandas</code> 整理成表格再 <code>.to_csv()</code> 导出，编码写 <code>utf-8-sig</code>，防止 Excel 打开中文乱码。</div>
         </div>
       </article>
 
       <!-- Section 2 -->
       <article class="prompt-card">
-        <h2>2. 伪代码（Pseudo-code）先行策略的 CoT 流程</h2>
-        <p style="margin-bottom: 20px; color: var(--text-muted); line-height:1.6;">不要把 AI 当作“黑盒”。学术诚信的红线是：**你必须确切知道程序的执行流程。**采用 CoT（Chain of Thought 思维链）交互。</p>
-        
-        <div style="background: var(--bg); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
-          <h4 style="margin-top:0">沟通三步曲：</h4>
-          <ol style="line-height: 1.8; margin-bottom: 0;">
-            <li><strong>第一轮（请求伪代码）</strong>：“PI您好，我想统计这1000条新闻中含有‘人工智能’关键词的数量。先不要写完整Python代码，请以列表形式写出你的逻辑伪代码（步骤）让我审核。”</li>
-            <li><strong>第二轮（人工纠偏）</strong>：“你的步骤2漏了‘需提前用 jieba 分词并清洗停用词’，请修正逻辑。”</li>
-            <li><strong>第三轮（执行产出）</strong>：“逻辑无误，请按照上述步骤输出带有详细中文注释的代码。”</li>
+        <h2>2. 先让 AI 列步骤，再让它写代码</h2>
+        <p style="margin-bottom: 20px; color: var(--text2); line-height:1.7;">别一上来就要完整脚本。交上去的每一行代码，你都得讲清它干了什么。分三步对话效果最好：</p>
+
+        <div style="background: var(--bg); padding: 20px; border-radius: 8px; border: 1px solid var(--border); color: var(--text2);">
+          <h4 style="margin-top:0; color: var(--text); margin-bottom: 10px;">分三轮提问：</h4>
+          <ol style="line-height: 1.85; padding-left: 1.4rem; margin-bottom: 0;">
+            <li><strong>第一轮（先看思路）</strong>：“我有 1000 条新闻标题，想统计里面提到‘人工智能’的有多少条。先别写 Python 代码，先用列表写出你打算分哪几步做。”</li>
+            <li><strong>第二轮（自己补充）</strong>：“你的第 2 步漏了去除重复标题，另外中文需要先用 jieba 分词并去掉停用词，请改一下步骤。”</li>
+            <li><strong>第三轮（再出代码）</strong>：“步骤没问题了，现在按上面的顺序写出带中文注释的代码。尽量用学过的基础语法，少写太绕的写法。”</li>
           </ol>
         </div>
       </article>
 
       <div class="alert alert-warning">
-        <span class="alert-icon" aria-hidden="true">⚠️</span>
-        <div><strong>防伪自查清单</strong>：如果作业被发现“含有编造的包引用（例如 `import news_scraper` 这种不存在的包）”或“使用了课程大纲外极度复杂的语法但学生无法解释”，将视为违反学术诚信处理。</div>
+        <div><strong>自查底线</strong>：如果作业里出现 AI 瞎编的库（比如 <code>import news_scraper</code> 这种不存在的包），或者用了一大堆超出课程范围、你自己也讲不清的复杂代码，这次作业会按未独立完成处理。</div>
       </div>
 
     </div>
   </section>
 </main>
 
-<script>
-  // Setup theme toggle for subpages
-  const themeToggle = document.getElementById("themeToggle");
-  const themeIcon = document.getElementById("themeIcon");
-  function applyTheme(isLight) {
-    document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
-    themeIcon.textContent = isLight ? '☀️' : '🌙';
-  }
-  const savedTheme = localStorage.getItem('bp-theme');
-  let isLightMode = savedTheme === 'light';
-  applyTheme(isLightMode);
-  themeToggle.addEventListener('click', () => {
-    isLightMode = !isLightMode;
-    applyTheme(isLightMode);
-    localStorage.setItem('bp-theme', isLightMode ? 'light' : 'dark');
-  });
-</script>
-
 <!-- 51.la Analytics -->
 <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
 <script>LA.init({id:"3PvxZ0x46g8M8f5V",ck:"3PvxZ0x46g8M8f5V",autoTrack:true,hashMode:true})</script>
-  <script src="nav.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>
