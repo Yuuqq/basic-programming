@@ -8,56 +8,56 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: #f7f9fb;
-      color: #16202a; min-height: 100vh; padding: 28px 20px 72px;
+      background: #faf8f5;
+      color: #1c1917; min-height: 100vh; padding: 28px 20px 72px;
     }
     .wrap { max-width: 1160px; margin: 0 auto; }
     .hero { text-align: center; margin-bottom: 26px; }
     .pill {
       display: inline-block; padding: 4px 12px; border-radius: 999px;
-      background: rgba(5,150,105,0.1); color: #059669; border: 1px solid rgba(5,150,105,0.25);
+      background: rgba(140,29,24,0.08); color: #8c1d18; border: 1px solid rgba(140,29,24,0.22);
       font-size: 12px; font-weight: 700; margin-bottom: 10px;
     }
-    .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; color: #16202a; }
-    .hero p { color: #4b5d70; font-size: .95rem; max-width: 720px; margin: 0 auto; line-height: 1.65; }
+    .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; color: #1c1917; }
+    .hero p { color: #57534e; font-size: .95rem; max-width: 720px; margin: 0 auto; line-height: 1.65; }
     .main-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; align-items: start; }
     @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
     .card {
-      background: #ffffff; border: 1px solid #d8e0e8;
+      background: #ffffff; border: 1px solid #e2dcd1;
       border-radius: 16px; padding: 22px; box-shadow: 0 2px 10px rgba(15,23,42,0.05);
     }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .t-btn {
-      border: 1px solid #cbd5e1; background: #f8fafc;
-      color: #4b5d70; border-radius: 999px; padding: 7px 14px; font-size: .85rem; font-weight: 600; cursor: pointer;
+      border: 1px solid #cbd5e1; background: #faf8f5;
+      color: #57534e; border-radius: 999px; padding: 7px 14px; font-size: .85rem; font-weight: 600; cursor: pointer;
     }
-    .t-btn:hover { border-color: #059669; color: #16202a; }
-    .t-btn.active { background: #059669; border-color: #059669; color: #fff; }
+    .t-btn:hover { border-color: #8c1d18; color: #1c1917; }
+    .t-btn.active { background: #8c1d18; border-color: #8c1d18; color: #fff; }
     .result-box {
       min-height: 108px; border-radius: 14px; border: 1.5px dashed #94a3b8;
-      background: #f1f5f9; display: flex; flex-direction: column;
+      background: #f3efe8; display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 18px; text-align: center; margin-bottom: 16px;
     }
-    .result-main { font-size: 1.4rem; font-weight: 800; color: #059669; }
-    .result-sub { font-size: .85rem; color: #4b5d70; margin-top: 6px; }
+    .result-main { font-size: 1.4rem; font-weight: 800; color: #8c1d18; }
+    .result-sub { font-size: .85rem; color: #57534e; margin-top: 6px; }
     .draw-btn {
       width: 100%; padding: 11px; border: none; border-radius: 10px;
-      background: #059669; color: #fff;
+      background: #8c1d18; color: #fff;
       font-size: .98rem; font-weight: 700; cursor: pointer; transition: background .15s;
     }
-    .draw-btn:hover { background: #047857; }
+    .draw-btn:hover { background: #6e1511; }
     textarea, input {
       width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #16202a; font-size: .88rem;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #1c1917; font-size: .88rem;
       font-family: inherit;
     }
-    textarea:focus, input:focus { outline: none; border-color: #059669; }
-    label { display: block; font-size: .82rem; color: #4b5d70; margin-top: 12px; font-weight: 600; }
+    textarea:focus, input:focus { outline: none; border-color: #8c1d18; }
+    label { display: block; font-size: .82rem; color: #57534e; margin-top: 12px; font-weight: 600; }
     .hist-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .hist-row { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: .84rem; }
-    .hist-row span.cat { color: #059669; font-weight: 700; margin-right: 6px; }
-    video { width: 100%; border-radius: 10px; background: #000; border: 1px solid #d8e0e8; }
-    h2 { font-size: 1.08rem; color: #16202a; margin-bottom: 12px; }
+    .hist-row { background: #faf8f5; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: .84rem; }
+    .hist-row span.cat { color: #8c1d18; font-weight: 700; margin-right: 6px; }
+    video { width: 100%; border-radius: 10px; background: #000; border: 1px solid #e2dcd1; }
+    h2 { font-size: 1.08rem; color: #1c1917; margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -122,7 +122,7 @@
       </div>
 
       <div id="panel-fortune" style="display:none">
-        <p style="font-size:.9rem;color:#4b5d70;margin-bottom:14px">抽一张今日宿舍趣味小签，看看今天适合做什么。</p>
+        <p style="font-size:.9rem;color:#57534e;margin-bottom:14px">抽一张今日宿舍趣味小签，看看今天适合做什么。</p>
         <button class="draw-btn" onclick="drawFortune()">抽一张每日小签</button>
       </div>
     </div>
@@ -135,7 +135,7 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <h2 style="margin:0">历史抽签记录</h2>
-          <button onclick="clearHist()" style="background:transparent;border:1px solid #cbd5e1;color:#4b5d70;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px">重置记录</button>
+          <button onclick="clearHist()" style="background:transparent;border:1px solid #cbd5e1;color:#57534e;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px">重置记录</button>
         </div>
         <div class="hist-list" id="hist-list"></div>
       </div>

@@ -27,53 +27,35 @@
 
     if (!btn || !icon) return;
 
-    function setTheme(theme) {
+    function setTheme(theme, persist) {
       html.setAttribute('data-theme', theme);
       icon.textContent = '';
       const label = theme === 'light' ? '切换为深色模式' : '切换为浅色模式';
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
-      try {
-        localStorage.setItem('bp-theme', theme);
-      } catch (e) {
-        // localStorage not available
+      if (persist) {
+        try {
+          localStorage.setItem('bp-theme-v2', theme);
+        } catch (e) {
+          // localStorage not available
+        }
       }
     }
 
-    // Load saved theme or follow system preference
     let savedTheme = null;
     try {
-      savedTheme = localStorage.getItem('bp-theme');
+      savedTheme = localStorage.getItem('bp-theme-v2');
     } catch (e) {
       // localStorage not available
     }
 
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      setTheme('light');
-    } else {
-      setTheme('dark');
-    }
+    setTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
 
     // Toggle on click
     btn.addEventListener('click', function() {
       const current = html.getAttribute('data-theme');
-      setTheme(current === 'dark' ? 'light' : 'dark');
+      setTheme(current === 'dark' ? 'light' : 'dark', true);
     });
-
-    // Follow system preference changes (only if no saved preference)
-    if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(e) {
-        let hasPreference = false;
-        try {
-          hasPreference = !!localStorage.getItem('bp-theme');
-        } catch (e) {}
-        if (!hasPreference) {
-          setTheme(e.matches ? 'light' : 'dark');
-        }
-      });
-    }
   }
 
   // ═══════════════════════════════════════════════════════════════

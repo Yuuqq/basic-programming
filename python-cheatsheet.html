@@ -12,7 +12,7 @@
   <style>
     .subpage-hero { padding: 120px 20px 60px; text-align: center; }
     .subpage-hero h1 { font-size: 2.5rem; margin-bottom: 20px; }
-    .subpage-hero h1 .accent { color: var(--emerald); }
+    .subpage-hero h1 .accent { color: inherit; }
 
     /* Search */
     .search-box { max-width: 500px; margin: 24px auto 0; position: relative; }
@@ -22,7 +22,7 @@
       border-radius: 14px; color: var(--text); font-size: .95rem;
       font-family: inherit; outline: none; transition: border-color .2s;
     }
-    .search-box input:focus { border-color: var(--emerald); }
+    .search-box input:focus { border-color: var(--accent); }
 
     /* Category tabs */
     .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 32px 0 24px; justify-content: center; }
@@ -31,7 +31,7 @@
       background: var(--card-bg); color: var(--text2); font-size: .85rem;
       font-weight: 600; cursor: pointer; transition: all .2s; font-family: inherit;
     }
-    .cat-tab:hover, .cat-tab.active { border-color: var(--emerald); color: var(--emerald); background: rgba(16,185,129,.08); }
+    .cat-tab:hover, .cat-tab.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
     /* Ref sections */
     .ref-section { margin-bottom: 48px; scroll-margin-top: 80px; }
@@ -52,8 +52,8 @@
     .ref-card h4 { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
     .ref-card .ref-syntax {
       font-family: 'JetBrains Mono', monospace; font-size: .82rem;
-      background: var(--code-bg); padding: 10px 14px; border-radius: 8px;
-      color: var(--emerald); margin: 8px 0; overflow-x: auto; white-space: pre;
+      background: var(--code-bg); border: 1px solid var(--border); padding: 10px 14px; border-radius: 8px;
+      color: var(--text); margin: 8px 0; overflow-x: auto; white-space: pre;
     }
     .ref-card .ref-desc { font-size: .82rem; color: var(--text2); line-height: 1.7; }
     .ref-card .ref-example { font-size: .78rem; color: var(--text3); margin-top: 6px; font-style: italic; }
@@ -66,7 +66,7 @@
     .ref-table th { color: var(--text3); font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .5px; }
     .ref-table td { color: var(--text); }
     .ref-table code { font-size: .8rem; }
-    .ref-table tbody tr:hover { background: rgba(16,185,129,.06); }
+    .ref-table tbody tr:hover { background: var(--bg2); }
 
     /* Error cards */
     .error-card {
@@ -77,7 +77,7 @@
     .error-card:hover { border-color: var(--border2); }
     .error-name { font-size: .95rem; font-weight: 700; color: var(--red); margin-bottom: 4px; }
     .error-cause { font-size: .84rem; color: var(--text2); margin-bottom: 8px; }
-    .error-fix { font-size: .82rem; color: var(--emerald); font-weight: 600; }
+    .error-fix { font-size: .82rem; color: var(--accent); font-weight: 600; }
 
     .hidden { display: none !important; }
   </style>

@@ -26,7 +26,7 @@
       letter-spacing: -0.02em;
     }
     .sc-hero .accent {
-      color: var(--emerald);
+      color: inherit;
     }
     .sc-hero-desc {
       max-width: 720px;
@@ -51,10 +51,10 @@
       justify-content: space-between;
       margin-bottom: 24px;
       padding: 16px 20px;
-      border-radius: 14px;
+      border-radius: 10px;
       background: var(--card-bg);
       border: 1px solid var(--border);
-      box-shadow: var(--card-shadow);
+      box-shadow: none;
     }
     .sc-pills {
       display: flex;
@@ -74,11 +74,11 @@
       transition: all .2s;
     }
     .sc-pill:hover {
-      border-color: var(--emerald);
+      border-color: var(--accent);
       color: var(--text);
     }
     .sc-pill.active {
-      background: var(--emerald-d);
+      background: var(--accent);
       color: #fff;
       border-color: transparent;
     }
@@ -100,7 +100,7 @@
     }
     .sc-search:focus {
       outline: none;
-      border-color: var(--emerald);
+      border-color: var(--accent);
       box-shadow: var(--focus-ring);
     }
     .sc-count-hint {
@@ -117,18 +117,18 @@
     .sc-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 10px;
       padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 16px;
-      box-shadow: var(--card-shadow);
-      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      box-shadow: none;
+      transition: transform .18s ease, border-color .18s ease;
     }
     .sc-card:hover {
       transform: translateY(-1px);
-      border-color: var(--emerald);
+      border-color: var(--accent);
     }
     .sc-card-top {
       display: flex;
@@ -144,18 +144,18 @@
       font-weight: 700;
       padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, .14);
-      color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, .3);
+      background: var(--bg2);
+      color: var(--text2);
+      border: 1px solid var(--border);
     }
     .sc-cat-badge {
       font-size: .74rem;
       font-weight: 600;
       padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(59, 130, 246, .12);
-      color: var(--blue);
-      border: 1px solid rgba(59, 130, 246, .25);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
     }
     .sc-title {
       font-size: 1.14rem;
@@ -192,16 +192,16 @@
       width: 100%;
       padding: 10px 16px;
       border-radius: 10px;
-      background: var(--emerald-d);
+      background: var(--accent);
       color: #fff;
       font-weight: 700;
       font-size: .92rem;
       text-decoration: none;
-      box-shadow: var(--btn-shadow);
+      box-shadow: none;
       transition: background .18s, color .18s;
     }
     .sc-launch:hover {
-      background: var(--emerald);
+      background: var(--accent-d);
       color: #fff;
     }
     .sc-empty {
